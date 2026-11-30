@@ -4,13 +4,19 @@ declare(strict_types=1);
 final class PublicContentService
 {
     private ContentRepository $content;
+    private readonly PDO $pdo;
 
     public function __construct(PDO $pdo)
     {
+        $this->pdo = $pdo;
         $this->content = new ContentRepository($pdo);
     }
 
     public function services(): array { return $this->content->publicList('services'); }
+    public function currencies(): array
+    {
+        return $this->pdo->query('SELECT code,name,symbol,decimal_places FROM currencies WHERE is_active=1 ORDER BY display_order,code')->fetchAll(PDO::FETCH_ASSOC);
+    }
     public function categories(): array { return $this->content->publicList('categories'); }
     public function packages(): array
     {
