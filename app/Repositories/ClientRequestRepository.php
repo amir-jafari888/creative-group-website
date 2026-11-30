@@ -155,6 +155,34 @@ final class ClientRequestRepository
         return ['data'=>$query->fetchAll(PDO::FETCH_ASSOC),'pagination'=>$this->pagination($page,$perPage,(int)$count->fetchColumn())];
     }
 
+    public function createClient(array $data): int
+    {
+        $allowed=['name','company_name','email','phone','website','client_type','status','notes'];
+        $data=array_intersect_key($data,array_flip($allowed));
+        if(!isset($data['name']))throw new InvalidArgumentException('Client name is required.');
+        $columns=array_keys($data);
+        $sql='INSERT INTO clients ('.implode(',',array_map(static fn($key)=>"`$key`",$columns)).') VALUES ('.implode(',',array_map(static fn($key)=>':'.$key,$columns)).')';
+        $q=$this->pdo->prepare($sql);$q->execute($data);return (int)$this->pdo->lastInsertId();
+    }
+
+    public function findClient(int $id): ?array
+    {
+        $q=$this->pdo->prepare('SELECT id,name,company_name,email,phone,website,client_type,status,notes,created_at,updated_at FROM clients WHERE id=:id AND deleted_at IS NULL LIMIT 1');
+        $q->execute(['id'=>$id]);$row=$q->fetch(PDO::FETCH_ASSOC);return $row===false?null:$row;
+    }
+
+    public function findContactMessage(int $id): ?array
+    {
+        $q=$this->pdo->prepare('SELECT id,full_name,email,phone,subject,message,status,assigned_to,ip_address,user_agent,created_at,updated_at FROM contact_messages WHERE id=:id LIMIT 1');
+        $q->execute(['id'=>$id]);$row=$q->fetch(PDO::FETCH_ASSOC);return $row===false?null:$row;
+    }
+
+    public function findFeedback(int $id): ?array
+    {
+        $q=$this->pdo->prepare('SELECT f.*,c.name AS client_name,p.title AS project_title FROM client_feedback f INNER JOIN clients c ON c.id=f.client_id INNER JOIN projects p ON p.id=f.project_id WHERE f.id=:id LIMIT 1');
+        $q->execute(['id'=>$id]);$row=$q->fetch(PDO::FETCH_ASSOC);return $row===false?null:$row;
+    }
+
     public function saveClient(int $id,array $data): void
     {
         $allowed=['name','company_name','email','phone','website','client_type','status','notes'];
