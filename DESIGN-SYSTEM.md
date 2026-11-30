@@ -1,7 +1,7 @@
 # Creative Technology Group — Design System
 
-> Version: 1.1 — Teal palette finalized
-> Status: Palette and system specification
+> Version: 1.2 — Teal system and experience layer
+> Status: Tokens, page composition and motion source implemented; browser QA pending
 > Branch: `redesign/modern-direction`
 > Scope: Home, Services, About, Portfolio and Contact; Persian/RTL and English/LTR.
 > Authority: This document supersedes the earlier dark/Champagne color proposal in `REDESIGN.md`. It does not authorize implementation changes by itself.
@@ -222,16 +222,17 @@ Implementation should preserve the current font-face declarations and direction-
 
 ## 9. Motion and interaction
 
-- Keep GSAP and ScrollTrigger; do not add another animation library.
-- Motion should reinforce hierarchy and state, never delay access to content.
-- Hover states must have equivalent focus and touch behavior.
-- Avoid animating large saturated color washes or flashing between discipline accents.
-- Respect `prefers-reduced-motion`.
+- Keep GSAP and ScrollTrigger; use the already-installed Swiper dependency only for narrow-screen card sequences.
+- Use short page-intro timelines, reversible section reveals and limited scrubbed parallax only where they reinforce the composition.
+- Scroll reveals should play on forward entry and reverse when the user scrolls back above the trigger; do not force scroll snapping or hijack native scrolling.
+- Hover feedback is limited to actionable cards, visual art and controls. Keyboard focus must remain visible and touch users must not depend on hover.
+- Avoid animating large saturated color washes, excessive blur, continuous GPU-heavy loops or flashing between discipline accents.
+- Respect `prefers-reduced-motion` by skipping nonessential GSAP motion while retaining content and functional navigation.
 - Keep all content readable and usable if JavaScript or animation is unavailable.
 
 ## 10. CSS implementation mapping
 
-The semantic palette is now implemented in `assets/css/setting.css`. A final `assets/css/theme.css` layer is loaded after all responsive styles so the approved palette takes precedence across the current component and breakpoint styles. Legacy variable names remain temporarily as compatibility aliases because existing component styles still reference them; remove those aliases after each legacy selector has been migrated to semantic tokens.
+The semantic palette is implemented in `assets/css/setting.css`. The `assets/css/theme.css` layer applies the approved palette after legacy responsive styles. The new `assets/css/experience.css` layer is loaded last and owns the redesigned page compositions, responsive card layouts, interaction states and reduced-motion CSS fallback. Legacy variable names remain temporarily as compatibility aliases because existing component styles still reference them; remove those aliases after each legacy selector has been migrated to semantic tokens.
 
 Suggested CSS variable names:
 - Core: `--color-canvas`, `--color-surface`, `--color-surface-soft`, `--color-surface-raised`, `--color-ink`, `--color-text-secondary`, `--color-text-muted`, `--color-border`, `--color-border-strong`.
@@ -255,6 +256,6 @@ Do not keep the old Champagne variables as aliases after migration. Update all c
 
 ## 12. Current implementation status
 
-The semantic color tokens and global theme layer have been committed to the redesign branch. The existing PHP routes, content, typography, Vite entry point, responsive file structure and GSAP architecture were not intentionally changed.
+The semantic tokens, shared shell, homepage composition, all four secondary pages, responsive Swiper markup, GSAP motion system and asset request list have been committed to the redesign branch. Existing PHP routes, bilingual output, typography, Vite entry point, contact POST protections and PHP architecture were preserved. No unimplemented backend roadmap feature is represented as a working public capability.
 
-Source-level implementation is complete for the global palette layer. Browser rendering, visual inspection, runtime contrast verification, form-state checks and the Vite production build remain outstanding because this GitHub-only workflow does not provide the project's local PHP/browser runtime. Do not mark the redesign release-ready until those checks pass.
+Source-level redesign implementation is committed. Browser rendering, visual inspection, runtime contrast verification, keyboard and touch checks, actual form submission, PHP validation and the Vite production build remain outstanding because this GitHub-only workflow does not provide the project's local PHP/browser runtime. Do not mark the redesign release-ready until those checks pass.
