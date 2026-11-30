@@ -28,59 +28,11 @@ The studio's four service areas — Digital Development, Brand Identity & Graphi
 - Reuse existing GSAP and ScrollTrigger. No Lenis or new dependency.
 - Preserve verified copy, working contact flow, navigation, language switch, metadata and accessibility behavior.
 - Do not invent client logos, testimonials, awards, case studies, numbers or project outcomes.
-- Keep the current dark/Champagne identity as the brand anchor; modernize its hierarchy and application rather than replacing it arbitrarily.
+- Use the approved light-first blue brand palette with four controlled discipline accents defined in `DESIGN-SYSTEM.md`; the previous dark/Champagne palette is retired for this redesign.
 
-## 3. Design system v1
+## 3. Design system authority
 
-These are proposed implementation tokens, to be checked against actual contrast and browser rendering before release.
-
-### Color roles
-
-| Token | Proposed value | Role |
-|---|---:|---|
-| Obsidian | `#0B0D10` | Main canvas |
-| Graphite | `#12171D` | Alternate section / navigation |
-| Raised surface | `#1A222B` | Cards and interactive surfaces |
-| Elevated surface | `#222D38` | Hover / active surface |
-| Primary text | `#F4F1EC` | Main text |
-| Secondary text | `#B7C0C8` | Supporting copy |
-| Muted text | `#89939D` | Metadata only |
-| Champagne | `#D7B89F` | Brand accent and primary highlights |
-| Champagne hover | `#E6C7AD` | Hover/focus accent |
-| Border | `rgba(226, 232, 240, .13)` | Quiet separators |
-
-Rules:
-- Champagne is a deliberate accent, not a background wash.
-- Do not use gradients or glow as a substitute for composition.
-- Avoid low-contrast muted text for essential information.
-- Keep large surfaces mostly solid; use contrast, spacing and image crops for depth.
-
-### Typography
-
-- Persian display and body: Estedad.
-- Latin UI/body: Manrope.
-- English display accent only: Cormorant Garamond, sparingly.
-- Headlines should be short, specific and responsive; avoid forced line breaks that create awkward wraps in either language.
-- Body copy target: 16px minimum where practical, comfortable line-height, readable measure.
-- Technical labels may use Manrope uppercase tracking, but must remain supplementary.
-
-### Layout and geometry
-
-- Desktop content max width: approximately 1320px.
-- Use a consistent 12-column desktop grid, 8-column tablet grid and 4-column mobile grid.
-- Use fluid spacing with CSS clamp; maintain generous section rhythm.
-- Prefer square/low-radius geometry (4–12px) over excessive pill cards. Pills remain appropriate for compact actions only.
-- Borders should define structure quietly; avoid boxing every content block.
-- Every major section needs a distinct composition; do not repeat a three-card grid down the page.
-
-### Interaction and motion
-
-- Motion communicates hierarchy and state; it must not delay access to content.
-- Reuse GSAP/ScrollTrigger already installed.
-- Keep transitions short and restrained; avoid scroll-locking, pinned sequences and competing triggers.
-- Respect `prefers-reduced-motion`.
-- Controls need visible keyboard focus and minimum 44px touch targets.
-- All interactions must work without hover and on touch screens.
+The detailed and current design-system specification is maintained in [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md). It defines the approved light-first blue palette, four discipline accents, selective dark surfaces, semantic component color contracts, accessibility requirements and responsive/localization rules. That document supersedes all earlier color proposals in this file. Typography remains unchanged.
 
 ## 4. Page architecture and content direction
 
