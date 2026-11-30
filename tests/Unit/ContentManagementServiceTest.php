@@ -55,8 +55,8 @@ final class ContentManagementServiceTest extends TestCase
             $manager->create(7, 'service', ['title_fa'=>'X','slug'=>'x','image'=>'../../config.php']);
             self::fail('Unsafe media path must be rejected.');
         } catch (InvalidArgumentException) {}
-        $id = $manager->create(7, 'portfolio', ['title_fa'=>'X','slug'=>'x','project_url'=>'javascript:alert(1)']);
-        self::assertGreaterThan(0, $id === 0 ? 1 : $id);
+        $this->expectException(InvalidArgumentException::class);
+        $manager->create(7, 'portfolio', ['title_fa'=>'X','slug'=>'x','project_url'=>'javascript:alert(1)']);
     }
 
     public function testRejectsInvalidSlugAndUnpublishedContentIsNotPublic(): void
