@@ -1,0 +1,71 @@
+/* CTG Teal design-system layer — loaded after all responsive styles. */
+html,body{background:var(--color-canvas);color:var(--color-ink)}
+.site-shell{background:var(--color-canvas)}
+.site-header{color:var(--color-dark-text)}
+.main-nav a:hover,.brand-mark span{color:var(--color-brand)}
+.main-nav a:after,.index-rule{background:var(--color-brand)}
+.header-cta,.language-switch{border-color:#ffffff70}
+.hero-section{background:var(--color-dark-canvas)}
+.hero-shade{background:linear-gradient(90deg,#123c3de8 0%,#123c3d99 48%,#123c3de8 100%),linear-gradient(0deg,#123c3df2 0%,transparent 62%)}
+.hero-copy h1 span,.hero-copy .eyebrow,.hero-index,.hero-caption{color:var(--color-dark-text)}
+.hero-description{color:var(--color-dark-text-secondary)}
+.hero-caption{border-color:var(--color-dark-border)}
+.services-section,.advantages-section,.detail-services{background:var(--color-surface)}
+.work-section,.process-section{background:var(--color-canvas)}
+.about-section{background:var(--color-surface-soft);color:var(--color-ink)}
+.contact-section{background:var(--color-dark-canvas);color:var(--color-dark-text)}
+.section-heading h2,.about-statement h2,.contact-layout h2,.service-content h3,.advantage-grid h3,.process-grid h3,.detail-service h2,.about-page-grid h2,.about-principles h2,.contact-page-grid h2{color:var(--color-ink)}
+.contact-section .contact-layout h2,.contact-section .eyebrow,.contact-section .contact-note{color:var(--color-dark-text)}
+.section-intro,.hero-description,.service-content p,.detail-service-body p,.about-page-grid p,.contact-page-grid p{color:var(--color-text-secondary)}
+.eyebrow,.service-number,.about-index,.detail-service-head>span,.section-more,.contact-email{color:var(--color-brand)}
+.service-item,.service-item:nth-child(even){background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-card)}
+.service-item:hover{border-color:var(--color-brand)}
+.service-image,.service-art{background:var(--color-surface-soft)}
+.service-content ul{color:var(--color-text-secondary)}
+.service-content li:before{color:var(--color-brand)}
+.service-link{border-color:var(--color-border-strong);color:var(--color-brand)}
+.service-art-1{--art-tone:var(--color-discipline-digital-soft)}
+.service-art-2{--art-tone:var(--color-discipline-identity-soft)}
+.service-art-3{--art-tone:var(--color-discipline-motion-soft)}
+.service-art-4{--art-tone:var(--color-discipline-spatial-soft)}
+.service-item:nth-child(1) .service-number,.detail-service:nth-child(1) .detail-service-head>span{color:var(--color-discipline-digital-ink)}
+.service-item:nth-child(2) .service-number,.detail-service:nth-child(2) .detail-service-head>span{color:var(--color-discipline-identity-ink)}
+.service-item:nth-child(3) .service-number,.detail-service:nth-child(3) .detail-service-head>span{color:var(--color-discipline-motion-ink)}
+.service-item:nth-child(4) .service-number,.detail-service:nth-child(4) .detail-service-head>span{color:var(--color-discipline-spatial-ink)}
+.advantage-grid,.process-grid{border-color:var(--color-border)}
+.advantage-grid article,.process-grid article{border-color:var(--color-border)}
+.advantage-grid article>span{color:var(--color-brand)}
+.process-grid article>span{border-color:var(--color-brand);color:var(--color-brand)}
+.portfolio-feature{background:linear-gradient(145deg,#ffffff,#e8f3f1 72%);border:1px solid var(--color-border);color:var(--color-ink)}
+.portfolio-feature:before,.portfolio-feature:after{border-color:#087e8340}
+.portfolio-feature-meta,.portfolio-feature-footer{color:var(--color-brand)}
+.portfolio-feature-content h3{color:var(--color-ink)}
+.portfolio-feature-content>div>p:last-child{color:var(--color-text-secondary)}
+.portfolio-outline{color:#087e8312}
+.portfolio-feature-footer{border-color:var(--color-border)}
+.portfolio-feature-footer a{color:var(--color-brand)}
+.inner-hero{background:var(--color-surface-soft);color:var(--color-ink)}
+.inner-hero h1,.inner-hero h1 span{color:var(--color-ink)}
+.inner-hero h1 span{color:var(--color-brand)}
+.detail-service{border-color:var(--color-border)}
+.detail-service li:before,.contact-note-panel li:before{background:var(--color-brand)}
+.about-principles .advantage-grid article{background:transparent}
+.contact-note-panel{background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-ink)}
+.contact-note-panel h3,.contact-note-panel li{color:var(--color-ink)}
+.contact-note-panel p{color:var(--color-text-secondary)}
+.contact-form label{color:var(--color-ink)}
+.contact-form input,.contact-form textarea{border:1px solid var(--color-border-strong);background:#fff;color:var(--color-ink);border-radius:8px}
+.contact-form input::placeholder,.contact-form textarea::placeholder{color:var(--color-text-muted)}
+.contact-form input:focus,.contact-form textarea:focus{border-color:var(--color-brand);box-shadow:0 0 0 3px #087e8326}
+.form-feedback{border-inline-start-color:var(--color-brand);background:var(--color-brand-soft);color:var(--color-ink)}
+.form-feedback-sent{color:var(--color-success)}
+.form-feedback-invalid,.form-feedback-csrf,.form-feedback-rate,.form-feedback-mail_config,.form-feedback-send_error{color:var(--color-error)}
+.button-dark{background:var(--color-brand);color:#fff}
+.button-dark:hover{background:var(--color-brand-hover)}
+.button-light{background:var(--color-brand-soft);color:var(--color-brand-hover)}
+.text-link-light{color:var(--color-brand)}
+.site-footer{background:var(--color-dark-canvas);color:var(--color-dark-text)}
+.site-footer a:hover,.site-footer .footer-bottom a{color:#8AD0C8}
+:focus-visible{outline:2px solid var(--color-brand);outline-offset:4px}
+.contact-section :focus-visible,.hero-section :focus-visible,.site-footer :focus-visible{outline-color:#A9E2DC}
+@media(prefers-reduced-motion:reduce){.service-item,.service-image img{transition:none!important;transform:none!important}}
