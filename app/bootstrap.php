@@ -12,10 +12,16 @@ require_once __DIR__ . '/Core/DatabaseManager.php';
 require_once __DIR__ . '/Repositories/BaseRepository.php';
 require_once __DIR__ . '/Services/ContactService.php';
 require_once __DIR__ . '/Repositories/UserRepository.php';
+require_once __DIR__ . '/Repositories/RoleRepository.php';
 require_once __DIR__ . '/Services/ActivityLogService.php';
 require_once __DIR__ . '/Services/PasswordPolicy.php';
+require_once __DIR__ . '/Services/PermissionPolicy.php';
+require_once __DIR__ . '/Services/AuthorizationException.php';
+require_once __DIR__ . '/Services/AuthorizationService.php';
+require_once __DIR__ . '/Services/RoleManagementService.php';
 require_once __DIR__ . '/Services/AuthService.php';
 require_once __DIR__ . '/Middleware/AuthenticationMiddleware.php';
+require_once __DIR__ . '/Middleware/AuthorizationMiddleware.php';
 require_once __DIR__ . '/Controllers/AuthController.php';
 
 // Configure the provider without opening a connection. PDO remains lazy.
