@@ -115,6 +115,8 @@ final class RoleManagementService
 
         DatabaseManager::transaction(function (PDO $pdo) use ($actorUserId, $targetUserId, $roleId, $role): void {
             $repository = new RoleRepository($pdo);
+            $lockedRole = $repository->lockRole($roleId);
+            if ($lockedRole === null) throw new InvalidArgumentException('Role was not found.');
             if ($role['name'] === 'super_admin' && $repository->userHasRole($targetUserId, $roleId)
                 && $repository->countUsersWithRole($roleId) <= 1) {
                 throw new InvalidArgumentException('The last super administrator role assignment cannot be revoked.');
@@ -157,7 +159,9 @@ final class RoleManagementService
         }
 
         DatabaseManager::transaction(function (PDO $pdo) use ($actorUserId, $roleId, $ids): void {
-            (new RoleRepository($pdo))->replaceRolePermissions($roleId, $ids);
+            $repository = new RoleRepository($pdo);
+            if ($repository->lockRole($roleId) === null) throw new InvalidArgumentException('Role was not found.');
+            $repository->replaceRolePermissions($roleId, $ids);
             if (!$this->authorization->hasPermission($actorUserId, 'roles.manage')) {
                 throw new AuthorizationException('You cannot remove your own final role-management access.');
             }
