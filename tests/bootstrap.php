@@ -18,3 +18,7 @@ require_once dirname(__DIR__) . '/app/Repositories/ContentRepository.php';
 require_once dirname(__DIR__) . '/app/Services/ContentManagementService.php';
 require_once dirname(__DIR__) . '/app/Services/PublicContentService.php';
 require_once dirname(__DIR__) . '/app/Services/ActivityLogService.php';
+
+require_once dirname(__DIR__) . '/app/Repositories/ClientRequestRepository.php';
+require_once dirname(__DIR__) . '/app/Services/ClientRequestService.php';
+require_once dirname(__DIR__) . '/app/Services/ContactService.php';

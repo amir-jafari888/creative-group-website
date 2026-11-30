@@ -11,9 +11,9 @@ $dir = $isEn ? 'ltr' : 'rtl';
 $t = static fn (string $fa, string $en): string => $isEn ? $en : $fa;
 
 // Public CMS reads are lazy and never block pages when the database is not configured.
-$catalogServices = $catalogPackages = $catalogPortfolio = $catalogTestimonials = [];
+$catalogServices = $catalogPackages = $catalogPortfolio = $catalogTestimonials = $activeCurrencies = [];
 $dbConfig = $config['database'] ?? [];
-if (in_array($_GET['page'] ?? 'home', ['home', 'services', 'portfolio'], true)
+if (in_array($_GET['page'] ?? 'home', ['home', 'services', 'portfolio', 'request-project'], true)
     && !empty($dbConfig['host']) && !empty($dbConfig['name']) && !empty($dbConfig['user'])) {
     try {
         $publicContent = new PublicContentService(DatabaseManager::connection());
@@ -21,12 +21,13 @@ if (in_array($_GET['page'] ?? 'home', ['home', 'services', 'portfolio'], true)
         $catalogPackages = $publicContent->packages();
         $catalogPortfolio = $publicContent->portfolio();
         $catalogTestimonials = $publicContent->testimonials();
+        $activeCurrencies = $publicContent->currencies();
     } catch (Throwable $exception) {
         error_log('[CTG][cms] Public content read failed: ' . $exception::class);
     }
 }
 
-$allowedPages = ['home', 'services', 'about', 'portfolio', 'contact', 'register', 'login', 'logout', 'forgot-password', 'reset-password', 'account', 'change-password'];
+$allowedPages = ['home', 'services', 'about', 'portfolio', 'contact', 'request-project', 'register', 'login', 'logout', 'forgot-password', 'reset-password', 'account', 'change-password'];
 $requestedPage = $_GET['page'] ?? 'home';
 $pageIsValid = is_string($requestedPage) && in_array($requestedPage, $allowedPages, true);
 $page = $pageIsValid ? $requestedPage : 'home';
@@ -44,46 +45,14 @@ if (!in_array($method, ['GET', 'POST'], true)) {
 
 if ($page === 'change-password' && $method === 'GET') { header('Location: ?page=account&lang=' . $lang, true, 303); exit; }
 AuthController::handle($page, $method, $config);
+ClientRequestController::handle($page, $method, $config);
 
 $authUser = AuthenticationMiddleware::user($config);
 if ($page === 'reset-password' && !headers_sent()) header('Referrer-Policy: no-referrer');
 
 if ($method === 'POST') {
-    if ($page !== 'contact') {
-        http_response_code(405);
-        header('Allow: GET');
-        exit;
-    }
-
-    $flash = 'invalid';
-    if (!Csrf::verify($_POST['_csrf'] ?? null)) {
-        $flash = 'csrf';
-    } elseif (!RateLimiter::allow('contact:' . (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown'), 5, 900)) {
-        $flash = 'rate';
-    } elseif (Validator::string($_POST['website'] ?? '', 200) !== null) {
-        $flash = 'sent';
-    } else {
-        $payload = [
-            'name' => Validator::string($_POST['name'] ?? null, 100),
-            'email' => Validator::email($_POST['email'] ?? null),
-            'subject' => Validator::string($_POST['subject'] ?? null, 150),
-            'message' => Validator::string($_POST['message'] ?? null, 5000),
-        ];
-
-        if (in_array(null, $payload, true)) {
-            $flash = 'invalid';
-        } else {
-            try {
-                $flash = ContactService::send($payload, $config) ? 'sent' : 'mail_config';
-            } catch (Throwable $exception) {
-                error_log('[CTG] Contact delivery failed: ' . $exception->getMessage());
-                $flash = 'send_error';
-            }
-        }
-    }
-
-    $_SESSION['contact_flash'] = $flash;
-    header('Location: ' . $pageUrl('contact') . '#contact-form', true, 303);
+    http_response_code(405);
+    header('Allow: GET');
     exit;
 }
 
@@ -99,6 +68,7 @@ $pageMeta = [
     'about' => [$t('درباره ما | Creative Technology Group', 'About | Creative Technology Group'), $t('رویکرد و شیوه همکاری Creative Technology Group.', 'The thinking and collaborative approach behind Creative Technology Group.')],
     'portfolio' => [$t('نمونه‌کارها | Creative Technology Group', 'Work | Creative Technology Group'), $t('فضایی برای پروژه‌های واقعی و مطالعات موردی مجموعه.', 'A home for verified projects and case studies.')],
     'contact' => [$t('تماس | Creative Technology Group', 'Contact | Creative Technology Group'), $t('برای شروع یک همکاری خلاقانه با ما در ارتباط باشید.', 'Start a conversation about your next project.')],
+    'request-project' => [$t('درخواست پروژه | Creative Technology Group', 'Project request | Creative Technology Group'), $t('جزئیات پروژه و نیازهای خود را برای بررسی ارسال کنید.', 'Share your project details and requirements for review.')],
     'register' => [$t('ثبت‌نام | Creative Technology Group', 'Create account | Creative Technology Group'), $t('ایجاد حساب کاربری.', 'Create your account.')],
     'login' => [$t('ورود | Creative Technology Group', 'Sign in | Creative Technology Group'), $t('ورود به حساب کاربری.', 'Sign in to your account.')],
     'logout' => [$t('خروج | Creative Technology Group', 'Sign out | Creative Technology Group'), $t('خروج از حساب کاربری.', 'Sign out of your account.')],
