@@ -41,7 +41,8 @@
 - تست MariaDB 10.4/XAMPP هنوز در محیط محلی اجرا نشده است.
 - اجرای Migration روی دیتابیس واقعی هنوز انجام نشده است.
 - تست HTTP، mail transport و تحویل واقعی ایمیل هنوز انجام نشده است.
-- نتیجه نهایی CI پس از ایجاد PR در همین گزارش تکمیل می‌شود.
+- GitHub Actions برای commit پیاده‌سازی اولیه موفق شد: Composer install، PHP lint و PHPUnit؛ **31 tests, 56 assertions** روی PHP 8.2. اجرای CI روی آخرین commit مستندات نیز در حال اجراست.
+- اجرای موفق قبلی: https://github.com/amir-jafari888/creative-group-website/actions/runs/46493790233
 
 ## موارد نیازمند مالک محیط
 
