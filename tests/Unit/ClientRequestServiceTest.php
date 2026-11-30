@@ -82,8 +82,8 @@ final class ClientRequestServiceTest extends TestCase
         $this->pdo->exec("INSERT INTO clients(id,name,email,status) VALUES(1,'Client','client@example.com','active')");
         $this->pdo->exec("INSERT INTO project_requests(id,client_id,title,status,currency) VALUES(1,1,'Site','new','IRR')");
         $service=new ClientRequestService($this->pdo);
+        $this->expectException(DomainException::class);
         $service->transitionRequest(9,1,'accepted');
-        self::assertSame('new',$this->pdo->query('SELECT status FROM project_requests WHERE id=1')->fetchColumn());
     }
 
     public function testFeedbackIsRestrictedToCompletedOwnedProjectsAndOneSubmission(): void
