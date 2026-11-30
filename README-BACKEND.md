@@ -54,3 +54,7 @@ See [AUTHORIZATION-SETUP.md](AUTHORIZATION-SETUP.md) for server-side permission 
 ## Content management and service catalog (Phase 4)
 
 See [CMS-SETUP.md](CMS-SETUP.md) for authorized content CRUD, publication rules, public catalog reads, packages/prices, portfolio, testimonials and public settings. Implementation and environment verification status are tracked in [PHASE-4-REPORT.md](PHASE-4-REPORT.md).
+
+## Clients, contact and project requests (Phase 5)
+
+See [CLIENTS-REQUESTS-SETUP.md](CLIENTS-REQUESTS-SETUP.md) for persistent contact submissions, project request workflow, client ownership, feedback rules and [PHASE-5-MIGRATION.sql](PHASE-5-MIGRATION.sql). Implementation status and environment checklist are in [PHASE-5-REPORT.md](PHASE-5-REPORT.md).
