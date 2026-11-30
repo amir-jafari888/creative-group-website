@@ -68,11 +68,36 @@ final class ContentRepository
             $statement = $this->pdo->prepare('UPDATE service_packages SET is_active = 0 WHERE id = :id');
         } elseif ($entity === 'testimonial') {
             $statement = $this->pdo->prepare('UPDATE testimonials SET status = \'hidden\' WHERE id = :id');
+        } elseif (in_array($entity, ['package_feature','package_price'], true)) {
+            $statement = $this->pdo->prepare(sprintf('DELETE FROM `%s` WHERE id = :id', $table));
         } else {
             throw new InvalidArgumentException('This content type cannot be archived.');
         }
         $statement->execute(['id' => $id]);
         return $statement->rowCount() > 0;
+    }
+
+    public function adminList(string $entity, int $page = 1, int $perPage = 20): array
+    {
+        [$table] = $this->definition($entity);
+        $page = max(1, $page);
+        $perPage = min(100, max(1, $perPage));
+        $where = $this->supportsSoftDelete($entity) ? ' WHERE deleted_at IS NULL' : '';
+        $count = $this->pdo->query("SELECT COUNT(*) FROM `$table`$where");
+        $total = (int)$count->fetchColumn();
+        $query = $this->pdo->prepare("SELECT * FROM `$table`$where ORDER BY id DESC LIMIT :limit OFFSET :offset");
+        $query->bindValue(':limit', $perPage, PDO::PARAM_INT);
+        $query->bindValue(':offset', ($page - 1) * $perPage, PDO::PARAM_INT);
+        $query->execute();
+        return ['data'=>$query->fetchAll(PDO::FETCH_ASSOC),'pagination'=>[
+            'page'=>$page,'per_page'=>$perPage,'total'=>$total,
+            'total_pages'=>$total === 0 ? 0 : (int)ceil($total / $perPage),
+        ]];
+    }
+
+    public function settingsList(): array
+    {
+        return $this->pdo->query('SELECT id, setting_key, setting_value, value_type, group_name, is_public, updated_at FROM settings ORDER BY group_name, setting_key')->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function exists(string $entity, int $id): bool
