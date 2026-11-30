@@ -21,7 +21,7 @@ final class AuthService
         $email = self::normalizeEmail($email);
         self::assertPassword($password);
 
-        if ($name === '' || mb_strlen($name, 'UTF-8') > 150) {
+        if ($name === '' || preg_match_all('/./us', $name) > 150) {
             throw new InvalidArgumentException('نام واردشده معتبر نیست.');
         }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190) {
@@ -185,7 +185,7 @@ final class AuthService
 
     private static function normalizeEmail(string $email): string
     {
-        return mb_strtolower(trim($email), 'UTF-8');
+        return strtolower(trim($email));
     }
 
     private static function assertPassword(string $password): void
