@@ -1,6 +1,20 @@
-﻿/node_modules/
+# Node / Vite
+/node_modules/
 /assets/build/
 /.vite/
+
+# Local environment and secrets
+/.env
+/.env.*
+!/.env.example
+/vendor/
+
+# Test / coverage output
+/.phpunit.cache/
+/coverage/
+/tests/.tmp/
+
+# Logs and OS files
 *.log
 .DS_Store
 Thumbs.db
