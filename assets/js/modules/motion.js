@@ -22,15 +22,15 @@ function initSlider(selector, prevSelector, nextSelector, paginationSelector, mo
     enabled: window.matchMedia("(max-width: 1009px)").matches,
     slidesPerView: mobileSlides,
     spaceBetween: 14,
-    speed: 620,
+    speed: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 620,
     watchOverflow: true,
     grabCursor: true,
     resistanceRatio: 0.72,
     keyboard: { enabled: true, onlyInViewport: true },
     a11y: {
       enabled: true,
-      prevSlideMessage: "Previous slide",
-      nextSlideMessage: "Next slide"
+      prevSlideMessage: document.documentElement.lang === "en" ? "Previous slide" : "اسلاید قبلی",
+      nextSlideMessage: document.documentElement.lang === "en" ? "Next slide" : "اسلاید بعدی"
     },
     navigation: {
       prevEl: document.querySelector(prevSelector),
