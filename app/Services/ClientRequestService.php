@@ -84,6 +84,23 @@ final class ClientRequestService
         return $requestId;
     }
 
+    public function createClient(int $actorId,array $data): int
+    {
+        $this->authorization->assertPermission($actorId,'clients.manage');
+        $data=$this->validateClientData($data,true);
+        $id=$this->repository->createClient($data);
+        $this->log($actorId,'client.created','client',$id);
+        return $id;
+    }
+
+    public function getClient(int $actorId,int $clientId): array
+    {
+        $this->authorization->assertPermission($actorId,'clients.view');
+        $row=$this->repository->findClient($clientId);
+        if($clientId<1||$row===null)throw new InvalidArgumentException('Client was not found.');
+        return $row;
+    }
+
     public function listClients(int $actorId,int $page=1,int $perPage=20,string $search=''): array
     {
         $this->authorization->assertPermission($actorId,'clients.view');
@@ -94,14 +111,7 @@ final class ClientRequestService
     {
         $this->authorization->assertPermission($actorId,'clients.manage');
         if($clientId<1)throw new InvalidArgumentException('Client identifier is invalid.');
-        $allowed=['name','company_name','email','phone','website','client_type','status','notes'];
-        $data=array_intersect_key($data,array_flip($allowed));
-        if(isset($data['name']))$data['name']=$this->requiredString($data['name'],180,'Name');
-        if(isset($data['email']))$data['email']=$this->email($data['email']);
-        foreach(['company_name'=>180,'phone'=>40,'website'=>255,'notes'=>10000] as $key=>$max)if(array_key_exists($key,$data))$data[$key]=$this->optionalString($data[$key],$max);
-        if(isset($data['website'])&&$data['website']!==null&&(!filter_var($data['website'],FILTER_VALIDATE_URL)||!in_array(parse_url($data['website'],PHP_URL_SCHEME),['http','https'],true)))throw new InvalidArgumentException('Website URL must use HTTP or HTTPS.');
-        if(isset($data['client_type'])&&!in_array($data['client_type'],['individual','company'],true))throw new InvalidArgumentException('Client type is invalid.');
-        if(isset($data['status'])&&!in_array($data['status'],['active','inactive','blocked'],true))throw new InvalidArgumentException('Client status is invalid.');
+        $data=$this->validateClientData($data,false);
         $this->repository->saveClient($clientId,$data);
         $this->log($actorId,'client.updated','client',$clientId);
     }
@@ -133,6 +143,14 @@ final class ClientRequestService
         return $this->repository->listContacts(max(1,$page),min(100,max(1,$perPage)),$status);
     }
 
+    public function getContactMessage(int $actorId,int $messageId): array
+    {
+        $this->authorization->assertPermission($actorId,'messages.view');
+        $row=$this->repository->findContactMessage($messageId);
+        if($messageId<1||$row===null)throw new InvalidArgumentException('Contact message was not found.');
+        return $row;
+    }
+
     public function updateContactMessage(int $actorId,int $messageId,string $status,?int $assignedTo=null): void
     {
         $this->authorization->assertPermission($actorId,'messages.manage');
@@ -147,6 +165,14 @@ final class ClientRequestService
         $this->authorization->assertPermission($actorId,'requests.view');
         if($status!==''&&!array_key_exists($status,self::REQUEST_TRANSITIONS)&&$status!=='cancelled')throw new InvalidArgumentException('Request status filter is invalid.');
         return $this->repository->listRequests(max(1,$page),min(100,max(1,$perPage)),$status);
+    }
+
+    public function getRequest(int $actorId,int $requestId): array
+    {
+        $this->authorization->assertPermission($actorId,'requests.view');
+        $row=$this->repository->findRequest($requestId);
+        if($requestId<1||$row===null)throw new InvalidArgumentException('Project request was not found.');
+        return $row;
     }
 
     public function transitionRequest(int $actorId,int $requestId,string $nextStatus): void
@@ -203,12 +229,35 @@ final class ClientRequestService
         return $this->repository->listFeedback(max(1,$page),min(100,max(1,$perPage)),$status);
     }
 
+    public function getFeedback(int $actorId,int $feedbackId): array
+    {
+        $this->authorization->assertPermission($actorId,'testimonials.manage');
+        $row=$this->repository->findFeedback($feedbackId);
+        if($feedbackId<1||$row===null)throw new InvalidArgumentException('Feedback was not found.');
+        return $row;
+    }
+
     public function moderateFeedback(int $actorId,int $feedbackId,string $status): void
     {
         $this->authorization->assertPermission($actorId,'testimonials.manage');
         if($feedbackId<1||!in_array($status,['pending','approved','rejected','published','hidden'],true))throw new InvalidArgumentException('Feedback moderation status is invalid.');
         $this->repository->moderateFeedback($feedbackId,$status);
         $this->log($actorId,'client_feedback.moderated','client_feedback',$feedbackId,['status'=>$status]);
+    }
+
+    private function validateClientData(array $data,bool $creating): array
+    {
+        $allowed=['name','company_name','email','phone','website','client_type','status','notes'];
+        $data=array_intersect_key($data,array_flip($allowed));
+        if($creating&&!isset($data['name']))throw new InvalidArgumentException('Client name is required.');
+        if(isset($data['name']))$data['name']=$this->requiredString($data['name'],180,'Name');
+        if(array_key_exists('email',$data))$data['email']=$data['email']===null||$data['email']===''?null:$this->email($data['email']);
+        foreach(['company_name'=>180,'phone'=>40,'website'=>255,'notes'=>10000] as $key=>$max)if(array_key_exists($key,$data))$data[$key]=$this->optionalString($data[$key],$max);
+        if(isset($data['website'])&&$data['website']!==null&&(!filter_var($data['website'],FILTER_VALIDATE_URL)||!in_array(parse_url($data['website'],PHP_URL_SCHEME),['http','https'],true)))throw new InvalidArgumentException('Website URL must use HTTP or HTTPS.');
+        if(isset($data['client_type'])&&!in_array($data['client_type'],['individual','company'],true))throw new InvalidArgumentException('Client type is invalid.');
+        if(isset($data['status'])&&!in_array($data['status'],['active','inactive','blocked'],true))throw new InvalidArgumentException('Client status is invalid.');
+        if($data===[])throw new InvalidArgumentException('No client fields were supplied.');
+        return $data;
     }
 
     private function validateContact(array $payload): array
