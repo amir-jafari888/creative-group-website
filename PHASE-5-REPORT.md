@@ -2,7 +2,7 @@
 
 **Branch:** `feature/phase-5-clients-requests`  
 **Base:** `feature/phase-4-cms-catalog`  
-**PR:** در انتظار ایجاد/بررسی  
+**PR:** [#17](https://github.com/amir-jafari888/creative-group-website/pull/17)  
 **وضعیت:** پیاده‌سازی بک‌اند و فرم‌های عمومی؛ اجرای CI نهایی و تست MariaDB پس از ثبت PR انجام می‌شود.
 
 ## پیاده‌سازی
