@@ -120,7 +120,7 @@ final class ClientRequestRepository
             "SELECT p.id,p.service_id,p.name_fa,p.name_en,
                     pp.price,pp.currency_code
              FROM service_packages p INNER JOIN services s ON s.id=p.service_id
-             LEFT JOIN package_prices pp ON pp.package_id=p.id AND pp.is_active=1
+             LEFT JOIN package_prices pp ON pp.package_id=p.id AND pp.is_active=1 AND EXISTS (SELECT 1 FROM currencies active_currency WHERE active_currency.code=pp.currency_code AND active_currency.is_active=1)
              LEFT JOIN currencies c ON c.code=pp.currency_code AND c.is_active=1
              WHERE p.id=:package_id AND p.service_id=:service_id AND p.is_active=1
                AND s.status='published' AND s.deleted_at IS NULL
