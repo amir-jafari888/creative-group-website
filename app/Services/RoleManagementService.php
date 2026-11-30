@@ -118,7 +118,7 @@ final class RoleManagementService
             $lockedRole = $repository->lockRole($roleId);
             if ($lockedRole === null) throw new InvalidArgumentException('Role was not found.');
             if ($role['name'] === 'super_admin' && $repository->userHasRole($targetUserId, $roleId)
-                && $repository->countUsersWithRole($roleId) <= 1) {
+                && $repository->countActiveUsersWithRole($roleId) <= 1) {
                 throw new InvalidArgumentException('The last super administrator role assignment cannot be revoked.');
             }
 
