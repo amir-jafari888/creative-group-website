@@ -11,13 +11,14 @@ $dir = $isEn ? 'ltr' : 'rtl';
 $t = static fn (string $fa, string $en): string => $isEn ? $en : $fa;
 
 // Public CMS reads are lazy and never block pages when the database is not configured.
-$catalogServices = $catalogPortfolio = $catalogTestimonials = [];
+$catalogServices = $catalogPackages = $catalogPortfolio = $catalogTestimonials = [];
 $dbConfig = $config['database'] ?? [];
 if (in_array($_GET['page'] ?? 'home', ['home', 'services', 'portfolio'], true)
     && !empty($dbConfig['host']) && !empty($dbConfig['name']) && !empty($dbConfig['user'])) {
     try {
         $publicContent = new PublicContentService(DatabaseManager::connection());
         $catalogServices = $publicContent->services();
+        $catalogPackages = $publicContent->packages();
         $catalogPortfolio = $publicContent->portfolio();
         $catalogTestimonials = $publicContent->testimonials();
     } catch (Throwable $exception) {
