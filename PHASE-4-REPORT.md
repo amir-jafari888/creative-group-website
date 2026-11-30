@@ -18,7 +18,7 @@
 هیچ تغییر Schema لازم تشخیص داده نشد؛ جداول service_categories، services، service_category_services، service_packages، package_features، package_prices، currencies، portfolio_items، portfolio_item_services، testimonials و settings از قبل در dump تأییدشده موجودند. هیچ Migration یا SQL تغییردهنده‌ای ایجاد نشده است.
 
 ## تست و محدودیت
-تست‌های SQLite برای مجوز، ایجاد و انتشار خدمات، رد ورودی نامعتبر و فیلتر محتوای عمومی اضافه شده‌اند. SQLite فقط تست واحد/رفتاری است و جای تست MariaDB 10.4 را نمی‌گیرد. اجرای CI پس از push باید بررسی شود.
+تست‌های SQLite برای مجوز، ایجاد و انتشار خدمات، رد ورودی نامعتبر و فیلتر محتوای عمومی اضافه شده‌اند. GitHub Actions در اجرای PR #16 با موفقیت lint و PHPUnit را اجرا کرد: **20 tests, 35 assertions** (پیش از آخرین سخت‌سازی اعتبارسنجی تاریخ و Boolean). اجرای نهایی CI پس از آخرین commit باید دوباره بررسی شود. SQLite فقط تست واحد/رفتاری است و جای تست MariaDB 10.4 را نمی‌گیرد.
 
 ### موارد نیازمند محیط/مالک پروژه
 - [ ] اجرای `composer install`, `composer lint`, `composer test` روی محیط PHP/XAMPP
