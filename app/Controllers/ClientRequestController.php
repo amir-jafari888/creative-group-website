@@ -40,7 +40,8 @@ final class ClientRequestController
                 'budget_min'=>$_POST['budget_min']??null,'budget_max'=>$_POST['budget_max']??null,
                 'currency'=>$_POST['currency']??'IRR','expected_start_date'=>$_POST['expected_start_date']??null,
             ];
-            $service->submitProjectRequest($payload);
+            $currentUser=AuthenticationMiddleware::user($config);
+            $service->submitProjectRequest($payload,$currentUser===null?null:(int)$currentUser['id']);
             $redirect('sent');
         }catch(InvalidArgumentException|DomainException $exception){error_log('[CTG][requests] Validation/workflow rejected: '.$exception::class);$redirect('invalid');}
         catch(Throwable $exception){error_log('[CTG][requests] Submission failed: '.$exception::class);$redirect('error');}
