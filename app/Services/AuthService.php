@@ -19,7 +19,7 @@ final class AuthService
     {
         $name = trim($name);
         $email = self::normalizeEmail($email);
-        self::assertPassword($password);
+        PasswordPolicy::assertValid($password);
 
         if ($name === '' || preg_match_all('/./us', $name) > 150) {
             throw new InvalidArgumentException('نام واردشده معتبر نیست.');
@@ -138,7 +138,7 @@ final class AuthService
 
     public function resetPassword(string $rawToken, string $password): bool
     {
-        self::assertPassword($password);
+        PasswordPolicy::assertValid($password);
         if (!preg_match('/^[a-f0-9]{64}$/D', $rawToken)) return false;
 
         $token = $this->users->findValidResetToken(hash('sha256', $rawToken));
@@ -158,7 +158,7 @@ final class AuthService
 
     public function changePassword(int $userId, string $currentPassword, string $newPassword): bool
     {
-        self::assertPassword($newPassword);
+        PasswordPolicy::assertValid($newPassword);
         $statement = $this->pdo->prepare('SELECT password_hash FROM users WHERE id = :id AND deleted_at IS NULL LIMIT 1');
         $statement->execute(['id' => $userId]);
         $hash = $statement->fetchColumn();
@@ -187,11 +187,4 @@ final class AuthService
     {
         return strtolower(trim($email));
     }
-
-    private static function assertPassword(string $password): void
-    {
-        if (strlen($password) < 12 || strlen($password) > 4096) {
-            throw new InvalidArgumentException('رمز عبور باید حداقل ۱۲ کاراکتر داشته باشد.');
-        }
-    }
-}
+\n}
