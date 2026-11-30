@@ -29,7 +29,7 @@ final class ClientRequestService
         return $id;
     }
 
-    public function submitProjectRequest(array $payload): int
+    public function submitProjectRequest(array $payload,?int $actorUserId=null): int
     {
         $name=$this->requiredString($payload['name']??null,150,'Name');
         $email=$this->email($payload['email']??null);
@@ -56,9 +56,15 @@ final class ClientRequestService
             if($package===null)throw new InvalidArgumentException('Selected package is not available for this service.');
         }
 
+        $linkedUserId=null;
+        if($actorUserId!==null){
+            $accountEmail=$this->repository->userEmail($actorUserId);
+            if($accountEmail===null)throw new AuthorizationException('An active account is required.');
+            if(strcasecmp($accountEmail,$email)===0&&$this->repository->hasClientUserLink())$linkedUserId=$actorUserId;
+        }
         $contactMessageId=null;
-        $requestId=$this->transaction(function()use($name,$email,$phone,$title,$description,$serviceId,$packageId,$package,$currency,$budgetMin,$budgetMax,$startDate,&$contactMessageId):int{
-            $clientId=$this->repository->findOrCreateClient($name,$email,$phone);
+        $requestId=$this->transaction(function()use($name,$email,$phone,$title,$description,$serviceId,$packageId,$package,$currency,$budgetMin,$budgetMax,$startDate,$linkedUserId,&$contactMessageId):int{
+            $clientId=$this->repository->findOrCreateClient($name,$email,$phone,$linkedUserId);
             $contactMessageId=$this->repository->createContact([
                 'name'=>$name,'email'=>$email,'phone'=>$phone,'subject'=>'Project request: '.$title,
                 'message'=>$description??$title,
@@ -98,6 +104,18 @@ final class ClientRequestService
         if(isset($data['status'])&&!in_array($data['status'],['active','inactive','blocked'],true))throw new InvalidArgumentException('Client status is invalid.');
         $this->repository->saveClient($clientId,$data);
         $this->log($actorId,'client.updated','client',$clientId);
+    }
+
+    public function linkClientToUser(int $actorId,int $clientId,int $userId): void
+    {
+        $this->authorization->assertPermission($actorId,'clients.manage');
+        if($clientId<1||$userId<1)throw new InvalidArgumentException('Client/account identifiers are invalid.');
+        $q=$this->pdo->prepare("SELECT u.email,c.email FROM users u CROSS JOIN clients c WHERE u.id=:user_id AND u.status='active' AND u.deleted_at IS NULL AND c.id=:client_id AND c.deleted_at IS NULL");
+        $q->execute(['user_id'=>$userId,'client_id'=>$clientId]);$row=$q->fetch(PDO::FETCH_NUM);
+        if($row===false)throw new InvalidArgumentException('Client or active account was not found.');
+        if(strcasecmp((string)$row[0],(string)$row[1])!==0)throw new DomainException('Client and account emails must match before linking. Verify the identity with the customer first.');
+        $this->repository->linkClientToUser($clientId,$userId);
+        $this->log($actorId,'client.account_linked','client',$clientId,['user_id'=>$userId]);
     }
 
     public function archiveClient(int $actorId,int $clientId): void
@@ -160,8 +178,8 @@ final class ClientRequestService
         if($actorId<1||$projectId<1||$rating<1||$rating>5)throw new InvalidArgumentException('Feedback details are invalid.');
         $email=$this->repository->userEmail($actorId);
         if($email===null)throw new AuthorizationException('An active account is required.');
-        $clientId=$this->repository->clientIdByEmail($email);
-        if($clientId===null)throw new AuthorizationException('Feedback can only be submitted for your completed project.');
+        $clientId=$this->repository->clientIdByUserId($actorId);
+        if($clientId===null)throw new AuthorizationException('Your account is not linked to a client profile. Contact the team to verify and link your client profile.');
         $comment=$this->optionalString($comment,5000);
         $id=$this->transaction(function()use($projectId,$clientId,$rating,$comment):int{
             if($this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='mysql'){
