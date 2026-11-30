@@ -9,7 +9,8 @@ $navItems=[
 ];
 $navHref=static function(string $target,string $anchor)use($page,$pageUrl):string{
     if($target==='process') return $page==='home'?$anchor:$pageUrl('home').$anchor;
-    return $page==='home'&&$anchor!==''?$anchor:$pageUrl($target);
+    if($target==='home') return $pageUrl('home').'#top';
+    return $pageUrl($target);
 };
 $navActive=static function(string $target)use($page):bool{return $target!=='process'&&$page===$target;};
 ?>
