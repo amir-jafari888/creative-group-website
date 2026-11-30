@@ -13,6 +13,7 @@ require_once __DIR__ . '/Repositories/BaseRepository.php';
 require_once __DIR__ . '/Services/ContactService.php';
 require_once __DIR__ . '/Repositories/UserRepository.php';
 require_once __DIR__ . '/Services/ActivityLogService.php';
+require_once __DIR__ . '/Services/PasswordPolicy.php';
 require_once __DIR__ . '/Services/AuthService.php';
 require_once __DIR__ . '/Middleware/AuthenticationMiddleware.php';
 require_once __DIR__ . '/Controllers/AuthController.php';
