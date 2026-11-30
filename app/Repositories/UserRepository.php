@@ -45,12 +45,12 @@ final class UserRepository
     {
         $statement = $this->pdo->prepare(
             'UPDATE users
-             SET failed_login_attempts = LEAST(failed_login_attempts + 1, :limit),
-                 locked_until = CASE
+             SET locked_until = CASE
                     WHEN failed_login_attempts + 1 >= :lock_limit
                     THEN DATE_ADD(UTC_TIMESTAMP(), INTERVAL :lock_minutes MINUTE)
                     ELSE locked_until
-                 END
+                 END,
+                 failed_login_attempts = LEAST(failed_login_attempts + 1, :limit)
              WHERE id = :id'
         );
         $statement->bindValue(':limit', $limit, PDO::PARAM_INT);
