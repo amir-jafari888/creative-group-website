@@ -22,9 +22,11 @@ final class AuthController
         }
 
         try {
-            $service = new AuthService(DatabaseManager::connection(), $config);
-
             if ($page === 'register') {
+                if (!RateLimiter::allow('auth-register:' . (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown'), 5, 3600)) {
+                    $fail('register', 'تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کنید.');
+                }
+                $service = new AuthService(DatabaseManager::connection(), $config);
                 $name = Validator::string($_POST['full_name'] ?? null, 150);
                 $email = Validator::email($_POST['email'] ?? null);
                 $password = $_POST['password'] ?? null;
@@ -43,6 +45,7 @@ final class AuthController
             }
 
             if ($page === 'login') {
+                $service = new AuthService(DatabaseManager::connection(), $config);
                 $email = is_string($_POST['email'] ?? null) ? $_POST['email'] : '';
                 $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
                 $user = $service->login($email, $password);
@@ -78,6 +81,7 @@ final class AuthController
             }
 
             if ($page === 'forgot-password') {
+                $service = new AuthService(DatabaseManager::connection(), $config);
                 $email = is_string($_POST['email'] ?? null) ? $_POST['email'] : '';
                 $service->requestPasswordReset($email);
                 $_SESSION['auth_flash'] = ['type' => 'success', 'message' => 'اگر حساب فعالی با این ایمیل وجود داشته باشد، دستورالعمل بازیابی ارسال خواهد شد.'];
@@ -86,6 +90,7 @@ final class AuthController
             }
 
             if ($page === 'reset-password') {
+                $service = new AuthService(DatabaseManager::connection(), $config);
                 $token = is_string($_POST['token'] ?? null) ? $_POST['token'] : '';
                 $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
                 $confirmation = is_string($_POST['password_confirmation'] ?? null) ? $_POST['password_confirmation'] : '';
@@ -98,6 +103,7 @@ final class AuthController
             }
 
             if ($page === 'change-password') {
+                $service = new AuthService(DatabaseManager::connection(), $config);
                 $user = AuthenticationMiddleware::user($config);
                 if ($user === null) $fail('login', 'برای ادامه ابتدا وارد حساب شوید.');
                 $current = is_string($_POST['current_password'] ?? null) ? $_POST['current_password'] : '';
