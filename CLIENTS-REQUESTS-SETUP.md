@@ -15,15 +15,15 @@
 
 ## API سرویس مدیریتی
 سرویس `ClientRequestService` با PDO و تنظیمات ساخته می‌شود:
-- `listClients(actorId, page, perPage, search)` با `clients.view`
+- `createClient(actorId, data)`, `getClient(actorId, id)`, `listClients(actorId, page, perPage, search)` با `clients.manage`/`clients.view`
 - `updateClient(actorId, clientId, data)` و `archiveClient(actorId, clientId)` با `clients.manage`
 - `linkClientToUser(actorId, clientId, userId)` با `clients.manage`؛ فقط بعد از بررسی هویت مشتری توسط تیم اجرا شود. ایمیل حساب و پروفایل باید برابر باشد.
-- `listContactMessages(actorId, page, perPage, status)` با `messages.view`
+- `getContactMessage(actorId, id)`, `listContactMessages(actorId, page, perPage, status)` با `messages.view`
 - `updateContactMessage(actorId, id, status, assignedTo)` با `messages.manage`
-- `listRequests(actorId, page, perPage, status)` با `requests.view`
+- `getRequest(actorId, id)`, `listRequests(actorId, page, perPage, status)` با `requests.view`
 - `transitionRequest(actorId, id, nextStatus)` و `assignRequest(actorId, id, assigneeId)` با `requests.manage`
 - `submitFeedback(actorId, projectId, rating, comment)` فقط برای حسابی که با `clients.user_id` به پروفایل مالک پروژه تکمیل‌شده متصل است؛ هر پروژه فقط یک بازخورد از مشتری می‌پذیرد و امتیاز ۱ تا ۵ است.
-- `listFeedback(actorId, ...)` و `moderateFeedback(actorId, id, status)` با `testimonials.manage`
+- `getFeedback(actorId, id)`, `listFeedback(actorId, ...)` و `moderateFeedback(actorId, id, status)` با `testimonials.manage`
 
 ## گردش‌کار درخواست
 `new -> reviewing -> quoted -> accepted` یا `rejected`. از `reviewing` نیز می‌توان مستقیماً پذیرفت/رد کرد. درخواست پذیرفته‌شده فقط می‌تواند لغو شود؛ وضعیت‌های نهایی رد/لغو دوباره باز نمی‌شوند. تغییر وضعیت با مقدار وضعیت قبلی در UPDATE محافظت می‌شود تا رقابت هم‌زمان دو اپراتور، وضعیت را بی‌صدا overwrite نکند. درخواست پذیرفته‌شده در فاز ۶ به پروژه تبدیل می‌شود.
