@@ -231,7 +231,7 @@ Implementation should preserve the current font-face declarations and direction-
 
 ## 10. CSS implementation mapping
 
-The future implementation should map the specification into semantic custom properties in `assets/css/setting.css`, then migrate component styles to those tokens.
+The semantic palette is now implemented in `assets/css/setting.css`. A final `assets/css/theme.css` layer is loaded after all responsive styles so the approved palette takes precedence across the current component and breakpoint styles. Legacy variable names remain temporarily as compatibility aliases because existing component styles still reference them; remove those aliases after each legacy selector has been migrated to semantic tokens.
 
 Suggested CSS variable names:
 - Core: `--color-canvas`, `--color-surface`, `--color-surface-soft`, `--color-surface-raised`, `--color-ink`, `--color-text-secondary`, `--color-text-muted`, `--color-border`, `--color-border-strong`.
@@ -255,6 +255,6 @@ Do not keep the old Champagne variables as aliases after migration. Update all c
 
 ## 12. Current implementation status
 
-This document defines the intended palette and component contracts. It does not claim that the CSS has already been migrated.
+The semantic color tokens and global theme layer have been committed to the redesign branch. The existing PHP routes, content, typography, Vite entry point, responsive file structure and GSAP architecture were not intentionally changed.
 
-The approved typography and existing PHP/Vite/GSAP architecture are preserved. Runtime rendering, contrast measurements and browser screenshots remain required validation tasks because source-only GitHub editing does not provide the project's local PHP/browser runtime.
+Source-level implementation is complete for the global palette layer. Browser rendering, visual inspection, runtime contrast verification, form-state checks and the Vite production build remain outstanding because this GitHub-only workflow does not provide the project's local PHP/browser runtime. Do not mark the redesign release-ready until those checks pass.
