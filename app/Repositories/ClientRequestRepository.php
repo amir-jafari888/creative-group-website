@@ -23,7 +23,8 @@ final class ClientRequestRepository
 
     public function findOrCreateClient(string $name,string $email,?string $phone): int
     {
-        $find=$this->pdo->prepare("SELECT id FROM clients WHERE email = :email AND deleted_at IS NULL AND status = 'active' ORDER BY id LIMIT 1 FOR UPDATE");
+        $lockSuffix=$this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='mysql'?' FOR UPDATE':'';
+        $find=$this->pdo->prepare("SELECT id FROM clients WHERE email = :email AND deleted_at IS NULL AND status = 'active' ORDER BY id LIMIT 1".$lockSuffix);
         $find->execute(['email'=>$email]);
         $id=$find->fetchColumn();
         if ($id !== false) {
