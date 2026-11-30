@@ -105,7 +105,6 @@ function createScrollMotion({ isMobile, isTablet }) {
     [".service-item", ".service-list", { y: 24, stagger: .09, start: "top 84%" }],
     [".advantage-grid article", ".advantage-grid", { y: 20, stagger: .1, start: "top 86%" }],
     [".process-step", ".process-grid", { y: 22, stagger: .08, start: "top 86%" }],
-    [".detail-service", ".detail-services", { y: 25, x: side * .5, stagger: .08, start: "top 88%" }],
     [".portfolio-feature", ".portfolio-feature", { y: 24, x: side, start: "top 88%" }],
     [".about-layout > *", ".about-layout", { y: 22, x: side, stagger: .14, start: "top 84%" }],
     [".about-page-grid > *", ".about-page-grid", { y: 22, x: side, stagger: .13, start: "top 86%" }],
@@ -114,6 +113,9 @@ function createScrollMotion({ isMobile, isTablet }) {
   groups.forEach(([selector, triggerSelector, options]) => {
     const trigger = document.querySelector(triggerSelector);
     reveal(selector, trigger, options);
+  });
+  gsap.utils.toArray(".detail-service").forEach((item) => {
+    reveal(item, item, { y: 24, x: side * .5, start: "top 88%" });
   });
 
   gsap.utils.toArray(".section-heading .eyebrow-line, .contact-inner .eyebrow-line").forEach((line) => {
@@ -221,7 +223,3 @@ media.add(
   }
 );
 
-window.addEventListener("pagehide", () => {
-  sliders.forEach((slider) => slider.destroy(true, true));
-  media.revert();
-}, { once: true });
