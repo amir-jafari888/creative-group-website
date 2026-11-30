@@ -106,6 +106,10 @@ final class ContentManagementService
         $data = array_intersect_key($data, array_flip(self::FIELDS[$entity]));
         if ($data === []) throw new InvalidArgumentException('No valid content fields were supplied.');
         foreach ($data as $key => $value) {
+            if ($value === null) {
+                if (in_array($key, ['title_fa','name_fa','person_name','content_fa','slug','service_id','package_id','currency_code','price'], true)) throw new InvalidArgumentException('A required content field is null.');
+                continue;
+            }
             if (in_array($key, ['display_order','estimated_days','revision_count','service_id','package_id','client_id'], true)) {
                 if ($value === null && $key === 'client_id') continue;
                 if (!is_int($value) && !(is_string($value) && ctype_digit($value))) throw new InvalidArgumentException('A numeric content field is invalid.');
@@ -129,7 +133,7 @@ final class ContentManagementService
                 $value = trim($value);
                 if ($value === '' && in_array($key, ['title_fa','name_fa','person_name','content_fa','slug'], true)) throw new InvalidArgumentException('A required content field is empty.');
                 $max = str_contains($key, 'content_') ? 100000 : (str_contains($key, 'description_') ? 20000 : 255);
-                if (mb_strlen($value, 'UTF-8') > $max) throw new InvalidArgumentException('A content field exceeds its maximum length.');
+                if ((preg_match_all('/./us', $value) ?: 0) > $max) throw new InvalidArgumentException('A content field exceeds its maximum length.');
                 if ($key === 'slug' && !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $value)) throw new InvalidArgumentException('Slug format is invalid.');
                 if (in_array($key, ['status'], true) && !in_array($value, ['draft','published','archived','active','inactive','hidden'], true)) throw new InvalidArgumentException('Content status is invalid.');
                 $data[$key] = $value;
