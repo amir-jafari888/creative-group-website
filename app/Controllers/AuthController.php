@@ -92,6 +92,9 @@ final class AuthController
             }
 
             if ($page === 'reset-password') {
+                if (!RateLimiter::allow('auth-reset-submit:' . (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown'), 20, 900)) {
+                    $fail('forgot-password', 'تعداد تلاش‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کنید.');
+                }
                 $service = new AuthService(DatabaseManager::connection(), $config);
                 $token = is_string($_POST['token'] ?? null) ? $_POST['token'] : '';
                 $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
@@ -99,6 +102,7 @@ final class AuthController
                 if ($password !== $confirmation) $fail('reset-password', 'رمزهای عبور یکسان نیستند.');
                 if (!$service->resetPassword($token, $password)) $fail('forgot-password', 'لینک بازیابی نامعتبر یا منقضی شده است.');
                 AuthenticationMiddleware::clear();
+                session_regenerate_id(true);
                 $_SESSION['auth_flash'] = ['type' => 'success', 'message' => 'رمز عبور تغییر کرد. اکنون وارد شوید.'];
                 header('Location: ' . $url('login'), true, 303);
                 exit;
@@ -114,6 +118,7 @@ final class AuthController
                 if ($new !== $confirmation) $fail('account', 'رمز جدید و تکرار آن یکسان نیستند.');
                 if (!$service->changePassword($user['id'], $current, $new)) $fail('account', 'رمز فعلی صحیح نیست.');
                 AuthenticationMiddleware::clear();
+                session_regenerate_id(true);
                 $_SESSION['auth_flash'] = ['type' => 'success', 'message' => 'رمز تغییر کرد؛ برای ادامه دوباره وارد شوید.'];
                 header('Location: ' . $url('login'), true, 303);
                 exit;
