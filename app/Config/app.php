@@ -15,4 +15,5 @@ return [
         'name' => $env('DB_NAME'), 'user' => $env('DB_USER'), 'password' => $env('DB_PASSWORD'),
     ],
     'contact' => ['recipient' => $env('CONTACT_TO_EMAIL'), 'sender' => $env('CONTACT_FROM_EMAIL')],
+    'auth' => ['public_url' => $env('APP_PUBLIC_URL')],
 ];
