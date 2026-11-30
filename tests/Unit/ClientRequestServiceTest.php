@@ -60,6 +60,24 @@ final class ClientRequestServiceTest extends TestCase
         self::assertSame('پایه',$this->pdo->query('SELECT selected_package_name FROM project_requests WHERE id=1')->fetchColumn());
     }
 
+    public function testAuthenticatedRequestLinksClientOnlyToItsOwnAccount(): void
+    {
+        $this->pdo->exec("INSERT INTO users VALUES(9,'client@example.com','active',NULL)");
+        $service=new ClientRequestService($this->pdo);
+        $service->submitProjectRequest(['name'=>'Client','email'=>'client@example.com','title'=>'Website','currency'=>'IRR'],9);
+        self::assertSame(9,(int)$this->pdo->query('SELECT user_id FROM clients WHERE id=1')->fetchColumn());
+    }
+
+    public function testGuestRequestDoesNotClaimAnExistingClientByEmail(): void
+    {
+        $this->pdo->exec("INSERT INTO clients(id,user_id,name,email,status) VALUES(1,NULL,'Existing','client@example.com','active')");
+        $service=new ClientRequestService($this->pdo);
+        $service->submitProjectRequest(['name'=>'Impersonator','email'=>'client@example.com','title'=>'New request','currency'=>'IRR']);
+        self::assertSame(2,(int)$this->pdo->query('SELECT COUNT(*) FROM clients')->fetchColumn());
+        self::assertSame('Existing',$this->pdo->query('SELECT name FROM clients WHERE id=1')->fetchColumn());
+        self::assertNull($this->pdo->query('SELECT user_id FROM clients WHERE id=2')->fetchColumn());
+    }
+
     public function testRejectsPackageNotBelongingToSelectedService(): void
     {
         $this->expectException(InvalidArgumentException::class);
@@ -89,7 +107,7 @@ final class ClientRequestServiceTest extends TestCase
     public function testFeedbackIsRestrictedToCompletedOwnedProjectsAndOneSubmission(): void
     {
         $this->pdo->exec("INSERT INTO users VALUES(9,'client@example.com','active',NULL)");
-        $this->pdo->exec("INSERT INTO clients(id,name,email,status) VALUES(1,'Client','client@example.com','active')");
+        $this->pdo->exec("INSERT INTO clients(id,user_id,name,email,status) VALUES(1,9,'Client','client@example.com','active')");
         $this->pdo->exec("INSERT INTO projects VALUES(1,1,'Completed site','completed',NULL)");
         $service=new ClientRequestService($this->pdo);
         $id=$service->submitFeedback(9,1,5,'Great collaboration');
