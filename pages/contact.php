@@ -1,9 +1,11 @@
 <?php
+$_SESSION['contact_nonce'] = $_SESSION['contact_nonce'] ?? bin2hex(random_bytes(32));
 $flashMessages = [
     'sent' => $t('پیام شما با موفقیت در سامانه ثبت شد. از ارتباط شما سپاسگزاریم.', 'Your message has been saved successfully. Thank you for reaching out.'),
     'invalid' => $t('اطلاعات واردشده معتبر نیست. لطفاً فیلدها را بررسی کنید.', 'Some details are invalid. Please review the form and try again.'),
     'csrf' => $t('درخواست منقضی یا نامعتبر است. صفحه را تازه‌سازی و دوباره ارسال کنید.', 'Your request expired or is invalid. Refresh the page and try again.'),
     'rate' => $t('تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کنید.', 'Too many submissions. Please try again later.'),
+    'duplicate' => $t('این فرم قبلاً ارسال شده یا منقضی شده است. صفحه را تازه کنید.', 'This form was already submitted or has expired. Refresh the page.'),
     'mail_config' => $t('سامانه ارسال ایمیل هنوز روی سرور پیکربندی نشده است. لطفاً از ایمیل مستقیم استفاده کنید.', 'Email delivery is not configured on the server yet. Please use the direct email link.'),
     'send_error' => $t('ثبت پیام انجام نشد. لطفاً کمی بعد دوباره تلاش کنید.', 'Your message could not be saved. Please try again later.'),
 ];
