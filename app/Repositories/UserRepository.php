@@ -43,11 +43,12 @@ final class UserRepository
 
     public function recordFailedLogin(int $id, int $limit, int $lockMinutes): void
     {
+        $lockedUntil = gmdate('Y-m-d H:i:s', time() + ($lockMinutes * 60));
         $statement = $this->pdo->prepare(
             'UPDATE users
              SET locked_until = CASE
                     WHEN failed_login_attempts + 1 >= :lock_limit
-                    THEN DATE_ADD(UTC_TIMESTAMP(), INTERVAL :lock_minutes MINUTE)
+                    THEN :locked_until
                     ELSE locked_until
                  END,
                  failed_login_attempts = LEAST(failed_login_attempts + 1, :limit)
@@ -55,7 +56,7 @@ final class UserRepository
         );
         $statement->bindValue(':limit', $limit, PDO::PARAM_INT);
         $statement->bindValue(':lock_limit', $limit, PDO::PARAM_INT);
-        $statement->bindValue(':lock_minutes', $lockMinutes, PDO::PARAM_INT);
+        $statement->bindValue(':locked_until', $lockedUntil);
         $statement->bindValue(':id', $id, PDO::PARAM_INT);
         $statement->execute();
     }
@@ -71,13 +72,14 @@ final class UserRepository
 
     public function createResetToken(int $userId, string $tokenHash, int $minutes): void
     {
+        $expiresAt = gmdate('Y-m-d H:i:s', time() + ($minutes * 60));
         $statement = $this->pdo->prepare(
             'INSERT INTO password_reset_tokens (user_id, token_hash, expires_at)
-             VALUES (:user_id, :token_hash, DATE_ADD(UTC_TIMESTAMP(), INTERVAL :minutes MINUTE))'
+             VALUES (:user_id, :token_hash, :expires_at)'
         );
         $statement->bindValue(':user_id', $userId, PDO::PARAM_INT);
         $statement->bindValue(':token_hash', $tokenHash);
-        $statement->bindValue(':minutes', $minutes, PDO::PARAM_INT);
+        $statement->bindValue(':expires_at', $expiresAt);
         $statement->execute();
     }
 
