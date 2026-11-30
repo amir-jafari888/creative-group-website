@@ -6,7 +6,7 @@ if (service && packageSelect) {
         const selectedService = service.value;
         for (const option of packageSelect.options) {
             if (!option.value) continue;
-            option.hidden = selectedService !== "" && option.dataset.serviceId !== selectedService;
+            option.hidden = selectedService === "" || option.dataset.serviceId !== selectedService;
             if (option.hidden && option.selected) packageSelect.value = "";
         }
     };
