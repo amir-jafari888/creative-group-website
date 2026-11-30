@@ -99,7 +99,7 @@ final class AuthController
                 $token = is_string($_POST['token'] ?? null) ? $_POST['token'] : '';
                 $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
                 $confirmation = is_string($_POST['password_confirmation'] ?? null) ? $_POST['password_confirmation'] : '';
-                if ($password !== $confirmation) $fail('reset-password', 'رمزهای عبور یکسان نیستند.');
+                if ($password !== $confirmation) $fail('forgot-password', 'رمزهای عبور یکسان نیستند؛ لینک بازیابی را دوباره باز کنید.');
                 if (!$service->resetPassword($token, $password)) $fail('forgot-password', 'لینک بازیابی نامعتبر یا منقضی شده است.');
                 AuthenticationMiddleware::clear();
                 session_regenerate_id(true);
@@ -124,10 +124,10 @@ final class AuthController
                 exit;
             }
         } catch (InvalidArgumentException $exception) {
-            $fail($page, $exception->getMessage());
+            $fail($page === 'reset-password' ? 'forgot-password' : ($page === 'change-password' ? 'account' : $page), $exception->getMessage());
         } catch (Throwable $exception) {
             error_log('[CTG][auth] Request failed: ' . $exception::class);
-            $fail($page, 'در حال حاضر انجام درخواست ممکن نیست. کمی بعد دوباره تلاش کنید.');
+            $fail($page === 'reset-password' ? 'forgot-password' : ($page === 'change-password' ? 'account' : $page), 'در حال حاضر انجام درخواست ممکن نیست. کمی بعد دوباره تلاش کنید.');
         }
     }
 }
