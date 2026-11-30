@@ -4,8 +4,10 @@ $requestMessages = [
     'invalid' => $t('اطلاعات درخواست معتبر نیست. لطفاً فیلدها را بررسی کنید.', 'Some details are invalid. Please review the form and try again.'),
     'csrf' => $t('درخواست منقضی یا نامعتبر است. صفحه را تازه‌سازی کنید.', 'Your request expired or is invalid. Refresh the page and try again.'),
     'rate' => $t('تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کنید.', 'Too many submissions. Please try again later.'),
+    'duplicate' => $t('این درخواست قبلاً ارسال شده یا فرم منقضی شده است. صفحه را تازه کنید.', 'This form was already submitted or has expired. Refresh the page.'),
     'error' => $t('ثبت درخواست در حال حاضر ممکن نیست. لطفاً کمی بعد دوباره تلاش کنید.', 'We could not save your request. Please try again later.'),
 ];
+$_SESSION['project_request_nonce'] = $_SESSION['project_request_nonce'] ?? bin2hex(random_bytes(32));
 ?>
 <section class="inner-hero section"><div class="container">
 <h1><?= $t('پروژه بعدی شما،<br><span>از این فرم شروع می‌شود.</span>', 'Your next project<br><span>starts with this brief.</span>') ?></h1>
