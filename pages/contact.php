@@ -24,6 +24,7 @@ $flashMessages = [
 <?php endif; ?>
 <form class="contact-form" id="contact-form" method="post" action="<?= htmlspecialchars($pageUrl('contact'), ENT_QUOTES, 'UTF-8') ?>">
 <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+<input type="hidden" name="submission_token" value="<?= htmlspecialchars((string)$_SESSION["contact_nonce"], ENT_QUOTES, "UTF-8") ?>">
 <div class="form-trap" aria-hidden="true"><label for="contact-website">Website</label><input id="contact-website" type="text" name="website" tabindex="-1" autocomplete="off"></div>
 <label for="contact-name"><?= $t('نام و نام خانوادگی', 'Your name') ?></label>
 <input id="contact-name" name="name" type="text" maxlength="100" autocomplete="name" required>
