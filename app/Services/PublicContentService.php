@@ -12,7 +12,13 @@ final class PublicContentService
 
     public function services(): array { return $this->content->publicList('services'); }
     public function categories(): array { return $this->content->publicList('categories'); }
-    public function packages(): array { return $this->content->publicList('packages'); }
+    public function packages(): array
+    {
+        $packages = $this->content->publicList('packages');
+        foreach ($packages as &$package) $package['details'] = $this->content->packageChildren((int)$package['id']);
+        unset($package);
+        return $packages;
+    }
     public function portfolio(): array
     {
         $items = $this->content->publicList('portfolio');
