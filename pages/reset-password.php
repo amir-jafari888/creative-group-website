@@ -10,8 +10,8 @@ $resetToken = is_string($_GET['token'] ?? null) ? $_GET['token'] : '';
       <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
       <input type="hidden" name="lang" value="<?= $lang ?>">
       <input type="hidden" name="token" value="<?= htmlspecialchars($resetToken, ENT_QUOTES, 'UTF-8') ?>">
-      <label><?= $t('رمز جدید (حداقل ۱۲ کاراکتر)', 'New password (at least 12 characters)') ?><input name="password" type="password" minlength="12" maxlength="4096" autocomplete="new-password" required></label>
-      <label><?= $t('تکرار رمز جدید', 'Confirm new password') ?><input name="password_confirmation" type="password" minlength="12" maxlength="4096" autocomplete="new-password" required></label>
+      <label><?= $t('رمز جدید (حداقل ۱۲ کاراکتر)', 'New password (at least 12 characters)') ?><input name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" required></label>
+      <label><?= $t('تکرار رمز جدید', 'Confirm new password') ?><input name="password_confirmation" type="password" minlength="12" maxlength="72" autocomplete="new-password" required></label>
       <button type="submit"><?= $t('ذخیره رمز جدید', 'Save new password') ?></button>
     </form>
   </div>
