@@ -27,7 +27,17 @@ final class AuthService
         }
 
         try {
-            $id = $this->users->create($name, $email, password_hash($password, PASSWORD_DEFAULT));
+            $id = DatabaseManager::transaction(function (PDO $pdo) use ($name, $email, $password): int {
+                $userId = (new UserRepository($pdo))->create(
+                    $name,
+                    $email,
+                    password_hash($password, PASSWORD_DEFAULT)
+                );
+                // Public registrations always receive the least-privileged customer role.
+                // User creation and role assignment must succeed or roll back together.
+                (new RoleRepository($pdo))->assignRoleByName($userId, 'customer');
+                return $userId;
+            });
             ActivityLogService::record($id, 'auth.register', 'Account registered');
             return $id;
         } catch (PDOException $exception) {
