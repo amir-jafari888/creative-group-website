@@ -27,10 +27,13 @@ final class ClientRequestRepository
     {
         if($userId!==null&&$this->hasClientUserLink()){
             $lockSuffix=$this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='mysql'?' FOR UPDATE':'';
-            $find=$this->pdo->prepare("SELECT id FROM clients WHERE user_id=:user_id AND deleted_at IS NULL AND status='active' ORDER BY id LIMIT 1".$lockSuffix);
+            $find=$this->pdo->prepare("SELECT id,status,deleted_at FROM clients WHERE user_id=:user_id ORDER BY id LIMIT 1".$lockSuffix);
             $find->execute(['user_id'=>$userId]);
-            $existing=$find->fetchColumn();
-            if($existing!==false)return (int)$existing;
+            $existing=$find->fetch(PDO::FETCH_ASSOC);
+            if($existing!==false){
+                if($existing['deleted_at']!==null||$existing['status']!=='active')throw new DomainException('The linked client profile is inactive. Contact the team before submitting another request.');
+                return (int)$existing['id'];
+            }
             $insert=$this->pdo->prepare("INSERT INTO clients (user_id,name,email,phone,client_type,status) VALUES (:user_id,:name,:email,:phone,'individual','active')");
             $insert->execute(['user_id'=>$userId,'name'=>$name,'email'=>$email,'phone'=>$phone]);
             return (int)$this->pdo->lastInsertId();
