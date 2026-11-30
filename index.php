@@ -10,7 +10,7 @@ $isEn = $lang === 'en';
 $dir = $isEn ? 'ltr' : 'rtl';
 $t = static fn (string $fa, string $en): string => $isEn ? $en : $fa;
 
-$allowedPages = ['home', 'services', 'about', 'portfolio', 'contact'];
+$allowedPages = ['home', 'services', 'about', 'portfolio', 'contact', 'register', 'login', 'logout', 'forgot-password', 'reset-password', 'account', 'change-password'];
 $requestedPage = $_GET['page'] ?? 'home';
 $pageIsValid = is_string($requestedPage) && in_array($requestedPage, $allowedPages, true);
 $page = $pageIsValid ? $requestedPage : 'home';
@@ -25,6 +25,12 @@ if (!in_array($method, ['GET', 'POST'], true)) {
     header('Allow: GET, POST');
     exit;
 }
+
+if ($page === 'change-password' && $method === 'GET') { header('Location: ?page=account&lang=' . $lang, true, 303); exit; }
+AuthController::handle($page, $method, $config);
+
+$authUser = AuthenticationMiddleware::user($config);
+if ($page === 'reset-password' && !headers_sent()) header('Referrer-Policy: no-referrer');
 
 if ($method === 'POST') {
     if ($page !== 'contact') {
@@ -65,6 +71,8 @@ if ($method === 'POST') {
     exit;
 }
 
+$authFlash = $_SESSION['auth_flash'] ?? null;
+unset($_SESSION['auth_flash']);
 $contactFlash = $_SESSION['contact_flash'] ?? null;
 unset($_SESSION['contact_flash']);
 $csrfToken = Csrf::token();
@@ -75,6 +83,12 @@ $pageMeta = [
     'about' => [$t('درباره ما | Creative Technology Group', 'About | Creative Technology Group'), $t('رویکرد و شیوه همکاری Creative Technology Group.', 'The thinking and collaborative approach behind Creative Technology Group.')],
     'portfolio' => [$t('نمونه‌کارها | Creative Technology Group', 'Work | Creative Technology Group'), $t('فضایی برای پروژه‌های واقعی و مطالعات موردی مجموعه.', 'A home for verified projects and case studies.')],
     'contact' => [$t('تماس | Creative Technology Group', 'Contact | Creative Technology Group'), $t('برای شروع یک همکاری خلاقانه با ما در ارتباط باشید.', 'Start a conversation about your next project.')],
+    'register' => [$t('ثبت‌نام | Creative Technology Group', 'Create account | Creative Technology Group'), $t('ایجاد حساب کاربری.', 'Create your account.')],
+    'login' => [$t('ورود | Creative Technology Group', 'Sign in | Creative Technology Group'), $t('ورود به حساب کاربری.', 'Sign in to your account.')],
+    'logout' => [$t('خروج | Creative Technology Group', 'Sign out | Creative Technology Group'), $t('خروج از حساب کاربری.', 'Sign out of your account.')],
+    'forgot-password' => [$t('بازیابی رمز عبور | Creative Technology Group', 'Password recovery | Creative Technology Group'), $t('درخواست لینک بازیابی رمز عبور.', 'Request a password reset link.')],
+    'reset-password' => [$t('تنظیم رمز جدید | Creative Technology Group', 'Set a new password | Creative Technology Group'), $t('تنظیم رمز عبور جدید.', 'Set a new password.')],
+    'account' => [$t('حساب کاربری | Creative Technology Group', 'My account | Creative Technology Group'), $t('مدیریت حساب کاربری.', 'Manage your account.')],
 ];
 [$pageTitle, $pageDescription] = $pageMeta[$page];
 ?><!DOCTYPE html>

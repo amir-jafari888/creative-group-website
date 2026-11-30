@@ -11,7 +11,7 @@
   },
   "scripts": {
     "test": "phpunit",
-    "lint": "find . -type f -name '*.php' -not -path './.agents/*' -print0 | xargs -0 -n1 php -l"
+    "lint": "find app pages partials tests -type f -name '*.php' -print0 | xargs -0 -n1 php -l && php -l index.php"
   },
   "autoload": {
     "classmap": [
