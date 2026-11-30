@@ -105,7 +105,7 @@ final class AuthService
         $urlParts = parse_url($publicUrl);
         $secureUrl = is_array($urlParts) && isset($urlParts['host'])
             && in_array($urlParts['scheme'] ?? '', ['http', 'https'], true)
-            && !isset($urlParts['user'], $urlParts['pass'])
+            && !isset($urlParts['user']) && !isset($urlParts['pass'])
             && (($this->config['environment'] ?? 'production') !== 'production' || ($urlParts['scheme'] ?? '') === 'https');
         if (!filter_var($publicUrl, FILTER_VALIDATE_URL) || !$secureUrl || !filter_var($sender, FILTER_VALIDATE_EMAIL)) {
             error_log('[CTG][auth] Password reset email is not configured; set APP_PUBLIC_URL and CONTACT_FROM_EMAIL.');
