@@ -18,7 +18,7 @@ The `.env.example` file is documentation only. The application reads process env
 Logout and password change are POST-only and CSRF-protected.
 
 ## Security policy
-- Password minimum: 12 characters.
+- Password length: at least 12 characters and no more than 72 bytes (safe with bcrypt-based PASSWORD_DEFAULT).
 - 5 failed login attempts lock an account for 15 minutes; IP/email rate limits also apply.
 - Idle session timeout: 30 minutes; absolute lifetime: 12 hours.
 - Password change/reset increments `users.session_version`, invalidating existing sessions on their next request.
