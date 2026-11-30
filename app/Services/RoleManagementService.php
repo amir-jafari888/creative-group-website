@@ -60,7 +60,7 @@ final class RoleManagementService
             }
             throw $exception;
         }
-        ActivityLogService::record($actorUserId, 'rbac.role_created', 'Role created', 'role', $id);
+        ActivityLogService::record($actorUserId, 'rbac.role_created', 'Role created', [], 'role', $id);
         return $id;
     }
 
@@ -84,7 +84,7 @@ final class RoleManagementService
             }
             throw $exception;
         }
-        ActivityLogService::record($actorUserId, 'rbac.permission_created', 'Permission created', 'permission', $id);
+        ActivityLogService::record($actorUserId, 'rbac.permission_created', 'Permission created', [], 'permission', $id);
         return $id;
     }
 
@@ -98,7 +98,7 @@ final class RoleManagementService
         if ($user === null) throw new InvalidArgumentException('User or role was not found.');
 
         $this->roles->assignRole($targetUserId, $roleId);
-        ActivityLogService::record($actorUserId, 'rbac.role_assigned', 'Role assigned to user', 'user', $targetUserId);
+        ActivityLogService::record($actorUserId, 'rbac.role_assigned', 'Role assigned to user', [], 'user', $targetUserId);
     }
 
     public function revokeRoleFromUser(int $actorUserId, int $targetUserId, int $roleId): void
@@ -106,6 +106,10 @@ final class RoleManagementService
         $this->authorize($actorUserId);
         $role = $this->roles->findRoleById($roleId);
         if ($targetUserId < 1 || $role === null) {
+            throw new InvalidArgumentException('User or role was not found.');
+        }
+
+        if ((new UserRepository($this->pdo))->findById($targetUserId) === null) {
             throw new InvalidArgumentException('User or role was not found.');
         }
 
@@ -122,7 +126,7 @@ final class RoleManagementService
             }
         });
 
-        ActivityLogService::record($actorUserId, 'rbac.role_revoked', 'Role revoked from user', 'user', $targetUserId);
+        ActivityLogService::record($actorUserId, 'rbac.role_revoked', 'Role revoked from user', [], 'user', $targetUserId);
     }
 
     public function syncRolePermissions(int $actorUserId, int $roleId, array $permissionIds): void
@@ -159,7 +163,7 @@ final class RoleManagementService
             }
         });
 
-        ActivityLogService::record($actorUserId, 'rbac.permissions_synced', 'Role permissions updated', 'role', $roleId);
+        ActivityLogService::record($actorUserId, 'rbac.permissions_synced', 'Role permissions updated', [], 'role', $roleId);
     }
 
     private function authorize(int $actorUserId): void
