@@ -17,6 +17,12 @@ final class PasswordPolicyTest extends TestCase
         $this->assertTrue(true);
     }
 
+    public function testAcceptsTwelveUnicodeCharactersWithinByteLimit(): void
+    {
+        PasswordPolicy::assertValid(str_repeat('پ', 12));
+        $this->assertTrue(true);
+    }
+
     public function testRejectsExtremelyLongPassword(): void
     {
         $this->expectException(InvalidArgumentException::class);
