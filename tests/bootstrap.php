@@ -5,3 +5,5 @@ require_once dirname(__DIR__) . '/app/Core/DatabaseConnection.php';
 require_once dirname(__DIR__) . '/app/Core/DatabaseException.php';
 require_once dirname(__DIR__) . '/app/Core/DatabaseManager.php';
 require_once dirname(__DIR__) . '/app/Repositories/BaseRepository.php';
+
+require_once dirname(__DIR__) . '/app/Services/PasswordPolicy.php';
