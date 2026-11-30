@@ -102,7 +102,10 @@ final class ContentManagementService
         if (!preg_match('/^[a-z][a-z0-9_.-]{1,149}$/D', $key) || !preg_match('/^[a-z][a-z0-9_-]{1,99}$/D', $group)
             || !in_array($type, ['string','integer','boolean','json'], true)) throw new InvalidArgumentException('Setting metadata is invalid.');
         if ($type === 'json') $stored = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-        elseif ($type === 'boolean') $stored = $value ? '1' : '0';
+        elseif ($type === 'boolean') {
+            if (!in_array($value, [true,false,0,1,'0','1'], true)) throw new InvalidArgumentException('Setting value must be boolean.');
+            $stored = in_array($value, [true,1,'1'], true) ? '1' : '0';
+        }
         elseif ($type === 'integer') {
             if (!is_int($value) && !(is_string($value) && preg_match('/^-?\d+$/D', $value))) throw new InvalidArgumentException('Setting value must be an integer.');
             $stored = (string)$value;
@@ -156,7 +159,14 @@ final class ContentManagementService
                 $max = str_contains($key, 'content_') ? 100000 : (str_contains($key, 'description_') ? 20000 : 255);
                 if ((preg_match_all('/./us', $value) ?: 0) > $max) throw new InvalidArgumentException('A content field exceeds its maximum length.');
                 if ($key === 'slug' && !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $value)) throw new InvalidArgumentException('Slug format is invalid.');
-                if (in_array($key, ['status'], true) && !in_array($value, ['draft','published','archived','active','inactive','hidden'], true)) throw new InvalidArgumentException('Content status is invalid.');
+                if ($key === 'status') {
+                    $allowedStatuses = match ($entity) {
+                        'category' => ['active','inactive'],
+                        'service','portfolio','testimonial' => ['draft','published','archived','hidden'],
+                        default => [],
+                    };
+                    if (!in_array($value, $allowedStatuses, true)) throw new InvalidArgumentException('Content status is invalid for this entity.');
+                }
                 $data[$key] = $value;
             } else {
                 throw new InvalidArgumentException('A content field has an invalid type.');
