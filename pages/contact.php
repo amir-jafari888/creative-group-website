@@ -8,6 +8,7 @@ $flashMessages = [
     'duplicate' => $t('این فرم قبلاً ارسال شده یا منقضی شده است. صفحه را تازه کنید.', 'This form was already submitted or has expired. Refresh the page.'),
     'mail_config' => $t('سامانه ارسال ایمیل هنوز روی سرور پیکربندی نشده است. لطفاً از ایمیل مستقیم استفاده کنید.', 'Email delivery is not configured on the server yet. Please use the direct email link.'),
     'send_error' => $t('ثبت پیام انجام نشد. لطفاً کمی بعد دوباره تلاش کنید.', 'Your message could not be saved. Please try again later.'),
+    'error' => $t('ثبت پیام در حال حاضر ممکن نیست. لطفاً کمی بعد دوباره تلاش کنید.', 'We could not save your message. Please try again later.'),
 ];
 ?>
 <section class="inner-hero section"><div class="container"><h1><?= $t('از یک گفتگو<br><span>شروع می‌شود.</span>', 'It starts<br><span>with a conversation.</span>') ?></h1><p><?= $t('درباره ایده، نیاز یا چالشی که می‌خواهید حل کنید برایمان بنویسید.', 'Tell us about your idea, the need or the challenge you want to solve.') ?></p></div></section>
