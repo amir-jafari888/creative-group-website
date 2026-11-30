@@ -39,6 +39,7 @@ final class AuthController
                 $_SESSION['auth_user_id'] = $id;
                 $_SESSION['auth_session_version'] = 0;
                 $_SESSION['auth_authenticated_at'] = time();
+                $_SESSION['auth_last_activity'] = time();
                 $_SESSION['auth_flash'] = ['type' => 'success', 'message' => 'حساب کاربری با موفقیت ایجاد شد.'];
                 header('Location: ' . $url('account'), true, 303);
                 exit;
