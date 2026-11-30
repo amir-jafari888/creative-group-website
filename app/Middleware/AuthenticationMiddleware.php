@@ -9,10 +9,20 @@ final class AuthenticationMiddleware
         $version = $_SESSION['auth_session_version'] ?? null;
         if (!is_int($userId) || !is_int($version) || $userId < 1 || $version < 0) return null;
 
+        $now = time();
+        $authenticatedAt = $_SESSION['auth_authenticated_at'] ?? null;
+        $lastActivity = $_SESSION['auth_last_activity'] ?? null;
+        if (!is_int($authenticatedAt) || !is_int($lastActivity)
+            || ($now - $lastActivity) > 1800 || ($now - $authenticatedAt) > 43200) {
+            self::clear();
+            return null;
+        }
+
         try {
             $auth = new AuthService(DatabaseManager::connection(), $config);
             $user = $auth->currentUser($userId, $version);
             if ($user === null) self::clear();
+            else $_SESSION['auth_last_activity'] = $now;
             return $user;
         } catch (Throwable $exception) {
             error_log('[CTG][auth] Session validation failed: ' . $exception::class);
