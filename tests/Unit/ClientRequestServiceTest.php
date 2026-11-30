@@ -60,6 +60,20 @@ final class ClientRequestServiceTest extends TestCase
         self::assertSame('پایه',$this->pdo->query('SELECT selected_package_name FROM project_requests WHERE id=1')->fetchColumn());
     }
 
+    public function testProjectRequestRollsBackClientAndContactWhenRequestInsertFails(): void
+    {
+        $this->pdo->exec("CREATE TRIGGER fail_project_request BEFORE INSERT ON project_requests BEGIN SELECT RAISE(ABORT, 'forced failure'); END");
+        $service=new ClientRequestService($this->pdo);
+        try {
+            $service->submitProjectRequest(['name'=>'Client','email'=>'client@example.com','title'=>'Website','currency'=>'IRR']);
+            self::fail('The simulated insert failure should be propagated.');
+        } catch (PDOException) {
+            self::assertSame(0,(int)$this->pdo->query('SELECT COUNT(*) FROM clients')->fetchColumn());
+            self::assertSame(0,(int)$this->pdo->query('SELECT COUNT(*) FROM contact_messages')->fetchColumn());
+            self::assertSame(0,(int)$this->pdo->query('SELECT COUNT(*) FROM project_requests')->fetchColumn());
+        }
+    }
+
     public function testAuthenticatedRequestLinksClientOnlyToItsOwnAccount(): void
     {
         $this->pdo->exec("INSERT INTO users VALUES(9,'client@example.com','active',NULL)");
