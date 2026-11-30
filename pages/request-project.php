@@ -27,6 +27,7 @@ $_SESSION['project_request_nonce'] = $_SESSION['project_request_nonce'] ?? bin2h
 <?php endif; ?>
 <form class="contact-form" id="request-form" method="post" action="<?= htmlspecialchars($pageUrl('request-project'), ENT_QUOTES, 'UTF-8') ?>">
 <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+<input type="hidden" name="submission_token" value="<?= htmlspecialchars((string)$_SESSION["project_request_nonce"], ENT_QUOTES, "UTF-8") ?>">
 <div class="form-trap" aria-hidden="true"><label for="request-website">Website</label><input id="request-website" type="text" name="website" tabindex="-1" autocomplete="off"></div>
 <label for="request-name"><?= $t('نام و نام خانوادگی', 'Your name') ?></label>
 <input id="request-name" name="name" type="text" maxlength="150" autocomplete="name" required>
