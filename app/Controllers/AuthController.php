@@ -55,6 +55,7 @@ final class AuthController
                 $_SESSION['auth_user_id'] = $user['id'];
                 $_SESSION['auth_session_version'] = $user['session_version'];
                 $_SESSION['auth_authenticated_at'] = time();
+                $_SESSION['auth_last_activity'] = time();
                 $_SESSION['auth_flash'] = ['type' => 'success', 'message' => 'با موفقیت وارد شدید.'];
                 header('Location: ' . $url('account'), true, 303);
                 exit;
