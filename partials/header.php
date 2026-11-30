@@ -6,8 +6,12 @@ $navItems=[
 ['about',$t('درباره ما','About'),'#about'],
 ['contact',$t('تماس','Contact'),'#contact'],
 ];
-$navHref=static function(string $target,string $anchor)use($page,$pageUrl):string{return $page==='home'&&$anchor!==''?$anchor:$pageUrl($target);};
+$navHref=static function(string $target,string $anchor)use($page,$pageUrl):string{
+    if($page==='home'&&$anchor!=='') return $anchor;
+    return $pageUrl($target);
+};
 ?>
+<a class="skip-link" href="#main-content"><?= $t('رفتن به محتوای اصلی','Skip to content') ?></a>
 <header class="site-header"><div class="container header-inner">
 <a class="brand" href="<?= $pageUrl('home') ?>#top" aria-label="Creative Technology Group"><span class="brand-mark" aria-hidden="true">C<span>+</span></span><span class="brand-name">CREATIVE <strong>TECHNOLOGY</strong><small>GROUP</small></span></a>
 <nav class="main-nav" aria-label="<?= $t('ناوبری اصلی','Main navigation') ?>"><?php foreach($navItems as [$target,$label,$anchor]): ?><a href="<?= htmlspecialchars($navHref($target,$anchor),ENT_QUOTES,'UTF-8') ?>" <?= $page===$target?'aria-current="page"':'' ?>><?= $label ?></a><?php endforeach; ?></nav>
