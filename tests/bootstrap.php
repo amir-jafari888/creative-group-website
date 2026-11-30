@@ -13,3 +13,8 @@ require_once dirname(__DIR__) . '/app/Services/PermissionPolicy.php';
 require_once dirname(__DIR__) . '/app/Repositories/RoleRepository.php';
 require_once dirname(__DIR__) . '/app/Services/AuthorizationException.php';
 require_once dirname(__DIR__) . '/app/Services/AuthorizationService.php';
+
+require_once dirname(__DIR__) . '/app/Repositories/ContentRepository.php';
+require_once dirname(__DIR__) . '/app/Services/ContentManagementService.php';
+require_once dirname(__DIR__) . '/app/Services/PublicContentService.php';
+require_once dirname(__DIR__) . '/app/Services/ActivityLogService.php';
