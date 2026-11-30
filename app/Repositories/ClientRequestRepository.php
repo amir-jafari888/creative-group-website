@@ -4,6 +4,8 @@ declare(strict_types=1);
 /** Persistence for contacts, clients, project requests and client feedback. */
 final class ClientRequestRepository
 {
+    private ?bool $clientUserLinkAvailable = null;
+
     public function __construct(private readonly PDO $pdo) {}
 
     public function createContact(array $data): int
@@ -21,20 +23,57 @@ final class ClientRequestRepository
         return (int)$this->pdo->lastInsertId();
     }
 
-    public function findOrCreateClient(string $name,string $email,?string $phone): int
+    public function findOrCreateClient(string $name,string $email,?string $phone,?int $userId=null): int
     {
-        $lockSuffix=$this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='mysql'?' FOR UPDATE':'';
-        $find=$this->pdo->prepare("SELECT id FROM clients WHERE email = :email AND deleted_at IS NULL AND status = 'active' ORDER BY id LIMIT 1".$lockSuffix);
-        $find->execute(['email'=>$email]);
-        $id=$find->fetchColumn();
-        if ($id !== false) {
-            $update=$this->pdo->prepare('UPDATE clients SET name=:name, phone=COALESCE(:phone,phone) WHERE id=:id');
-            $update->execute(['name'=>$name,'phone'=>$phone,'id'=>(int)$id]);
-            return (int)$id;
+        if($userId!==null&&$this->hasClientUserLink()){
+            $lockSuffix=$this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='mysql'?' FOR UPDATE':'';
+            $find=$this->pdo->prepare("SELECT id FROM clients WHERE user_id=:user_id AND deleted_at IS NULL AND status='active' ORDER BY id LIMIT 1".$lockSuffix);
+            $find->execute(['user_id'=>$userId]);
+            $existing=$find->fetchColumn();
+            if($existing!==false)return (int)$existing;
+            $insert=$this->pdo->prepare("INSERT INTO clients (user_id,name,email,phone,client_type,status) VALUES (:user_id,:name,:email,:phone,'individual','active')");
+            $insert->execute(['user_id'=>$userId,'name'=>$name,'email'=>$email,'phone'=>$phone]);
+            return (int)$this->pdo->lastInsertId();
         }
+        // Guest submissions never claim or mutate an existing client by email alone.
         $insert=$this->pdo->prepare("INSERT INTO clients (name,email,phone,client_type,status) VALUES (:name,:email,:phone,'individual','active')");
         $insert->execute(['name'=>$name,'email'=>$email,'phone'=>$phone]);
         return (int)$this->pdo->lastInsertId();
+    }
+
+    public function hasClientUserLink(): bool
+    {
+        if($this->clientUserLinkAvailable!==null)return $this->clientUserLinkAvailable;
+        $driver=$this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+        if($driver==='mysql'){
+            $q=$this->pdo->query("SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='clients' AND COLUMN_NAME='user_id'");
+            return $this->clientUserLinkAvailable=$q->fetchColumn()!==false;
+        }
+        if($driver==='sqlite'){
+            foreach($this->pdo->query('PRAGMA table_info(clients)')->fetchAll(PDO::FETCH_ASSOC) as $column){
+                if(($column['name']??null)==='user_id')return $this->clientUserLinkAvailable=true;
+            }
+        }
+        return $this->clientUserLinkAvailable=false;
+    }
+
+    public function clientIdByUserId(int $userId): ?int
+    {
+        if(!$this->hasClientUserLink())return null;
+        $q=$this->pdo->prepare("SELECT id FROM clients WHERE user_id=:user_id AND status='active' AND deleted_at IS NULL LIMIT 1");
+        $q->execute(['user_id'=>$userId]);$value=$q->fetchColumn();return $value===false?null:(int)$value;
+    }
+
+    public function linkClientToUser(int $clientId,int $userId): void
+    {
+        if(!$this->hasClientUserLink())throw new LogicException('Apply PHASE-5-MIGRATION.sql before linking client accounts.');
+        $q=$this->pdo->prepare('UPDATE clients SET user_id=:user_id WHERE id=:client_id AND deleted_at IS NULL AND (user_id IS NULL OR user_id=:same_user)');
+        $q->execute(['user_id'=>$userId,'same_user'=>$userId,'client_id'=>$clientId]);
+        if($q->rowCount()===0){
+            $check=$this->pdo->prepare('SELECT user_id FROM clients WHERE id=:id AND deleted_at IS NULL');$check->execute(['id'=>$clientId]);$current=$check->fetchColumn();
+            if($current===false)throw new InvalidArgumentException('Client was not found.');
+            if((int)$current!==$userId)throw new DomainException('This client is already linked to another account.');
+        }
     }
 
     public function createRequest(array $data): int
@@ -186,11 +225,6 @@ final class ClientRequestRepository
         $q->execute(['id'=>$userId]);$v=$q->fetchColumn();return is_string($v)?$v:null;
     }
 
-    public function clientIdByEmail(string $email): ?int
-    {
-        $q=$this->pdo->prepare("SELECT id FROM clients WHERE email=:email AND status='active' AND deleted_at IS NULL ORDER BY id LIMIT 1");
-        $q->execute(['email'=>$email]);$v=$q->fetchColumn();return $v===false?null:(int)$v;
-    }
 
     public function projectBelongsToClient(int $projectId,int $clientId): bool
     {
