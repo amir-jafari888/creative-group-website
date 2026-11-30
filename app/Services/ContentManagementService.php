@@ -148,7 +148,11 @@ final class ContentManagementService
             } elseif ($key === 'project_url') {
                 if ($value !== null && (!is_string($value) || filter_var($value, FILTER_VALIDATE_URL) === false || !in_array(parse_url($value, PHP_URL_SCHEME), ['http','https'], true))) throw new InvalidArgumentException('Project URL must use HTTP or HTTPS.');
             } elseif ($key === 'project_date') {
-                if ($value !== null && (!is_string($value) || !preg_match('/^\d{4}-\d{2}-\d{2}$/D', $value) || strtotime($value) === false)) throw new InvalidArgumentException('Project date is invalid.');
+                if ($value !== null) {
+                    $date = is_string($value) ? DateTimeImmutable::createFromFormat('!Y-m-d', $value) : false;
+                    $errors = DateTimeImmutable::getLastErrors();
+                    if ($date === false || $date->format('Y-m-d') !== $value || ($errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0))) throw new InvalidArgumentException('Project date is invalid.');
+                }
             } elseif ($key === 'price') {
                 if (!is_numeric($value) || (float)$value < 0 || !preg_match('/^\d{1,15}(\.\d{1,4})?$/D', (string)$value)) throw new InvalidArgumentException('Package price is invalid.');
             } elseif ($key === 'currency_code') {
