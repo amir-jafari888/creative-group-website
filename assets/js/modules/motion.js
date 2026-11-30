@@ -1,119 +1,90 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Swiper from "swiper";
+import { A11y, Keyboard, Navigation, Pagination } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/pagination";
 import navigation from "./navigation.js";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const media = gsap.matchMedia();
-const direction = () =>
-  getComputedStyle(document.documentElement).direction === "rtl" ? 1 : -1;
+const isRtl = () => getComputedStyle(document.documentElement).direction === "rtl";
+const entryDirection = () => isRtl() ? 1 : -1;
+
+function initSlider(selector, prevSelector, nextSelector, paginationSelector, mobileSlides = 1.08, tabletSlides = 2) {
+  const element = document.querySelector(selector);
+  if (!element) return null;
+
+  return new Swiper(element, {
+    modules: [A11y, Keyboard, Navigation, Pagination],
+    enabled: window.matchMedia("(max-width: 1009px)").matches,
+    slidesPerView: mobileSlides,
+    spaceBetween: 14,
+    speed: 620,
+    watchOverflow: true,
+    grabCursor: true,
+    resistanceRatio: 0.72,
+    keyboard: { enabled: true, onlyInViewport: true },
+    a11y: {
+      enabled: true,
+      prevSlideMessage: "Previous slide",
+      nextSlideMessage: "Next slide"
+    },
+    navigation: {
+      prevEl: document.querySelector(prevSelector),
+      nextEl: document.querySelector(nextSelector)
+    },
+    pagination: {
+      el: document.querySelector(paginationSelector),
+      clickable: true
+    },
+    breakpoints: {
+      601: { slidesPerView: tabletSlides, spaceBetween: 18 },
+      1010: { enabled: false }
+    }
+  });
+}
+
+const sliders = [
+  initSlider(".js-service-swiper", ".service-prev", ".service-next", ".service-pagination", 1.06, 2),
+  initSlider(".js-process-swiper", ".process-prev", ".process-next", ".process-pagination", 1.08, 2)
+].filter(Boolean);
 
 function animatePageIntro({ isMobile, isTablet }) {
   const header = document.querySelector(".site-header");
-  const heroImage = document.querySelector(".hero-image img");
-  const heroCopy = document.querySelector(".hero-copy");
-  const heroMeta = gsap.utils.toArray(".hero-index, .hero-caption");
+  const hero = document.querySelector(".hero-copy, .inner-hero-grid");
+  const visual = document.querySelector(".hero-visual");
+  const title = hero?.querySelector("h1");
+  const eyebrow = hero?.querySelector(".eyebrow");
+  const description = hero?.querySelector(".hero-description, .inner-hero-aside");
+  const actions = hero?.querySelector(".hero-actions, .text-link");
 
-  const timeline = gsap.timeline({
-    defaults: { ease: "power3.out" }
-  });
-
-  if (header) {
-    timeline.fromTo(
-      header,
-      { autoAlpha: 0, y: -14 },
-      { autoAlpha: 1, y: 0, duration: 0.7, clearProps: "transform,opacity,visibility" },
-      0
-    );
-  }
-
-  if (heroImage) {
-    timeline.fromTo(
-      heroImage,
-      { scale: 1.075, autoAlpha: 0.72 },
-      {
-        scale: 1,
-        autoAlpha: 1,
-        duration: 1.45,
-        ease: "power2.out",
-        clearProps: "opacity,visibility"
-      },
-      0
-    );
-  }
-
-  if (heroCopy) {
-    const items = heroCopy.querySelectorAll(
-      ".eyebrow, h1, .hero-description, .hero-actions"
-    );
-
-    timeline.fromTo(
-      items,
-      {
-        autoAlpha: 0,
-        x: direction() * (isMobile ? 12 : 22),
-        y: isMobile ? 12 : 18
-      },
-      {
-        autoAlpha: 1,
-        x: 0,
-        y: 0,
-        duration: isMobile ? 0.68 : 0.78,
-        stagger: isMobile ? 0.075 : 0.095,
-        clearProps: "transform,opacity,visibility"
-      },
-      0.12
-    );
-  }
-
-  if (heroMeta.length) {
-    timeline.fromTo(
-      heroMeta,
-      { autoAlpha: 0, y: 12, x: direction() * 10 },
-      {
-        autoAlpha: 1,
-        y: 0,
-        x: 0,
-        duration: 0.65,
-        stagger: 0.1,
-        clearProps: "transform,opacity,visibility"
-      },
-      isTablet ? 0.42 : 0.5
-    );
-  }
+  const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
+  if (header) intro.fromTo(header, { y: -12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .58, clearProps: "transform,opacity,visibility" }, 0);
+  if (eyebrow) intro.fromTo(eyebrow, { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .5, clearProps: "transform,opacity,visibility" }, .08);
+  if (title) intro.fromTo(title, { y: isMobile ? 22 : 34, autoAlpha: 0, clipPath: "inset(0 0 18% 0)" }, { y: 0, autoAlpha: 1, clipPath: "inset(0 0 0% 0)", duration: .9, ease: "power3.out", clearProps: "transform,opacity,visibility,clipPath" }, .14);
+  if (description) intro.fromTo(description, { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .65, clearProps: "transform,opacity,visibility" }, .36);
+  if (actions) intro.fromTo(actions, { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .55, clearProps: "transform,opacity,visibility" }, .48);
+  if (visual) intro.fromTo(visual, { scale: .94, autoAlpha: 0, rotate: isTablet ? 2 : 4 }, { scale: 1, autoAlpha: 1, rotate: 0, duration: 1.1, ease: "power2.out", clearProps: "transform,opacity,visibility" }, .12);
 }
 
-function reveal(elements, trigger, options = {}) {
-  const targets = gsap.utils.toArray(elements).filter(Boolean);
-  if (!targets.length || !trigger) return;
+function reveal(targets, trigger, options = {}) {
+  if (!trigger || !targets) return;
+  const elements = gsap.utils.toArray(targets).filter(Boolean);
+  if (!elements.length) return;
 
-  const {
-    distance = 24,
-    horizontal = 0,
-    stagger = 0,
-    start = "top 86%",
-    duration = 0.72
-  } = options;
-
-  gsap.fromTo(
-    targets,
+  const { y = 24, x = 0, stagger = 0, duration = .72, start = "top 86%" } = options;
+  gsap.fromTo(elements,
+    { autoAlpha: 0, y, x },
     {
-      autoAlpha: 0,
-      y: distance,
-      x: horizontal
-    },
-    {
-      autoAlpha: 1,
-      y: 0,
-      x: 0,
-      duration,
-      stagger,
-      ease: "power3.out",
+      autoAlpha: 1, y: 0, x: 0, duration, stagger, ease: "power3.out",
       clearProps: "transform,opacity,visibility",
       scrollTrigger: {
         trigger,
         start,
-        once: true,
+        toggleActions: "play none none reverse",
         invalidateOnRefresh: true
       }
     }
@@ -121,118 +92,92 @@ function reveal(elements, trigger, options = {}) {
 }
 
 function createScrollMotion({ isMobile, isTablet }) {
-  const travel = isMobile ? 18 : isTablet ? 22 : 28;
-  const sideTravel = direction() * (isMobile ? 8 : 14);
+  const distance = isMobile ? 17 : isTablet ? 21 : 28;
+  const side = entryDirection() * (isMobile ? 7 : 13);
 
   gsap.utils.toArray(".section-heading").forEach((heading) => {
-    const targets = [
-      heading.querySelector(":scope > div"),
-      heading.querySelector(":scope > .section-intro")
-    ].filter(Boolean);
+    const titleBlock = heading.querySelector(":scope > div");
+    const intro = heading.querySelector(":scope > .section-intro");
+    reveal([titleBlock, intro], heading, { y: distance, x: side, stagger: .12, start: "top 88%" });
+  });
 
-    reveal(targets, heading, {
-      distance: travel,
-      horizontal: sideTravel,
-      stagger: 0.11,
-      start: "top 84%"
+  const groups = [
+    [".service-item", ".service-list", { y: 24, stagger: .09, start: "top 84%" }],
+    [".advantage-grid article", ".advantage-grid", { y: 20, stagger: .1, start: "top 86%" }],
+    [".process-step", ".process-grid", { y: 22, stagger: .08, start: "top 86%" }],
+    [".detail-service", ".detail-services", { y: 25, x: side * .5, stagger: .08, start: "top 88%" }],
+    [".portfolio-feature", ".portfolio-feature", { y: 24, x: side, start: "top 88%" }],
+    [".about-layout > *", ".about-layout", { y: 22, x: side, stagger: .14, start: "top 84%" }],
+    [".about-page-grid > *", ".about-page-grid", { y: 22, x: side, stagger: .13, start: "top 86%" }],
+    [".contact-page-grid > *", ".contact-page-grid", { y: 22, x: side, stagger: .12, start: "top 86%" }]
+  ];
+  groups.forEach(([selector, triggerSelector, options]) => {
+    const trigger = document.querySelector(triggerSelector);
+    reveal(selector, trigger, options);
+  });
+
+  gsap.utils.toArray(".section-heading .eyebrow-line, .contact-inner .eyebrow-line").forEach((line) => {
+    const trigger = line.closest(".section-heading, .contact-inner");
+    gsap.fromTo(line, { scaleX: 0, transformOrigin: isRtl() ? "right center" : "left center" }, {
+      scaleX: 1, duration: .72, ease: "power2.out",
+      scrollTrigger: { trigger, start: "top 88%", toggleActions: "play none none reverse" }
     });
   });
-
-  const serviceList = document.querySelector(".service-list");
-  reveal(".service-item", serviceList, {
-    distance: isMobile ? 18 : 26,
-    stagger: isMobile ? 0.07 : 0.11,
-    start: "top 82%"
-  });
-
-  const portfolio = document.querySelector(".portfolio-feature");
-  reveal(portfolio, portfolio, {
-    distance: isMobile ? 20 : 30,
-    horizontal: sideTravel,
-    start: "top 84%"
-  });
-
-  const about = document.querySelector(".about-layout");
-  if (about) {
-    reveal(
-      [about.querySelector(".about-statement"), about.querySelector(".about-details")],
-      about,
-      { distance: 22, horizontal: sideTravel, stagger: 0.13, start: "top 82%" }
-    );
-  }
-
-  const advantages = document.querySelector(".advantage-grid");
-  reveal(".advantage-grid article", advantages, {
-    distance: 22,
-    stagger: 0.09,
-    start: "top 84%"
-  });
-
-  const process = document.querySelector(".process-grid");
-  reveal(".process-grid article", process, {
-    distance: 22,
-    stagger: 0.085,
-    start: "top 84%"
-  });
-
-  const contact = document.querySelector(".contact-inner");
-  if (contact) {
-    reveal(
-      [
-        contact.querySelector(":scope > .eyebrow"),
-        contact.querySelector(".contact-layout"),
-        contact.querySelector(".contact-note")
-      ],
-      contact,
-      { distance: 20, stagger: 0.1, start: "top 86%" }
-    );
-  }
-
-  const footerMain = document.querySelector(".footer-main");
-  reveal(
-    [".footer-brand", ...gsap.utils.toArray(".footer-column")],
-    footerMain,
-    { distance: 18, stagger: 0.09, start: "top 90%" }
-  );
-
-  const footerBottom = document.querySelector(".footer-bottom");
-  reveal(footerBottom, footerBottom, {
-    distance: 12,
-    duration: 0.55,
-    start: "top 96%"
-  });
-
-  gsap.utils
-    .toArray(".section-heading .eyebrow-line, .about-statement .eyebrow-line, .contact-inner .eyebrow-line")
-    .forEach((line) => {
-      const trigger = line.closest(".section-heading, .about-statement, .contact-inner");
-      gsap.fromTo(
-        line,
-        { scaleX: 0, transformOrigin: direction() === 1 ? "right center" : "left center" },
-        {
-          scaleX: 1,
-          duration: 0.58,
-          ease: "power2.out",
-          scrollTrigger: { trigger, start: "top 86%", once: true }
-        }
-      );
-    });
 
   const hero = document.querySelector(".hero-section");
-  const heroImage = document.querySelector(".hero-image img");
-  if (hero && heroImage) {
-    gsap.to(heroImage, {
-      yPercent: isMobile ? 2 : isTablet ? 4 : 7,
-      ease: "none",
-      scrollTrigger: {
-        trigger: hero,
-        start: "top top",
-        end: "bottom top",
-        scrub: 0.7,
-        invalidateOnRefresh: true
-      }
+  const heroVisual = document.querySelector(".hero-visual");
+  if (hero && heroVisual && !isMobile) {
+    gsap.to(heroVisual, {
+      yPercent: 8, rotate: -2, ease: "none",
+      scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: .65, invalidateOnRefresh: true }
     });
   }
+
+  const heroGrid = document.querySelector(".hero-grid-lines");
+  if (hero && heroGrid && !isMobile) {
+    gsap.fromTo(heroGrid, { scaleY: .35, autoAlpha: .2 }, {
+      scaleY: 1, autoAlpha: .8, transformOrigin: "center top", ease: "none",
+      scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: .8 }
+    });
+  }
+
+  const footer = document.querySelector(".footer-main");
+  if (footer) reveal([".footer-brand", ...gsap.utils.toArray(".footer-column")], footer, { y: 18, stagger: .1, start: "top 94%" });
+  const footerBottom = document.querySelector(".footer-bottom");
+  if (footerBottom) reveal(footerBottom, footerBottom, { y: 10, duration: .5, start: "top 98%" });
+}
+
+function createHoverMotion() {
+  const cleanups = [];
+  document.querySelectorAll(".service-item, .process-step").forEach((card) => {
+    const art = card.querySelector(".service-art, .process-icon");
+    const enter = () => {
+      gsap.to(card, { y: -5, duration: .28, ease: "power2.out", overwrite: true });
+      if (art) gsap.to(art, { scale: 1.045, rotate: 2, duration: .42, ease: "power2.out", overwrite: true });
+    };
+    const leave = () => {
+      gsap.to(card, { y: 0, duration: .36, ease: "power2.out", overwrite: true });
+      if (art) gsap.to(art, { scale: 1, rotate: 0, duration: .42, ease: "power2.out", overwrite: true });
+    };
+    card.addEventListener("pointerenter", enter);
+    card.addEventListener("pointerleave", leave);
+    cleanups.push(() => {
+      card.removeEventListener("pointerenter", enter);
+      card.removeEventListener("pointerleave", leave);
+    });
+  });
+  return () => cleanups.forEach((cleanup) => cleanup());
+}
+
+function setupHeaderState() {
+  const header = document.querySelector(".site-header");
+  if (!header) return () => {};
+  const trigger = ScrollTrigger.create({
+    start: 48,
+    onEnter: () => header.classList.add("is-scrolled"),
+    onLeaveBack: () => header.classList.remove("is-scrolled")
+  });
+  return () => trigger.kill();
 }
 
 media.add(
@@ -244,22 +189,24 @@ media.add(
   },
   (context) => {
     const { isMobile, isTablet, reduceMotion } = context.conditions;
-    const cleanupNavigation = navigation({ reducedMotion: reduceMotion });
+    const cleanupNavigation = navigation({ reducedMotion });
+    const cleanupHeader = setupHeaderState();
 
     if (reduceMotion) {
-      return cleanupNavigation;
+      return () => {
+        cleanupNavigation();
+        cleanupHeader();
+      };
     }
 
     const motionContext = gsap.context(() => {
       animatePageIntro({ isMobile, isTablet });
       createScrollMotion({ isMobile, isTablet });
     }, document.body);
+    const cleanupHover = createHoverMotion();
 
     let active = true;
-    const refresh = () => {
-      if (active) ScrollTrigger.refresh();
-    };
-
+    const refresh = () => { if (active) ScrollTrigger.refresh(); };
     window.addEventListener("load", refresh, { once: true });
     document.fonts?.ready.then(refresh);
 
@@ -267,7 +214,14 @@ media.add(
       active = false;
       window.removeEventListener("load", refresh);
       motionContext.revert();
+      cleanupHover();
       cleanupNavigation();
+      cleanupHeader();
     };
   }
 );
+
+window.addEventListener("pagehide", () => {
+  sliders.forEach((slider) => slider.destroy(true, true));
+  media.revert();
+}, { once: true });
