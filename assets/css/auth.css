@@ -1,51 +1,11 @@
 /* Authentication and account forms */
-.auth-page {
-  width: 100%;
-  padding: clamp(3rem, 8vw, 7rem) 0;
-}
-.auth-page .container {
-  width: min(100% - 2rem, 42rem);
-  margin-inline: auto;
-}
-.auth-page h1 {
-  margin: 0 0 1.5rem;
-}
-.auth-page h2 {
-  margin: 2rem 0 1rem;
-}
-.auth-form {
-  display: grid;
-  gap: 1rem;
-  margin-block: 1.5rem;
-}
-.auth-form label {
-  display: grid;
-  gap: .5rem;
-}
-.auth-form input {
-  width: 100%;
-  min-height: 2.9rem;
-  padding: .7rem .85rem;
-  border: 1px solid currentColor;
-  border-radius: .5rem;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-}
-.auth-page button {
-  min-height: 2.8rem;
-  padding: .65rem 1.2rem;
-  border: 0;
-  border-radius: .5rem;
-  cursor: pointer;
-  font: inherit;
-}
-.auth-page [role="alert"],
-.auth-page [role="status"] {
-  margin-block: 1rem;
-}
-.account-link {
-  display: inline-flex;
-  align-items: center;
-  margin-inline-end: .75rem;
-}
+.auth-page{width:100%;padding:clamp(3rem,8vw,7rem) 0}
+.auth-page .container{width:min(100% - 2rem,42rem);margin-inline:auto}
+.auth-page h1{margin:0 0 1.5rem}
+.auth-page h2{margin:2rem 0 1rem}
+.auth-form{display:grid;gap:1rem;margin-block:1.5rem}
+.auth-form label{display:grid;gap:.5rem}
+.auth-form input{width:100%;min-height:2.9rem;padding:.7rem .85rem;border:1px solid currentColor;border-radius:.5rem;background:transparent;color:inherit;font:inherit}
+.auth-page button{min-height:2.8rem;padding:.65rem 1.2rem;border:0;border-radius:.5rem;cursor:pointer;font:inherit}
+.auth-page [role="alert"],.auth-page [role="status"]{margin-block:1rem}
+.account-link{display:inline-flex;align-items:center;margin-inline-end:.75rem}
