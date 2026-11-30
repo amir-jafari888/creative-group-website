@@ -30,6 +30,7 @@ if ($page === 'change-password' && $method === 'GET') { header('Location: ?page=
 AuthController::handle($page, $method, $config);
 
 $authUser = AuthenticationMiddleware::user($config);
+if ($page === 'reset-password' && !headers_sent()) header('Referrer-Policy: no-referrer');
 
 if ($method === 'POST') {
     if ($page !== 'contact') {
