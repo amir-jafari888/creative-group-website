@@ -17,8 +17,6 @@ final class ClientRequestController
         $ip=filter_var($_SERVER['REMOTE_ADDR']??null,FILTER_VALIDATE_IP)?:'unknown';
         $limitKey=$page==='contact'?'contact-submit:':'project-request:';
         if(!RateLimiter::allow($limitKey.$ip,5,3600))$redirect('rate');
-        $emailForLimit=is_string($_POST['email']??null)?strtolower(trim($_POST['email'])):'';
-        if($emailForLimit!==''&&!RateLimiter::allow($limitKey.'email:'.hash('sha256',$emailForLimit),3,3600))$redirect('rate');
         if(Validator::string($_POST['website']??'',200)!==null)$redirect('sent');
         try{
             $service=new ClientRequestService(DatabaseManager::connection(),$config);
