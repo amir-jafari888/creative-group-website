@@ -40,3 +40,8 @@ The contact form uses PHP mail(). Configure CONTACT_TO_EMAIL and CONTACT_FROM_EM
 - Content Security Policy, clickjacking protection, MIME sniffing protection, referrer policy and a restrictive permissions policy are sent.
 - Uploads are not currently accepted by any endpoint. The uploads directory blocks executable file extensions.
 - Database-backed login, roles, admin CRUD and persistent content management are not implemented because no schema or database queries were requested.
+
+
+## Authentication (Phase 2)
+
+See [AUTHENTICATION-SETUP.md](AUTHENTICATION-SETUP.md) for registration, login, logout, password reset, session policy, and the required database migration. Reset email delivery requires `APP_PUBLIC_URL` and `CONTACT_FROM_EMAIL` in the PHP process environment.
