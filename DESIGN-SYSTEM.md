@@ -1,6 +1,6 @@
 # Creative Technology Group — Design System
 
-> Version: 1.0 — Color direction approved
+> Version: 1.1 — Teal palette finalized
 > Status: Palette and system specification
 > Branch: `redesign/modern-direction`
 > Scope: Home, Services, About, Portfolio and Contact; Persian/RTL and English/LTR.
@@ -8,15 +8,15 @@
 
 ## 1. Design direction
 
-**Light / Modern Technology / Multi-accent**
+**Light / Modern Technology / Teal-led balanced multi-accent**
 
-The interface uses a light, calm editorial canvas with a confident blue brand anchor. The four service disciplines receive their own controlled accent colors. The accents are identifiers and moments of emphasis, not four competing brand colors.
+The interface uses a light, calm, subtly green-tinted canvas with deep teal as the brand anchor. Coral, violet and amber support teal as balanced discipline accents. The accents are identifiers and moments of emphasis, not competing brand identities.
 
 The visual result should feel like a multidisciplinary creative technology studio: clear, precise, contemporary and expressive without looking like a generic SaaS dashboard or a rainbow-colored agency template.
 
 ### Core principles
 
-1. Blue is the primary brand signal and the main interactive color.
+1. Deep teal is the primary brand signal and the main interactive color.
 2. Neutral surfaces carry most of the interface; color is used intentionally.
 3. Each discipline has a distinct accent, but all four share the same component, typography and layout rules.
 4. Light mode is the default visual environment. Dark sections may be used selectively as contrast moments, not as the overall site canvas.
@@ -29,30 +29,32 @@ The visual result should feel like a multidisciplinary creative technology studi
 
 | Token | Hex | Purpose |
 |---|---|---|
-| `--color-canvas` | `#F5F7FB` | Main page background |
+| `--color-canvas` | `#F2F8F7` | Main page background; very light cool teal tint |
 | `--color-surface` | `#FFFFFF` | Cards, forms and primary content surfaces |
-| `--color-surface-soft` | `#EDF2F8` | Quiet alternate surfaces and grouped content |
-| `--color-surface-raised` | `#E4EBF5` | Selected/hovered neutral surface |
-| `--color-ink` | `#111C2E` | Main text and high-emphasis foreground |
-| `--color-text-secondary` | `#526176` | Supporting text |
-| `--color-text-muted` | `#718096` | Metadata and low-emphasis labels |
-| `--color-border` | `#DCE4EF` | Default borders and separators |
-| `--color-border-strong` | `#C5D1E0` | Stronger boundaries and input outlines |
-| `--color-brand` | `#2857D9` | Primary brand and interactive action |
-| `--color-brand-hover` | `#2048BA` | Hover/pressed brand action |
-| `--color-brand-soft` | `#E8EEFF` | Soft brand tint and selected state |
+| `--color-surface-soft` | `#E8F3F1` | Quiet alternate surfaces and grouped content |
+| `--color-surface-raised` | `#DCEAE7` | Selected/hovered neutral surface |
+| `--color-ink` | `#123C3D` | Main text and high-emphasis foreground |
+| `--color-text-secondary` | `#526B70` | Supporting text |
+| `--color-text-muted` | `#5E7478` | Metadata; verify actual size and weight in implementation |
+| `--color-border` | `#D5E3E0` | Default borders and separators |
+| `--color-border-strong` | `#B8CECA` | Stronger boundaries and input outlines |
+| `--color-brand` | `#087E83` | Primary brand and interactive action |
+| `--color-brand-hover` | `#086B70` | Hover/pressed brand action |
+| `--color-brand-soft` | `#E1F1EF` | Soft brand tint and selected state |
 | `--color-on-brand` | `#FFFFFF` | Text/icons on primary brand fill |
+
+Contrast reference: `#087E83` against white is approximately 4.86:1 and against the canvas approximately 4.52:1. `#086B70` against white is approximately 6.27:1. Keep these exact pairings; do not lighten the primary teal for text-bearing controls.
 
 ### 2.2 Four discipline accents
 
-Each discipline has a solid accent, a pale surface tint and a dark readable accent. Use the solid accent for short labels, small graphic details, icons and controlled highlights. Use the pale tint for a subtle section/card background. Use the dark accent for text when a stronger text contrast is needed.
+The balanced accent system uses one primary teal family plus three complementary hues. Solid accents are for small graphic details, icons, short labels and controlled emphasis. Soft tints may support selected cards or section markers. Use the dark text accent for small text on light surfaces; never assume a saturated decorative fill is a safe text background.
 
 | Discipline | Solid accent | Soft tint | Dark text accent | Mapping |
 |---|---|---|---|---|
-| Digital Development | `#315FEA` | `#E9EEFF` | `#2448B8` | Digital |
-| Brand Identity & Graphic Design | `#C65A43` | `#FBEDE8` | `#963E2D` | Identity |
-| Motion & Media | `#7952C8` | `#F1EBFC` | `#5B369F` | Motion |
-| 3D / Spatial Design & AI | `#138477` | `#E5F4F1` | `#08665C` | Spatial |
+| Digital Development | `#087E83` | `#E1F1EF` | `#086B70` | Digital / core brand |
+| Brand Identity & Graphic Design | `#C87962` | `#F8ECE7` | `#963E2D` | Identity / warm coral |
+| Motion & Media | `#8A70C2` | `#F0EBFA` | `#5B3C96` | Motion / violet |
+| 3D / Spatial Design & AI | `#B8873F` | `#F8F0DF` | `#80500C` | Spatial / warm amber |
 
 Semantic token names:
 - `--color-discipline-digital`, `--color-discipline-digital-soft`, `--color-discipline-digital-ink`
@@ -60,7 +62,7 @@ Semantic token names:
 - `--color-discipline-motion`, `--color-discipline-motion-soft`, `--color-discipline-motion-ink`
 - `--color-discipline-spatial`, `--color-discipline-spatial-soft`, `--color-discipline-spatial-ink`
 
-The Digital accent intentionally matches the primary blue family. Do not introduce a fifth independent accent for generic UI controls.
+The Digital accent intentionally matches the primary teal family. Generic UI controls always use the brand teal, never a discipline-specific accent.
 
 ### 2.3 Selective dark surfaces
 
@@ -68,12 +70,12 @@ Dark sections are allowed as deliberate visual punctuation, such as a strong Her
 
 | Token | Hex | Purpose |
 |---|---|---|
-| `--color-dark-canvas` | `#111C2E` | Selective dark section |
-| `--color-dark-surface` | `#192941` | Raised surface within dark section |
-| `--color-dark-surface-raised` | `#223653` | Interactive surface within dark section |
-| `--color-dark-text` | `#F7F9FC` | Main text on dark |
-| `--color-dark-text-secondary` | `#C4CFDE` | Supporting text on dark |
-| `--color-dark-border` | `#34465F` | Dividers on dark |
+| `--color-dark-canvas` | `#123C3D` | Selective dark section |
+| `--color-dark-surface` | `#174B4C` | Raised surface within dark section |
+| `--color-dark-surface-raised` | `#20595A` | Interactive surface within dark section |
+| `--color-dark-text` | `#F7FBFA` | Main text on dark |
+| `--color-dark-text-secondary` | `#C6DAD7` | Supporting text on dark |
+| `--color-dark-border` | `#376768` | Dividers on dark |
 
 Do not reintroduce Champagne/gold as a default accent. The previous Champagne palette is retired for this redesign.
 
@@ -84,7 +86,7 @@ Do not reintroduce Champagne/gold as a default accent. The previous Champagne pa
 | Success | `#16794B` | `#E7F5ED` |
 | Warning | `#9A5B08` | `#FFF3DA` |
 | Error | `#B42318` | `#FDEBE9` |
-| Information | `#2857D9` | `#E8EEFF` |
+| Information | `#087E83` | `#E1F1EF` |
 
 Status colors are reserved for actual status and feedback. They are not decorative brand accents.
 
@@ -95,7 +97,7 @@ As a starting composition guide, not a rigid pixel calculation:
 - 10–20% text, dark contrast areas and structural borders.
 - 5–10% combined brand and discipline accents.
 
-The blue brand color should be the most recognizable accent. Discipline colors should appear only where they help users understand the four capabilities.
+Teal is the most recognizable accent. Coral, violet and amber should appear in balanced, limited doses to distinguish the four capabilities; avoid giving all four equal visual weight in every section.
 
 ## 3. Typography — preserve existing system
 
@@ -128,9 +130,9 @@ Implementation should preserve the current font-face declarations and direction-
 ## 5. Component color contracts
 
 ### Primary button
-- Background: `--color-brand`
-- Foreground: `--color-on-brand`
-- Hover/pressed: `--color-brand-hover`
+- Background: `--color-brand` (`#087E83`)
+- Foreground: `--color-on-brand` (`#FFFFFF`)
+- Hover/pressed: `--color-brand-hover` (`#086B70`)
 - Focus: visible 2px outline with sufficient offset; do not rely on color change alone.
 - Disabled: muted neutral surface and readable muted foreground; no hover lift.
 
@@ -182,7 +184,7 @@ Implementation should preserve the current font-face declarations and direction-
 
 ### About
 - Primarily neutral light surfaces.
-- Use blue for the central brand/approach emphasis.
+- Use teal for the central brand/approach emphasis.
 - Avoid introducing discipline colors unless the content explicitly references a discipline.
 
 ### Portfolio
@@ -193,7 +195,7 @@ Implementation should preserve the current font-face declarations and direction-
 ### Contact
 - Light surfaces for form usability.
 - Clear contrast between field backgrounds, borders, labels and feedback.
-- Blue primary action; semantic colors only for actual validation states.
+- Teal primary action; semantic colors only for actual validation states.
 - Preserve direct email fallback and all existing server-side protections.
 
 ## 7. Accessibility and contrast requirements
@@ -201,7 +203,9 @@ Implementation should preserve the current font-face declarations and direction-
 - All normal text must meet WCAG 2.2 AA contrast (at least 4.5:1); large text must meet at least 3:1.
 - Essential UI boundaries and control indicators must meet at least 3:1 against adjacent colors.
 - Do not place muted text, long body copy or small metadata directly on saturated discipline colors unless the measured contrast passes.
-- For text on solid accent fills, use the corresponding foreground only after checking contrast in the actual implementation.
+- Teal `#087E83` with white text is approximately 4.86:1 on white context and 4.52:1 against the slightly tinted canvas; use the darker hover teal `#086B70` when extra contrast margin is needed.
+- Coral `#C87962`, violet `#8A70C2` and amber `#B8873F` are decorative fills, not small-text colors. Use their dark text-accent tokens on light surfaces.
+- Contrast ratios for the documented dark text accents against white are approximately: teal 6.27:1, coral 7.1:1, violet 8.5:1, amber 7.0:1. Recheck with the final rendered colors and actual backgrounds.
 - Never communicate service category, error, success or selection by color alone. Pair color with labels, icons, shape or text.
 - Focus-visible must be distinct on both light and dark surfaces.
 - Check contrast in both Persian and English rendered font sizes and weights.
@@ -232,6 +236,7 @@ The future implementation should map the specification into semantic custom prop
 Suggested CSS variable names:
 - Core: `--color-canvas`, `--color-surface`, `--color-surface-soft`, `--color-surface-raised`, `--color-ink`, `--color-text-secondary`, `--color-text-muted`, `--color-border`, `--color-border-strong`.
 - Brand: `--color-brand`, `--color-brand-hover`, `--color-brand-soft`, `--color-on-brand`.
+- Discipline: `--color-discipline-digital`, `--color-discipline-identity`, `--color-discipline-motion`, `--color-discipline-spatial`, each with `-soft` and `-ink` variants.
 - Discipline: `--color-discipline-{digital|identity|motion|spatial}`, with matching `-soft` and `-ink` tokens.
 - Dark surfaces: `--color-dark-canvas`, `--color-dark-surface`, `--color-dark-surface-raised`, `--color-dark-text`, `--color-dark-text-secondary`, `--color-dark-border`.
 - Status: `--color-success`, `--color-success-soft`, `--color-warning`, `--color-warning-soft`, `--color-error`, `--color-error-soft`, `--color-info`, `--color-info-soft`.
