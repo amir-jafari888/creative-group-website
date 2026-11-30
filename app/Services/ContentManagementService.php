@@ -28,6 +28,27 @@ final class ContentManagementService
         $this->authorization = new AuthorizationService($pdo);
     }
 
+    public function list(int $actorId, string $entity, int $page = 1, int $perPage = 20): array
+    {
+        $this->authorize($actorId, $entity);
+        return $this->content->adminList($entity, $page, $perPage);
+    }
+
+    public function get(int $actorId, string $entity, int $id): array
+    {
+        $this->authorize($actorId, $entity);
+        if ($id < 1) throw new InvalidArgumentException('Content identifier is invalid.');
+        $record = $this->content->find($entity, $id);
+        if ($record === null) throw new InvalidArgumentException('Content record was not found.');
+        return $record;
+    }
+
+    public function listSettings(int $actorId): array
+    {
+        $this->authorization->assertPermission($actorId, 'settings.manage');
+        return $this->content->settingsList();
+    }
+
     public function create(int $actorId, string $entity, array $data): int
     {
         $this->authorize($actorId, $entity);
