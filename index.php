@@ -10,6 +10,22 @@ $isEn = $lang === 'en';
 $dir = $isEn ? 'ltr' : 'rtl';
 $t = static fn (string $fa, string $en): string => $isEn ? $en : $fa;
 
+// Public CMS reads are lazy and never block pages when the database is not configured.
+$catalogServices = $catalogPackages = $catalogPortfolio = $catalogTestimonials = [];
+$dbConfig = $config['database'] ?? [];
+if (in_array($_GET['page'] ?? 'home', ['home', 'services', 'portfolio'], true)
+    && !empty($dbConfig['host']) && !empty($dbConfig['name']) && !empty($dbConfig['user'])) {
+    try {
+        $publicContent = new PublicContentService(DatabaseManager::connection());
+        $catalogServices = $publicContent->services();
+        $catalogPackages = $publicContent->packages();
+        $catalogPortfolio = $publicContent->portfolio();
+        $catalogTestimonials = $publicContent->testimonials();
+    } catch (Throwable $exception) {
+        error_log('[CTG][cms] Public content read failed: ' . $exception::class);
+    }
+}
+
 $allowedPages = ['home', 'services', 'about', 'portfolio', 'contact', 'register', 'login', 'logout', 'forgot-password', 'reset-password', 'account', 'change-password'];
 $requestedPage = $_GET['page'] ?? 'home';
 $pageIsValid = is_string($requestedPage) && in_array($requestedPage, $allowedPages, true);

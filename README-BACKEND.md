@@ -50,3 +50,7 @@ See [AUTHENTICATION-SETUP.md](AUTHENTICATION-SETUP.md) for registration, login, 
 ## Authorization / RBAC (Phase 3)
 
 See [AUTHORIZATION-SETUP.md](AUTHORIZATION-SETUP.md) for server-side permission checks, multi-role permission aggregation, and role management service usage. Implementation details and local verification checklist are in [PHASE-3-REPORT.md](PHASE-3-REPORT.md).
+
+## Content management and service catalog (Phase 4)
+
+See [CMS-SETUP.md](CMS-SETUP.md) for authorized content CRUD, publication rules, public catalog reads, packages/prices, portfolio, testimonials and public settings. Implementation and environment verification status are tracked in [PHASE-4-REPORT.md](PHASE-4-REPORT.md).
