@@ -100,6 +100,14 @@ final class ClientRequestService
         $this->log($actorId,'client.updated','client',$clientId);
     }
 
+    public function archiveClient(int $actorId,int $clientId): void
+    {
+        $this->authorization->assertPermission($actorId,'clients.manage');
+        if($clientId<1)throw new InvalidArgumentException('Client identifier is invalid.');
+        $this->repository->archiveClient($clientId);
+        $this->log($actorId,'client.archived','client',$clientId);
+    }
+
     public function listContactMessages(int $actorId,int $page=1,int $perPage=20,string $status=''): array
     {
         $this->authorization->assertPermission($actorId,'messages.view');
@@ -131,7 +139,7 @@ final class ClientRequestService
         if($request===null)throw new InvalidArgumentException('Project request was not found.');
         $current=(string)$request['status'];
         if(!in_array($nextStatus,self::REQUEST_TRANSITIONS[$current]??[],true))throw new DomainException('This request status transition is not allowed.');
-        $this->repository->updateRequestStatus($requestId,$nextStatus);
+        $this->repository->updateRequestStatus($requestId,$nextStatus,null,$current);
         $this->log($actorId,'project_request.status_changed','project_request',$requestId,['from'=>$current,'to'=>$nextStatus]);
         if(in_array($nextStatus,['quoted','accepted','rejected'],true))$this->notifyClient((string)($request['client_email']??''),(string)$request['title'],$nextStatus);
     }
@@ -143,7 +151,7 @@ final class ClientRequestService
         $q=$this->pdo->prepare("SELECT 1 FROM users WHERE id=:id AND status='active' AND deleted_at IS NULL");$q->execute(['id'=>$assigneeId]);
         if($q->fetchColumn()===false)throw new InvalidArgumentException('Assigned user is not active.');
         $request=$this->repository->findRequest($requestId);if($request===null)throw new InvalidArgumentException('Project request was not found.');
-        $this->repository->updateRequestStatus($requestId,(string)$request['status'],$assigneeId);
+        $this->repository->updateRequestStatus($requestId,(string)$request['status'],$assigneeId,(string)$request['status']);
         $this->log($actorId,'project_request.assigned','project_request',$requestId,['assigned_to'=>$assigneeId]);
     }
 
