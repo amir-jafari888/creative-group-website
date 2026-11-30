@@ -6,6 +6,10 @@ require_once dirname(__DIR__) . '/app/Core/AssetLoader.php';
 require_once dirname(__DIR__) . '/app/Core/DatabaseConnection.php';
 require_once dirname(__DIR__) . '/app/Core/Csrf.php';
 
+if (session_status() !== PHP_SESSION_ACTIVE && !session_start()) {
+    throw new RuntimeException('Unable to start test session.');
+}
+
 $passed = 0;
 $failed = 0;
 
@@ -98,9 +102,6 @@ $test('DatabaseConnection fails closed when required settings are missing', stat
 });
 
 $test('CSRF token is stable within a session and verifies correctly', static function () use ($assert, $assertSame): void {
-    if (session_status() !== PHP_SESSION_ACTIVE && !session_start()) {
-        throw new RuntimeException('Unable to start test session.');
-    }
     $_SESSION = [];
     $token = Csrf::token();
     $assertSame(64, strlen($token));
