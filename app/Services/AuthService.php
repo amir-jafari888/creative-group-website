@@ -187,4 +187,5 @@ final class AuthService
     {
         return strtolower(trim($email));
     }
-\n}
+
+}
