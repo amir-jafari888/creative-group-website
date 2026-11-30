@@ -80,6 +80,13 @@ final class ContentRepository
         return $this->find($entity, $id) !== null;
     }
 
+    public function currencyExists(string $code): bool
+    {
+        $statement = $this->pdo->prepare('SELECT 1 FROM currencies WHERE code = :code AND is_active = 1 LIMIT 1');
+        $statement->execute(['code' => $code]);
+        return $statement->fetchColumn() !== false;
+    }
+
     public function relationExists(string $table, string $column, int $id): bool
     {
         $allowed = ['services' => 'id', 'service_packages' => 'id', 'clients' => 'id'];
