@@ -8,7 +8,8 @@ final class PasswordPolicy
 
     public static function assertValid(string $password): void
     {
-        if (strlen($password) < self::MIN_LENGTH || strlen($password) > self::MAX_BYTES) {
+        $length = preg_match_all('/./us', $password);
+        if ($length === false || $length < self::MIN_LENGTH || strlen($password) > self::MAX_BYTES) {
             throw new InvalidArgumentException('رمز عبور باید حداقل ۱۲ کاراکتر داشته باشد.');
         }
     }
