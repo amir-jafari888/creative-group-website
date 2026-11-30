@@ -138,6 +138,14 @@ final class RoleRepository
         return $statement->fetchColumn() !== false;
     }
 
+    public function lockRole(int $roleId): ?array
+    {
+        $statement = $this->pdo->prepare('SELECT id, name FROM roles WHERE id = :id FOR UPDATE');
+        $statement->execute(['id' => $roleId]);
+        $role = $statement->fetch();
+        return $role === false ? null : $role;
+    }
+
     public function countUsersWithRole(int $roleId): int
     {
         $statement = $this->pdo->prepare(
