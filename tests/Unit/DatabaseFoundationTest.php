@@ -44,7 +44,7 @@ final class DatabaseFoundationTest extends TestCase
 
     public function testInvalidRepositoryIdentifierIsRejected(): void
     {
-        $repository = new class(new PDO('sqlite::memory:')) extends BaseRepository {
+        $repository = new class(new class extends PDO { public function __construct() {} }) extends BaseRepository {
             protected function table(): string { return 'users; DROP TABLE users'; }
         };
 
