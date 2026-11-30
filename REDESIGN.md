@@ -28,11 +28,11 @@ The studio's four service areas — Digital Development, Brand Identity & Graphi
 - Reuse existing GSAP and ScrollTrigger. No Lenis or new dependency.
 - Preserve verified copy, working contact flow, navigation, language switch, metadata and accessibility behavior.
 - Do not invent client logos, testimonials, awards, case studies, numbers or project outcomes.
-- Use the approved light-first blue brand palette with four controlled discipline accents defined in `DESIGN-SYSTEM.md`; the previous dark/Champagne palette is retired for this redesign.
+- Use the approved light-first teal brand palette with balanced coral, violet and amber discipline accents defined in `DESIGN-SYSTEM.md`; the previous dark/Champagne palette is retired for this redesign.
 
 ## 3. Design system authority
 
-The detailed and current design-system specification is maintained in [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md). It defines the approved light-first blue palette, four discipline accents, selective dark surfaces, semantic component color contracts, accessibility requirements and responsive/localization rules. That document supersedes all earlier color proposals in this file. Typography remains unchanged.
+The detailed and current design-system specification is maintained in [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md). It defines the approved light-first teal palette, balanced coral/violet/amber discipline accents, selective dark surfaces, semantic component color contracts, accessibility requirements and responsive/localization rules. That document supersedes all earlier color proposals in this file. Typography remains unchanged.
 
 ## 4. Page architecture and content direction
 
