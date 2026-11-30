@@ -105,7 +105,7 @@ final class ClientRequestRepository
     public function listClients(int $page,int $perPage,string $search=''): array
     {
         $where="deleted_at IS NULL"; $params=[];
-        if ($search!=='') { $where.=" AND (name LIKE :search OR email LIKE :search OR company_name LIKE :search)"; $params['search']='%'.$search.'%'; }
+        if ($search!=='') { $where.=" AND (name LIKE :name_search OR email LIKE :email_search OR company_name LIKE :company_search)"; $needle='%'.$search.'%'; $params=['name_search'=>$needle,'email_search'=>$needle,'company_search'=>$needle]; }
         $count=$this->pdo->prepare("SELECT COUNT(*) FROM clients WHERE $where"); $count->execute($params);
         $query=$this->pdo->prepare("SELECT id,name,company_name,email,phone,website,client_type,status,created_at,updated_at FROM clients WHERE $where ORDER BY id DESC LIMIT :limit OFFSET :offset");
         foreach($params as $key=>$value)$query->bindValue(':'.$key,$value);
@@ -123,6 +123,13 @@ final class ClientRequestRepository
         $query=$this->pdo->prepare('UPDATE clients SET '.implode(',',$set).' WHERE id=:id AND deleted_at IS NULL');
         $query->execute($data);
         if($query->rowCount()===0&&!$this->clientExists($id))throw new InvalidArgumentException('Client was not found.');
+    }
+
+    public function archiveClient(int $id): void
+    {
+        $q=$this->pdo->prepare('UPDATE clients SET deleted_at=CURRENT_TIMESTAMP,status=\'inactive\' WHERE id=:id AND deleted_at IS NULL');
+        $q->execute(['id'=>$id]);
+        if($q->rowCount()===0&&!$this->clientExists($id))throw new InvalidArgumentException('Client was not found.');
     }
 
     public function clientExists(int $id): bool
@@ -163,13 +170,14 @@ final class ClientRequestRepository
         $q->execute(['id'=>$id]);$row=$q->fetch(PDO::FETCH_ASSOC);return $row===false?null:$row;
     }
 
-    public function updateRequestStatus(int $id,string $status,?int $assignedTo=null): void
+    public function updateRequestStatus(int $id,string $status,?int $assignedTo=null,?string $expectedStatus=null): void
     {
         $sql='UPDATE project_requests SET status=:status';
         if($assignedTo!==null)$sql.=',assigned_to=:assigned_to';
         $sql.=' WHERE id=:id';
-        $q=$this->pdo->prepare($sql);$params=['status'=>$status,'id'=>$id];if($assignedTo!==null)$params['assigned_to']=$assignedTo;$q->execute($params);
-        if($q->rowCount()===0&&$this->findRequest($id)===null)throw new InvalidArgumentException('Project request was not found.');
+        if($expectedStatus!==null)$sql.=' AND status=:expected_status';
+        $q=$this->pdo->prepare($sql);$params=['status'=>$status,'id'=>$id];if($assignedTo!==null)$params['assigned_to']=$assignedTo;if($expectedStatus!==null)$params['expected_status']=$expectedStatus;$q->execute($params);
+        if($q->rowCount()===0){$current=$this->findRequest($id);if($current===null)throw new InvalidArgumentException('Project request was not found.');if($expectedStatus!==null&&(string)$current['status']!==$expectedStatus)throw new DomainException('The request status changed concurrently. Reload and try again.');}
     }
 
     public function userEmail(int $userId): ?string
