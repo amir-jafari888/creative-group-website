@@ -1,42 +1,85 @@
 # Backend foundation
 
-This project remains classic PHP. The backend foundation provides secure sessions, CSRF protection, request validation, contact-form handling, rate limiting, security headers, safe exception handling and a lazy PDO/MySQL connection factory.
+This project remains a classic PHP website. Vite is used only to bundle frontend assets. The current backend foundation includes secure sessions, CSRF protection, request validation, contact-form email handling, rate limiting, security headers, exception handling and a lazy PDO/MySQL connection factory.
+
+## Requirements
+
+- PHP 8.1 or newer
+- `pdo_mysql` for database-backed features (not yet used by the current request flow)
+- Apache with `.htaccess` and `mod_headers` support
+- Node.js version supported by `package.json` for Vite asset builds
+
+## Environment configuration
+
+See [`.env.example`](.env.example) for the complete variable-name template.
+
+Important: the application currently reads variables using PHP `getenv()`; it does **not** parse `.env` files. Define the variables in the Apache/PHP runtime or local development environment. Never commit a real `.env` file or credentials.
+
+Variables:
+
+- `APP_ENV`: `development` or `production`
+- `APP_BASE_URL`: local base path (for example `/my-project`)
+- `VITE_DEV_SERVER`: Vite development server URL
+- `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`: database connection settings
+- `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`: contact form mail transport settings
 
 ## Database boundary
 
-The application does not create a database, tables, migrations, SQL queries, models, repositories or database data. Those are intentionally outside this implementation. The PDO connection factory only opens a MySQL connection when a future feature explicitly calls it.
+The approved schema snapshot is currently stored in the repository root as `creative_technology_group (3).sql`. It defines 31 tables and includes baseline data for currencies, roles, permissions and role-permissions.
 
-phpMyAdmin is an administration interface; the application connects to the MySQL/MariaDB server itself.
+The application does not yet execute database queries or call `DatabaseConnection::connect()`. The PDO class is a connection factory only. Database connection, repositories, transactions and migration execution belong to backend roadmap phase one.
 
-Configure these environment variables in Apache/PHP before enabling database-backed features:
+See [`DATABASE-BASELINE.md`](DATABASE-BASELINE.md) for the schema snapshot, migration policy and the legacy stored-procedure warning. Do not run the `apply_safe_database_fixes` procedure: its body still refers to the removed `users.role_id` column and requires review against the current schema.
 
-- APP_ENV=production
-- APP_BASE_URL=/my-project
-- DB_HOST=127.0.0.1
-- DB_PORT=3306
-- DB_NAME=your_database_name
-- DB_USER=your_database_user
-- DB_PASSWORD=your_database_password
+phpMyAdmin is an administration interface; the PHP application connects directly to the MySQL/MariaDB server.
 
-Do not commit credentials or place them in public PHP files.
+## Backend architecture
+
+See [`BACKEND-ARCHITECTURE.md`](BACKEND-ARCHITECTURE.md) for layer responsibilities, dependency direction, coding conventions, error/logging policy and test strategy.
+
+The architecture remains classic PHP. No framework, ORM, Composer autoloader or separate API framework is introduced by the foundation phase.
+
+## Tests and quality checks
+
+Run the dependency-free foundation tests:
+
+```bash
+php tests/run.php
+```
+
+Run PHP syntax checks on changed PHP files:
+
+```bash
+php -l tests/run.php
+php -l app/bootstrap.php
+```
+
+GitHub Actions runs syntax checks and the foundation test suite on PHP 8.1 and 8.5 for pushes to the phase-zero branch and pull requests to `main`.
+
+The current test suite does not connect to MariaDB. Real database connectivity and repository integration tests are phase-one work.
 
 ## Contact form
 
-The contact form uses PHP mail(). Configure CONTACT_TO_EMAIL and CONTACT_FROM_EMAIL. The hosting/server must have a working mail transport. A successful PHP mail() return value means the message was accepted by the local mail transport, not that delivery to the recipient was confirmed.
+The contact form currently uses PHP `mail()`; submissions are not persisted in the database yet. Configure `CONTACT_TO_EMAIL` and `CONTACT_FROM_EMAIL`, and ensure the hosting server has a working mail transport.
 
-## PHP requirements
+A successful `mail()` return value means the message was accepted by the local mail transport, not that delivery to the recipient was confirmed. The current success text is therefore being corrected in a later contact-form feature phase when persistence is implemented.
 
-- PHP 8.1+
-- pdo_mysql for future MySQL connection use
-- Apache with .htaccess / mod_headers support for the included directory and response protections
+## Current implementation boundary
 
-## Security notes
+Implemented foundation:
+- secure session configuration and CSRF token handling
+- server-side validation and rate limiting for contact submissions
+- security headers and protected application directory
+- safe production exception response
+- lazy PDO connection factory
+- Vite asset loading
+- dependency-free PHP foundation tests and CI checks
 
-- Session cookies are HttpOnly, SameSite=Lax and Secure on HTTPS.
-- Session strict mode and cookie-only sessions are enabled.
-- CSRF tokens protect the contact POST.
-- Contact submissions are validated server-side and rate-limited by client IP.
-- Rate-limit metadata is kept in the operating system temporary directory, not in a database or project data folder.
-- Content Security Policy, clickjacking protection, MIME sniffing protection, referrer policy and a restrictive permissions policy are sent.
-- Uploads are not currently accepted by any endpoint. The uploads directory blocks executable file extensions.
-- Database-backed login, roles, admin CRUD and persistent content management are not implemented because no schema or database queries were requested.
+Not implemented yet:
+- actual database connection/query execution
+- repositories and domain services backed by SQL
+- authentication, password reset and RBAC
+- database-backed contact message persistence
+- admin CRUD, project workflow and messaging
+
+See [`ROADMAP-BACKEND.md`](ROADMAP-BACKEND.md) for the phased delivery plan and [`BACKEND-PHASE-0-REPORT.md`](BACKEND-PHASE-0-REPORT.md) for the current phase-zero implementation report.
