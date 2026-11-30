@@ -20,7 +20,7 @@ final class ClientRequestServiceTest extends TestCase
         $this->pdo->exec("INSERT INTO permissions VALUES(1,'clients.view','Clients',NULL),(2,'clients.manage','Clients manage',NULL),(3,'messages.view','Messages',NULL),(4,'messages.manage','Messages manage',NULL),(5,'requests.view','Requests',NULL),(6,'requests.manage','Requests manage',NULL),(7,'testimonials.manage','Feedback manage',NULL)");
         $this->pdo->exec('INSERT INTO user_roles VALUES(9,1)');
         $this->pdo->exec('INSERT INTO role_permissions SELECT 1,id FROM permissions');
-        $this->pdo->exec('CREATE TABLE clients(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,company_name TEXT,email TEXT,phone TEXT,website TEXT,client_type TEXT,status TEXT,notes TEXT,created_at TEXT,updated_at TEXT,deleted_at TEXT)');
+        $this->pdo->exec('CREATE TABLE clients(id INTEGER PRIMARY KEY AUTOINCREMENT,user_id INTEGER UNIQUE,name TEXT NOT NULL,company_name TEXT,email TEXT,phone TEXT,website TEXT,client_type TEXT,status TEXT,notes TEXT,created_at TEXT,updated_at TEXT,deleted_at TEXT)');
         $this->pdo->exec('CREATE TABLE contact_messages(id INTEGER PRIMARY KEY AUTOINCREMENT,full_name TEXT,email TEXT,phone TEXT,subject TEXT,message TEXT,status TEXT,assigned_to INTEGER,ip_address TEXT,user_agent TEXT,created_at TEXT,updated_at TEXT)');
         $this->pdo->exec('CREATE TABLE project_requests(id INTEGER PRIMARY KEY AUTOINCREMENT,client_id INTEGER,service_id INTEGER,package_id INTEGER,selected_package_name TEXT,selected_package_price TEXT,selected_currency_code TEXT,assigned_to INTEGER,contact_message_id INTEGER,title TEXT,description TEXT,budget_min TEXT,budget_max TEXT,currency TEXT,expected_start_date TEXT,source TEXT,priority TEXT,status TEXT,created_at TEXT,updated_at TEXT)');
         $this->pdo->exec('CREATE TABLE services(id INTEGER PRIMARY KEY,title_fa TEXT,title_en TEXT,status TEXT,deleted_at TEXT,display_order INTEGER)');
@@ -79,7 +79,7 @@ final class ClientRequestServiceTest extends TestCase
 
     public function testRequestWorkflowRejectsInvalidTransitions(): void
     {
-        $this->pdo->exec("INSERT INTO clients(id,name,email,status) VALUES(1,'Client','client@example.com','active')");
+        $this->pdo->exec("INSERT INTO clients(id,user_id,name,email,status) VALUES(1,9,'Client','client@example.com','active')");
         $this->pdo->exec("INSERT INTO project_requests(id,client_id,title,status,currency) VALUES(1,1,'Site','new','IRR')");
         $service=new ClientRequestService($this->pdo);
         $this->expectException(DomainException::class);
