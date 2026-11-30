@@ -24,7 +24,9 @@ final class ClientRequestService
     public function submitContact(array $payload): int
     {
         $data=$this->validateContact($payload);
-        return $this->transaction(fn():int=>$this->repository->createContact($data));
+        $id=$this->transaction(fn():int=>$this->repository->createContact($data));
+        try{ActivityLogService::record(null,'contact_message.received',null,[],'contact_message',$id);}catch(Throwable $e){}
+        return $id;
     }
 
     public function submitProjectRequest(array $payload): int
@@ -71,6 +73,7 @@ final class ClientRequestService
                 'expected_start_date'=>$startDate,
             ]);
         });
+        try{ActivityLogService::record(null,'project_request.received',null,[],'project_request',$requestId);}catch(Throwable $e){}
         $this->notifyTeam($name,$email,$title,$description);
         return $requestId;
     }
@@ -150,10 +153,19 @@ final class ClientRequestService
         $email=$this->repository->userEmail($actorId);
         if($email===null)throw new AuthorizationException('An active account is required.');
         $clientId=$this->repository->clientIdByEmail($email);
-        if($clientId===null||!$this->repository->projectBelongsToClient($projectId,$clientId))throw new AuthorizationException('Feedback can only be submitted for your completed project.');
-        if($this->repository->feedbackExists($projectId,$clientId))throw new DomainException('Feedback has already been submitted for this project.');
+        if($clientId===null)throw new AuthorizationException('Feedback can only be submitted for your completed project.');
         $comment=$this->optionalString($comment,5000);
-        $id=$this->repository->createFeedback($projectId,$clientId,$rating,$comment);
+        $id=$this->transaction(function()use($projectId,$clientId,$rating,$comment):int{
+            if($this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='mysql'){
+                $lock=$this->pdo->prepare("SELECT id FROM projects WHERE id=:id AND client_id=:client_id AND status='completed' AND deleted_at IS NULL FOR UPDATE");
+                $lock->execute(['id'=>$projectId,'client_id'=>$clientId]);
+                if($lock->fetchColumn()===false)throw new AuthorizationException('Feedback can only be submitted for your completed project.');
+            } elseif(!$this->repository->projectBelongsToClient($projectId,$clientId)) {
+                throw new AuthorizationException('Feedback can only be submitted for your completed project.');
+            }
+            if($this->repository->feedbackExists($projectId,$clientId))throw new DomainException('Feedback has already been submitted for this project.');
+            return $this->repository->createFeedback($projectId,$clientId,$rating,$comment);
+        });
         $this->log($actorId,'client_feedback.submitted','client_feedback',$id,['rating'=>$rating]);
         return $id;
     }
