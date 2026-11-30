@@ -10,7 +10,7 @@ $isEn = $lang === 'en';
 $dir = $isEn ? 'ltr' : 'rtl';
 $t = static fn (string $fa, string $en): string => $isEn ? $en : $fa;
 
-$allowedPages = ['home', 'services', 'about', 'portfolio', 'contact', 'register', 'login', 'logout', 'forgot-password', 'reset-password', 'account'];
+$allowedPages = ['home', 'services', 'about', 'portfolio', 'contact', 'register', 'login', 'logout', 'forgot-password', 'reset-password', 'account', 'change-password'];
 $requestedPage = $_GET['page'] ?? 'home';
 $pageIsValid = is_string($requestedPage) && in_array($requestedPage, $allowedPages, true);
 $page = $pageIsValid ? $requestedPage : 'home';
@@ -26,6 +26,7 @@ if (!in_array($method, ['GET', 'POST'], true)) {
     exit;
 }
 
+if ($page === 'change-password' && $method === 'GET') { header('Location: ?page=account&lang=' . $lang, true, 303); exit; }
 AuthController::handle($page, $method, $config);
 
 $authUser = AuthenticationMiddleware::user($config);
@@ -69,6 +70,8 @@ if ($method === 'POST') {
     exit;
 }
 
+$authFlash = $_SESSION['auth_flash'] ?? null;
+unset($_SESSION['auth_flash']);
 $contactFlash = $_SESSION['contact_flash'] ?? null;
 unset($_SESSION['contact_flash']);
 $csrfToken = Csrf::token();
