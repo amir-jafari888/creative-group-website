@@ -205,7 +205,7 @@ Implementation should preserve the current font-face declarations and direction-
 - Do not place muted text, long body copy or small metadata directly on saturated discipline colors unless the measured contrast passes.
 - Teal `#087E83` with white text is approximately 4.86:1 on white context and 4.52:1 against the slightly tinted canvas; use the darker hover teal `#086B70` when extra contrast margin is needed.
 - Coral `#C87962`, violet `#8A70C2` and amber `#B8873F` are decorative fills, not small-text colors. Use their dark text-accent tokens on light surfaces.
-- Contrast ratios for the documented dark text accents against white are approximately: teal 6.27:1, coral 7.1:1, violet 8.5:1, amber 7.0:1. Recheck with the final rendered colors and actual backgrounds.
+- Contrast ratios for the documented dark text accents against white are approximately: teal 6.27:1, coral 6.95:1, violet 8.30:1, amber 6.84:1. Recheck with the final rendered colors and actual backgrounds.
 - Never communicate service category, error, success or selection by color alone. Pair color with labels, icons, shape or text.
 - Focus-visible must be distinct on both light and dark surfaces.
 - Check contrast in both Persian and English rendered font sizes and weights.
@@ -237,7 +237,6 @@ Suggested CSS variable names:
 - Core: `--color-canvas`, `--color-surface`, `--color-surface-soft`, `--color-surface-raised`, `--color-ink`, `--color-text-secondary`, `--color-text-muted`, `--color-border`, `--color-border-strong`.
 - Brand: `--color-brand`, `--color-brand-hover`, `--color-brand-soft`, `--color-on-brand`.
 - Discipline: `--color-discipline-digital`, `--color-discipline-identity`, `--color-discipline-motion`, `--color-discipline-spatial`, each with `-soft` and `-ink` variants.
-- Discipline: `--color-discipline-{digital|identity|motion|spatial}`, with matching `-soft` and `-ink` tokens.
 - Dark surfaces: `--color-dark-canvas`, `--color-dark-surface`, `--color-dark-surface-raised`, `--color-dark-text`, `--color-dark-text-secondary`, `--color-dark-border`.
 - Status: `--color-success`, `--color-success-soft`, `--color-warning`, `--color-warning-soft`, `--color-error`, `--color-error-soft`, `--color-info`, `--color-info-soft`.
 
@@ -245,7 +244,7 @@ Do not keep the old Champagne variables as aliases after migration. Update all c
 
 ## 11. Implementation sequence
 
-1. Approve this palette specification.
+1. Palette direction selected: light teal with balanced complementary accents.
 2. Implement semantic color tokens in `setting.css` while preserving font declarations and typography roles.
 3. Migrate shared primitives: body, shell, buttons, links, header, footer, form controls and focus states.
 4. Migrate homepage section colors and discipline identifiers.
