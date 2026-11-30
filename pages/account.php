@@ -12,8 +12,8 @@ if ($authUser === null) { $_SESSION['auth_flash'] = ['type' => 'error', 'message
       <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
       <input type="hidden" name="lang" value="<?= $lang ?>">
       <label><?= $t('رمز فعلی', 'Current password') ?><input name="current_password" type="password" autocomplete="current-password" required></label>
-      <label><?= $t('رمز جدید (حداقل ۱۲ کاراکتر)', 'New password (at least 12 characters)') ?><input name="new_password" type="password" minlength="12" maxlength="4096" autocomplete="new-password" required></label>
-      <label><?= $t('تکرار رمز جدید', 'Confirm new password') ?><input name="new_password_confirmation" type="password" minlength="12" maxlength="4096" autocomplete="new-password" required></label>
+      <label><?= $t('رمز جدید (حداقل ۱۲ کاراکتر)', 'New password (at least 12 characters)') ?><input name="new_password" type="password" minlength="12" maxlength="72" autocomplete="new-password" required></label>
+      <label><?= $t('تکرار رمز جدید', 'Confirm new password') ?><input name="new_password_confirmation" type="password" minlength="12" maxlength="72" autocomplete="new-password" required></label>
       <button type="submit"><?= $t('تغییر رمز', 'Change password') ?></button>
     </form>
     <form method="post" action="<?= htmlspecialchars($pageUrl('logout'), ENT_QUOTES, 'UTF-8') ?>">
