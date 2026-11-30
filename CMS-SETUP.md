@@ -25,7 +25,7 @@ $cms->update($actorId, 'service', $serviceId, ['status' => 'published']);
 - `testimonial`: نظر مشتری؛ مجوز `testimonials.manage`
 - تنظیمات: `setSetting()` با مجوز `settings.manage`
 
-برای آرشیو از `archive(actorId, entity, id)` استفاده کنید. حذف دائمی انجام نمی‌شود: خدمات و نمونه‌کارها soft-delete، دسته‌بندی inactive، پکیج غیرفعال و نظر hidden می‌شود.
+برای فهرست و جزئیات مدیریتی از `list(actorId, entity, page, perPage)` و `get(actorId, entity, id)` استفاده کنید؛ تنظیمات از `listSettings(actorId)` خوانده می‌شوند. برای آرشیو از `archive(actorId, entity, id)` استفاده کنید. حذف دائمی برای محتوای اصلی انجام نمی‌شود: خدمات و نمونه‌کارها soft-delete، دسته‌بندی inactive، پکیج غیرفعال و نظر hidden می‌شود. ویژگی و قیمت پکیج چون جدول مستقلی برای وضعیت/آرشیو ندارند، هنگام حذف واقعاً از جدول فرزند پاک می‌شوند.
 
 ## روابط
 - `syncCategoryServices(actorId, categoryId, serviceIds)`
