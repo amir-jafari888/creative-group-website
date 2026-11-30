@@ -59,6 +59,17 @@ final class ContentManagementServiceTest extends TestCase
         $manager->create(7, 'portfolio', ['title_fa'=>'X','slug'=>'x','project_url'=>'javascript:alert(1)']);
     }
 
+    public function testRejectsInvalidSettingBooleanAndInvalidCalendarDate(): void
+    {
+        $manager = new ContentManagementService($this->pdo);
+        try {
+            $manager->setSetting(7, 'site.enabled', 'false', 'boolean');
+            self::fail('Non-boolean strings must not be coerced to true.');
+        } catch (InvalidArgumentException) {}
+        $this->expectException(InvalidArgumentException::class);
+        $manager->create(7, 'portfolio', ['title_fa'=>'X','slug'=>'x','project_date'=>'2026-02-31']);
+    }
+
     public function testRejectsInvalidSlugAndUnpublishedContentIsNotPublic(): void
     {
         $manager = new ContentManagementService($this->pdo);
