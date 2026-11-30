@@ -146,10 +146,12 @@ final class RoleRepository
         return $role === false ? null : $role;
     }
 
-    public function countUsersWithRole(int $roleId): int
+    public function countActiveUsersWithRole(int $roleId): int
     {
         $statement = $this->pdo->prepare(
-            'SELECT COUNT(*) FROM user_roles WHERE role_id = :role_id'
+            "SELECT COUNT(*) FROM user_roles ur
+             INNER JOIN users u ON u.id = ur.user_id
+             WHERE ur.role_id = :role_id AND u.status = 'active' AND u.deleted_at IS NULL"
         );
         $statement->execute(['role_id' => $roleId]);
         return (int) $statement->fetchColumn();
