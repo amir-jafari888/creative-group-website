@@ -66,7 +66,7 @@ final class ClientRequestService
         $requestId=$this->transaction(function()use($name,$email,$phone,$title,$description,$serviceId,$packageId,$package,$currency,$budgetMin,$budgetMax,$startDate,$linkedUserId,&$contactMessageId):int{
             $clientId=$this->repository->findOrCreateClient($name,$email,$phone,$linkedUserId);
             $contactMessageId=$this->repository->createContact([
-                'name'=>$name,'email'=>$email,'phone'=>$phone,'subject'=>'Project request: '.$title,
+                'name'=>$name,'email'=>$email,'phone'=>$phone,'subject'=>$title,
                 'message'=>$description??$title,
             ]);
             return $this->repository->createRequest([
