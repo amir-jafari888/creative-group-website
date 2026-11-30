@@ -6,8 +6,6 @@ final class AuthService
     private const LOGIN_LIMIT = 5;
     private const LOGIN_LOCK_MINUTES = 15;
     private const RESET_TOKEN_MINUTES = 60;
-    private const DUMMY_HASH = '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.';
-
     private UserRepository $users;
 
     public function __construct(private readonly PDO $pdo, private readonly array $config)
@@ -52,8 +50,11 @@ final class AuthService
             return null;
         }
 
+        // Generate a dummy hash on every attempt so unknown and known accounts
+        // pay the same PASSWORD_DEFAULT hashing cost before password_verify().
+        $dummyHash = password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT);
         $user = $this->users->findByEmail($email);
-        $hash = is_array($user) ? (string) $user['password_hash'] : self::DUMMY_HASH;
+        $hash = is_array($user) ? (string) $user['password_hash'] : $dummyHash;
         $passwordValid = password_verify($password, $hash);
 
         if ($user === null || !$passwordValid || $user['status'] !== 'active') {
