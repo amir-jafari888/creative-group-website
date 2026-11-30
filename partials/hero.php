@@ -11,7 +11,7 @@
       </div>
       <div class="hero-proofline"><span>01 — 04</span><span><?= $t('چهار تخصص، یک مسیر','FOUR DISCIPLINES / ONE SYSTEM') ?></span></div>
     </div>
-    <div class="hero-visual" aria-label="<?= $t('نمایش گرافیکی چهار حوزه تخصصی مجموعه','Graphic representation of the studio’s four disciplines') ?>">
+    <div class="hero-visual" role="img" aria-label="<?= $t('نمایش گرافیکی چهار حوزه تخصصی مجموعه','Graphic representation of the studio’s four disciplines') ?>">
       <div class="hero-visual-core"><span class="core-mark">C<span>+</span></span><span class="core-caption">CREATIVE<br>TECHNOLOGY</span></div>
       <span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span class="orbit orbit-three"></span>
       <span class="orbit-node node-digital"><i></i><b>01</b><small>DIGITAL</small></span>
