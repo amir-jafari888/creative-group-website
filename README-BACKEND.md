@@ -62,7 +62,7 @@ The current test suite does not connect to MariaDB. Real database connectivity a
 
 The contact form currently uses PHP `mail()`; submissions are not persisted in the database yet. Configure `CONTACT_TO_EMAIL` and `CONTACT_FROM_EMAIL`, and ensure the hosting server has a working mail transport.
 
-A successful `mail()` return value means the message was accepted by the local mail transport, not that delivery to the recipient was confirmed. The current success text is therefore being corrected in a later contact-form feature phase when persistence is implemented.
+A successful `mail()` return value means the message was accepted by the local mail transport, not that delivery to the recipient was confirmed. The success message is intentionally phrased as form processing and does not promise confirmed delivery or database persistence.
 
 ## Current implementation boundary
 
