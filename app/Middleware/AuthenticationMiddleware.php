@@ -40,6 +40,6 @@ final class AuthenticationMiddleware
 
     public static function clear(): void
     {
-        unset($_SESSION['auth_user_id'], $_SESSION['auth_session_version'], $_SESSION['auth_authenticated_at']);
+        unset($_SESSION['auth_user_id'], $_SESSION['auth_session_version'], $_SESSION['auth_authenticated_at'], $_SESSION['auth_last_activity']);
     }
 }
