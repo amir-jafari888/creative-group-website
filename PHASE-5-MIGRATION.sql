@@ -1,6 +1,7 @@
 -- Phase 5: link one client profile to one authenticated user.
 -- Safe to re-run on MariaDB 10.4; existing client rows remain unlinked (NULL).
-DELIMITER $$
+DELIMITER $
+DROP PROCEDURE IF EXISTS migrate_phase5_client_user_link$
 CREATE PROCEDURE migrate_phase5_client_user_link()
 BEGIN
     IF NOT EXISTS (
