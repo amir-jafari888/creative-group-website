@@ -45,3 +45,8 @@ The contact form uses PHP mail(). Configure CONTACT_TO_EMAIL and CONTACT_FROM_EM
 ## Authentication (Phase 2)
 
 See [AUTHENTICATION-SETUP.md](AUTHENTICATION-SETUP.md) for registration, login, logout, password reset, session policy, and the required database migration. Reset email delivery requires `APP_PUBLIC_URL` and `CONTACT_FROM_EMAIL` in the PHP process environment.
+
+
+## Authorization / RBAC (Phase 3)
+
+See [AUTHORIZATION-SETUP.md](AUTHORIZATION-SETUP.md) for server-side permission checks, multi-role permission aggregation, and role management service usage. Implementation details and local verification checklist are in [PHASE-3-REPORT.md](PHASE-3-REPORT.md).
