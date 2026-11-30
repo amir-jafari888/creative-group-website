@@ -1,6 +1,6 @@
 # Creative Technology Group — Modern Redesign
 
-> Status: Art direction approved; implementation not yet started.
+> Status: Public-page redesign implemented in source; runtime QA and asset handoff remain outstanding.
 > Branch: `redesign/modern-direction`
 > Base: `main`
 > Scope: all public pages, Persian/English, RTL/LTR.
@@ -100,16 +100,35 @@ The detailed and current design-system specification is maintained in [`DESIGN-S
 
 ## 7. Implementation sequence
 
-1. Finalize the shared design tokens and global shell.
-2. Redesign shared header, navigation and footer.
-3. Redesign the home page and shared section primitives.
-4. Redesign Services, About, Portfolio and Contact.
-5. Refine responsive CSS for all three existing breakpoints.
-6. Adjust only the motion needed by the new compositions.
-7. Run build, functional, accessibility, localization and browser visual QA.
+1. [x] Preserve and apply the approved semantic design tokens and typography.
+2. [x] Redesign the shared header, responsive navigation and footer styling.
+3. [x] Recompose the home hero and all seven home sections.
+4. [x] Redesign Services, About, Portfolio and Contact page templates.
+5. [x] Add responsive layouts for the existing mobile, tablet and desktop ranges.
+6. [x] Add focused GSAP motion and Swiper interactions, including reduced-motion handling.
+7. [ ] Run Vite build, PHP checks, functional tests, accessibility checks, localization checks and real-browser visual QA.
 
 ## 8. Current limitations / outstanding inputs
 
 - The connected GitHub workflow can inspect and commit source files, but it does not provide a local PHP server or real browser in this session. Therefore browser screenshots, interactive QA and build execution must not be claimed until performed in an actual project runtime.
 - The project's existing asset inventory should be reviewed before selecting or replacing hero imagery. Do not treat a generic stock image as CTG's own work.
 - The UI/UX Pro Max skill's local Python search script and Taste Skill's Node/browser direction scripts require project runtime access; their generated recommendations have not been executed in this GitHub-only workflow. This document is the explicit, repository-constrained design proposal, not a claim that those scripts ran.
+
+
+## 9. Source implementation delivered
+
+- `assets/css/experience.css` is loaded after the existing responsive CSS and theme layer. It provides the new editorial page compositions, responsive component layouts, interaction states and motion-safe fallbacks.
+- `partials/hero.php` now uses a CSS-built capability constellation instead of an unverified stock hero photograph.
+- Homepage services and process sections use Swiper on narrow viewports and return to grid layouts on desktop. Swiper was already present in `package.json`; no new runtime dependency was added.
+- `assets/js/modules/motion.js` coordinates page intros, reversible scroll reveals, restrained hero parallax, card hover feedback, sticky-header state and the two Swiper instances. The existing mobile navigation behavior remains in place.
+- All five existing public routes remain the page architecture: Home, Services, About, Portfolio and Contact. The process section is also directly reachable from the primary navigation.
+- Contact form POST, CSRF, rate limiting, honeypot, validation and mail service are retained. The success message no longer claims database persistence.
+- `ASSET-REQUESTS.md` records the real imagery needed later and distinguishes optional photography from the CSS visuals already implemented.
+
+## 10. Backend roadmap alignment
+
+The backend roadmap explicitly identifies authentication, RBAC, content CRUD, project requests, customer project areas, task management, conversations and admin operations as future work. These are not presented as live website capabilities in this redesign. Public pages are structured to accept future database-backed content without inventing login, project tracking or messaging interfaces that do not currently work.
+
+## 11. Remaining verification
+
+The source was edited through the GitHub workflow. A local PHP runtime, Vite build environment and interactive browser were not available in this session. Therefore no claim is made that the build, browser rendering, real form submission, slider interaction, contrast audit or RTL/LTR visual QA has passed. Those checks remain mandatory before release.
