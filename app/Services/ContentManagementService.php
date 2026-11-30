@@ -60,7 +60,7 @@ final class ContentManagementService
         if (!$this->content->exists('category', $categoryId)) throw new InvalidArgumentException('Category was not found.');
         $ids = $this->normalizeIds($serviceIds);
         foreach ($ids as $id) if (!$this->content->relationExists('services', 'id', $id)) throw new InvalidArgumentException('A selected service was not found.');
-        DatabaseManager::transaction(fn(PDO $pdo) => (new ContentRepository($pdo))->syncRelations('category_services', $categoryId, $ids));
+        $this->transaction(fn() => $this->content->syncRelations('category_services', $categoryId, $ids));
         $this->log($actorId, 'content.category_services_synced', 'category', $categoryId);
     }
 
@@ -70,7 +70,7 @@ final class ContentManagementService
         if (!$this->content->exists('portfolio', $portfolioId)) throw new InvalidArgumentException('Portfolio item was not found.');
         $ids = $this->normalizeIds($serviceIds);
         foreach ($ids as $id) if (!$this->content->relationExists('services', 'id', $id)) throw new InvalidArgumentException('A selected service was not found.');
-        DatabaseManager::transaction(fn(PDO $pdo) => (new ContentRepository($pdo))->syncRelations('portfolio_services', $portfolioId, $ids));
+        $this->transaction(fn() => $this->content->syncRelations('portfolio_services', $portfolioId, $ids));
         $this->log($actorId, 'content.portfolio_services_synced', 'portfolio', $portfolioId);
     }
 
@@ -155,7 +155,17 @@ final class ContentManagementService
         if (isset($data['service_id']) && !$this->content->relationExists('services','id',(int)$data['service_id'])) throw new InvalidArgumentException('Selected service was not found.');
         if (isset($data['package_id']) && !$this->content->relationExists('service_packages','id',(int)$data['package_id'])) throw new InvalidArgumentException('Selected package was not found.');
         if (isset($data['client_id']) && $data['client_id'] !== null && !$this->content->relationExists('clients','id',(int)$data['client_id'])) throw new InvalidArgumentException('Selected client was not found.');
+        if (isset($data['currency_code']) && !$this->content->currencyExists((string)$data['currency_code'])) throw new InvalidArgumentException('Selected currency is not active or does not exist.');
         return $data;
+    }
+
+    private function transaction(callable $callback): mixed
+    {
+        $level = $this->pdo->inTransaction();
+        if ($level) throw new LogicException('Nested CMS transactions are not supported by this service.');
+        $this->pdo->beginTransaction();
+        try { $result = $callback(); $this->pdo->commit(); return $result; }
+        catch (Throwable $exception) { if ($this->pdo->inTransaction()) $this->pdo->rollBack(); throw $exception; }
     }
 
     private function normalizeIds(array $ids): array
