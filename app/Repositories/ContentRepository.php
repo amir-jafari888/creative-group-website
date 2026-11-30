@@ -130,6 +130,9 @@ final class ContentRepository
 
     public function packageChildren(int $packageId): array
     {
+        $visible = $this->pdo->prepare("SELECT 1 FROM service_packages p INNER JOIN services s ON s.id = p.service_id WHERE p.id = :id AND p.is_active = 1 AND s.status = 'published' AND s.deleted_at IS NULL LIMIT 1");
+        $visible->execute(['id'=>$packageId]);
+        if ($visible->fetchColumn() === false) throw new InvalidArgumentException('Public package was not found.');
         $features = $this->pdo->prepare('SELECT * FROM package_features WHERE package_id = :id ORDER BY display_order, id');
         $features->execute(['id'=>$packageId]);
         $prices = $this->pdo->prepare('SELECT pp.*, c.name AS currency_name, c.symbol FROM package_prices pp INNER JOIN currencies c ON c.code = pp.currency_code WHERE pp.package_id = :id AND pp.is_active = 1 AND c.is_active = 1 ORDER BY c.display_order');
