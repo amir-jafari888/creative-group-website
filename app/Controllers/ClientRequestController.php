@@ -32,7 +32,7 @@ final class ClientRequestController
                 ];
                 $service->submitContact($payload);
                 unset($_SESSION[$nonceKey]);
-                $mailSent=ContactService::send([
+                ContactService::send([
                     'name'=>trim((string)$payload['name']),'email'=>trim((string)$payload['email']),
                     'subject'=>trim((string)($payload['subject']??'')),'message'=>trim((string)$payload['message']),
                 ],$config);
