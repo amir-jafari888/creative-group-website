@@ -49,6 +49,10 @@ ClientRequestController::handle($page, $method, $config);
 if ($page === 'messaging-api') { MessagingController::handle($method, $config); exit; }
 
 $authUser = AuthenticationMiddleware::user($config);
+if ($authUser !== null && in_array($page, ['account', 'admin', 'client-portal'], true) && !headers_sent()) {
+    header('Cache-Control: no-store, private');
+    header('Pragma: no-cache');
+}
 $adminView = AdminController::handle($page, $method, $config, $authUser);
 $clientPortal = $page === 'client-portal' ? ($adminView['portal'] ?? []) : [];
 if ($page === 'reset-password' && !headers_sent()) header('Referrer-Policy: no-referrer');
