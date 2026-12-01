@@ -33,6 +33,7 @@ final class ProjectTaskService
 
     public function createProjectFromAcceptedRequest(int $actorId,int $requestId,array $overrides=[]): int
     {
+        $this->assertActor($actorId);
         $this->authorization->assertPermission($actorId,'projects.manage');
         if($requestId<1)throw new InvalidArgumentException('Request identifier is invalid.');
         $data=$this->validateProjectOverrides($overrides);
@@ -81,6 +82,7 @@ final class ProjectTaskService
 
     public function updateProject(int $actorId,int $projectId,array $payload): void
     {
+        $this->assertActor($actorId);
         $this->authorization->assertPermission($actorId,'projects.manage');
         $this->requireProject($projectId);
         $data=$this->validateProjectOverrides($payload);
@@ -103,6 +105,7 @@ final class ProjectTaskService
 
     public function updateProjectStatus(int $actorId,int $projectId,string $nextStatus): void
     {
+        $this->assertActor($actorId);
         $this->authorization->assertPermission($actorId,'projects.manage');
         if(!in_array($nextStatus,self::PROJECT_STATUSES,true))throw new InvalidArgumentException('Project status is invalid.');
         $project=$this->repository->findProject($projectId);
@@ -116,6 +119,7 @@ final class ProjectTaskService
 
     public function addProjectMember(int $actorId,int $projectId,int $teamMemberId,?string $role=null): void
     {
+        $this->assertActor($actorId);
         $this->authorization->assertPermission($actorId,'projects.manage');
         $this->requireProject($projectId);
         $member=$this->repository->activeTeamMember($teamMemberId);
@@ -128,6 +132,7 @@ final class ProjectTaskService
 
     public function removeProjectMember(int $actorId,int $projectId,int $teamMemberId): void
     {
+        $this->assertActor($actorId);
         $this->authorization->assertPermission($actorId,'projects.manage');
         $this->requireProject($projectId);
         if($this->repository->countAssignedTasks($projectId,$teamMemberId)>0)throw new DomainException('Reassign or close this member’s open tasks before removing them from the project.');
@@ -144,10 +149,11 @@ final class ProjectTaskService
 
     public function createTask(int $actorId,int $projectId,array $payload): int
     {
+        $this->assertActor($actorId);
         $this->authorization->assertPermission($actorId,'tasks.manage');
         $this->requireProject($projectId);
         $data=$this->validateTaskData($payload);
-        if($data['assigned_to']!==null&&!$this->repository->isProjectMember($projectId,$data['assigned_to']))throw new DomainException('The assignee must be a member of this project.');
+        if($data['assigned_to']!==null&&($this->repository->activeTeamMember($data['assigned_to'])===null||!$this->repository->isProjectMember($projectId,$data['assigned_to'])))throw new DomainException('The assignee must be a member of this project.');
         $id=$this->repository->createTask([
             'project_id'=>$projectId,'assigned_to'=>$data['assigned_to'],'created_by'=>$actorId,
             'title'=>$data['title'],'description'=>$data['description'],'priority'=>$data['priority'],
@@ -159,12 +165,13 @@ final class ProjectTaskService
 
     public function updateTask(int $actorId,int $taskId,array $payload): void
     {
+        $this->assertActor($actorId);
         $this->authorization->assertPermission($actorId,'tasks.manage');
         $task=$this->repository->findTask($taskId);
         if($task===null)throw new InvalidArgumentException('Task was not found.');
         $this->requireProject((int)$task['project_id']);
         $data=$this->validateTaskData($payload);
-        if($data['assigned_to']!==null&&!$this->repository->isProjectMember((int)$task['project_id'],$data['assigned_to']))throw new DomainException('The assignee must be a member of this project.');
+        if($data['assigned_to']!==null&&($this->repository->activeTeamMember($data['assigned_to'])===null||!$this->repository->isProjectMember((int)$task['project_id'],$data['assigned_to'])))throw new DomainException('The assignee must be a member of this project.');
         $this->repository->updateTask($taskId,[
             'title'=>$data['title'],'description'=>$data['description'],'assigned_to'=>$data['assigned_to'],
             'priority'=>$data['priority'],'start_date'=>$data['start_date'],'due_date'=>$data['due_date'],
