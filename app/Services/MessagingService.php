@@ -19,28 +19,31 @@ final class MessagingService
     {
         $this->assertActor($actorId);
         if(($projectId===null)==($requestId===null))throw new InvalidArgumentException('A conversation must belong to exactly one project or request.');
-        $identity=$this->identity($actorId);
-        if($projectId!==null){
-            $project=$this->repository->findProject($projectId);
-            if($project===null)throw new InvalidArgumentException('Project was not found.');
-            $this->assertProjectAccess($actorId,$projectId,$identity);
-            $clientId=(int)$project['client_id'];
-            $existing=$this->repository->findExistingProjectConversation($projectId);
-        }else{
-            $request=$this->repository->findRequest((int)$requestId);
-            if($request===null)throw new InvalidArgumentException('Project request was not found.');
-            $clientId=(int)$request['client_id'];
-            $canManage=$this->authorization->hasPermission($actorId,'requests.manage')||$this->authorization->hasPermission($actorId,'requests.view');
-            if(!$canManage&&$identity['client_id']!==$clientId)throw new AuthorizationException('You cannot access this project request.');
-            if($identity['client_id']!==null&&$identity['client_id']!==$clientId)throw new AuthorizationException('You cannot access this project request.');
-            $existing=$this->repository->findExistingRequestConversation((int)$requestId);
-        }
-        if($existing!==null){$this->assertConversationAccess($actorId,$existing,$identity);return $existing;}
-        $title=$this->optionalString($title,200);
-        return $this->transaction(function()use($actorId,$projectId,$requestId,$clientId,$identity,$title):int{
+        $identity=$this->identity($actorId);$title=$this->optionalString($title,200);
+        return $this->transaction(function()use($actorId,$projectId,$requestId,$identity,$title):int{
+            if($projectId!==null){
+                $project=$this->repository->findProjectForUpdate($projectId);
+                if($project===null)throw new InvalidArgumentException('Project was not found.');
+                $this->assertProjectAccess($actorId,$projectId,$identity);$clientId=(int)$project['client_id'];
+                $existing=$this->repository->findExistingProjectConversation($projectId);
+            }else{
+                $request=$this->repository->findRequestForUpdate((int)$requestId);
+                if($request===null)throw new InvalidArgumentException('Project request was not found.');
+                $clientId=(int)$request['client_id'];
+                $canManage=$this->authorization->hasPermission($actorId,'requests.manage')||$this->authorization->hasPermission($actorId,'requests.view');
+                if(!$canManage&&$identity['client_id']!==$clientId)throw new AuthorizationException('You cannot access this project request.');
+                if($identity['client_id']!==null&&$identity['client_id']!==$clientId)throw new AuthorizationException('You cannot access this project request.');
+                $existing=$this->repository->findExistingRequestConversation((int)$requestId);
+            }
+            if($existing!==null){$this->assertConversationAccess($actorId,$existing,$identity);return $existing;}
             $id=$this->repository->createConversation(['client_id'=>$clientId,'project_id'=>$projectId,'request_id'=>$requestId,'title'=>$title,'created_by'=>$actorId]);
             $this->repository->addClientParticipant($id,$clientId,'client');
-            if($projectId!==null)foreach($this->repository->projectMemberUserIds($projectId) as $memberId)if(!$this->repository->participantExists($id,$memberId,null))$this->repository->addUserParticipant($id,$memberId,'team');
+            if($projectId!==null){
+                $teamUsers=$this->repository->projectMemberUserIds($projectId);
+            }else{
+                $teamUsers=$this->repository->userIdsWithPermission('requests.view');
+            }
+            foreach($teamUsers as $memberId)if(!$this->repository->participantExists($id,$memberId,null))$this->repository->addUserParticipant($id,$memberId,'team');
             if($identity['client_id']===null&&!$this->repository->participantExists($id,$actorId,null))$this->repository->addUserParticipant($id,$actorId,'manager');
             $this->log($actorId,'conversation.created','conversation',$id,['project_id'=>$projectId,'request_id'=>$requestId]);
             return $id;
