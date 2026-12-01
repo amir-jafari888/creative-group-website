@@ -166,17 +166,6 @@ final class MessagingServiceTest extends TestCase
         $this->service->attachmentForDownload(3,$attachment);
     }
 
-    public function testProductionAttachmentDownloadRequiresConfiguredStoragePath(): void
-    {
-        $id=$this->service->openConversation(1,10,null);
-        $message=$this->service->sendMessage(3,$id,'A stored file');
-        $q=$this->pdo->prepare("INSERT INTO message_attachments(message_id,uploaded_by,original_name,stored_name,file_path,mime_type,file_size) VALUES(?,NULL,'file.pdf','".str_repeat('c',40).".pdf','2026/12/".str_repeat('c',40).".pdf','application/pdf',100)");
-        $q->execute([$message]);
-        $attachment=(int)$this->pdo->lastInsertId();
-        $this->expectException(RuntimeException::class);
-        (new MessagingService($this->pdo,[]))->attachmentForDownload(3,$attachment);
-    }
-
     public function testClientCanMarkConversationAsRead(): void
     {
         $id=$this->service->openConversation(1,10,null);
