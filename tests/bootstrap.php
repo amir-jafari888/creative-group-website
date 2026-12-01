@@ -28,3 +28,6 @@ require_once dirname(__DIR__) . '/app/Services/ProjectTaskService.php';
 
 require_once dirname(__DIR__) . '/app/Repositories/MessagingRepository.php';
 require_once dirname(__DIR__) . '/app/Services/MessagingService.php';
+
+require_once dirname(__DIR__) . '/app/Repositories/MessagingRepository.php';
+require_once dirname(__DIR__) . '/app/Services/MessagingService.php';
