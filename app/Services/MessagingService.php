@@ -71,6 +71,10 @@ final class MessagingService
     {
         $identity=$this->identity($actorId);$this->assertConversationAccess($actorId,$conversationId,$identity);
         $result=$this->repository->listMessages($conversationId,$identity['client_id']===null,max(1,$page),min(100,max(1,$perPage)));
+        $ids=array_map(static fn(array $row): int => (int)$row['id'],$result['data']);
+        $attachments=$this->repository->attachmentsForMessages($ids);
+        foreach($result['data'] as &$message)$message['attachments']=$attachments[(int)$message['id']]??[];
+        unset($message);
         $result['pagination']['total_pages']=$result['pagination']['total']===0?0:(int)ceil($result['pagination']['total']/$result['pagination']['per_page']);
         return $result;
     }
