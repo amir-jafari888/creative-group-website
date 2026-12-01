@@ -171,8 +171,9 @@ final class MessagingService
         if($conversation['status']!=='open')throw new DomainException('Conversation is closed.');
         if(!$this->isSender($message,$identity)&&!$this->authorization->hasPermission($actorId,'messages.manage'))throw new AuthorizationException('Only the message author can attach a file.');
         if(($upload['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK||!isset($upload['tmp_name'],$upload['size'],$upload['name']))throw new InvalidArgumentException('File upload failed.');
-        $tmp=(string)$upload['tmp_name'];$size=(int)$upload['size'];
+        $tmp=(string)$upload['tmp_name'];
         if(!is_uploaded_file($tmp))throw new InvalidArgumentException('Invalid HTTP file upload.');
+        $actualSize=filesize($tmp);$size=$actualSize===false?0:(int)$actualSize;
         if($size<1||$size>self::MAX_FILE_BYTES)throw new InvalidArgumentException('File size must be between 1 byte and 10 MB.');
         $mime=(new finfo(FILEINFO_MIME_TYPE))->file($tmp);
         if(!is_string($mime)||!isset(self::MIME_EXTENSIONS[$mime]))throw new InvalidArgumentException('This file type is not allowed.');
