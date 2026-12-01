@@ -54,7 +54,7 @@ final class AdminPortalService
     public function clientOverview(int $actorId): array
     {
         $projects = new ProjectTaskService($this->pdo);
-        $rows = $projects->listProjects($actorId, 1, 50);
+        $rows = $projects->listPortalProjects($actorId, 1, 50);
         foreach ($rows['data'] as &$project) { $project['tasks'] = $projects->listTasks($actorId,(int)$project['id'],1,100)['data']; }
         unset($project);
         $messaging = new MessagingService($this->pdo, []);
