@@ -23,6 +23,7 @@ final class ProjectTaskServiceTest extends TestCase
             (3,'tasks.view','Tasks view',NULL),(4,'tasks.manage','Tasks manage',NULL)");
         $this->pdo->exec('INSERT INTO role_permissions SELECT 1,id FROM permissions');
         $this->pdo->exec('INSERT INTO user_roles VALUES(10,1)');
+        $this->pdo->exec('CREATE TABLE users(id INTEGER PRIMARY KEY,full_name TEXT,email TEXT,status TEXT,deleted_at TEXT)');
         $this->pdo->exec("INSERT INTO users VALUES(10,'Manager','manager@example.com','active',NULL),(20,'Staff','staff@example.com','active',NULL),(30,'Client A','a@example.com','active',NULL),(31,'Client B','b@example.com','active',NULL)");
         $this->pdo->exec('CREATE TABLE clients(id INTEGER PRIMARY KEY,user_id INTEGER UNIQUE,name TEXT,email TEXT,status TEXT,deleted_at TEXT)');
         $this->pdo->exec("INSERT INTO clients VALUES(1,30,'Client A','a@example.com','active',NULL),(2,31,'Client B','b@example.com','active',NULL)");
