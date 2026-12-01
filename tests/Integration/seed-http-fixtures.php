@@ -2,6 +2,8 @@
 declare(strict_types=1);
 
 $dsn=getenv('CTG_MARIADB_DSN')?:'';
+if(getenv('CTG_ALLOW_TEST_FIXTURES')!=='1')throw new RuntimeException('Refusing to seed test accounts without CTG_ALLOW_TEST_FIXTURES=1.');
+if(!str_contains($dsn,'host=127.0.0.1')||!str_contains($dsn,'dbname=creative_technology_group'))throw new RuntimeException('HTTP fixtures are restricted to the disposable local CI database.');
 $pdo=new PDO($dsn,getenv('CTG_MARIADB_USER')?:'',getenv('CTG_MARIADB_PASSWORD')?:'',[
     PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,
