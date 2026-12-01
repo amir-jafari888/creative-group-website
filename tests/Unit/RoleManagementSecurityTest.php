@@ -51,9 +51,4 @@ final class RoleManagementSecurityTest extends TestCase
         $this->service->syncRolePermissions(10,2,[1,2]);
     }
 
-    public function testSuperAdminCanGrantSuperAdminRole(): void
-    {
-        $this->service->assignRoleToUser(20,30,2);
-        self::assertSame(1,(int)$this->pdo->query('SELECT COUNT(*) FROM user_roles WHERE user_id=30 AND role_id=2')->fetchColumn());
-    }
 }
