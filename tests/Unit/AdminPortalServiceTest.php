@@ -26,7 +26,7 @@ final class AdminPortalServiceTest extends TestCase
         ];
         foreach($schema as $sql)$pdo->exec($sql);
         $pdo->exec("INSERT INTO roles VALUES (1,'support','Support',NULL)");
-        $pdo->exec("INSERT INTO permissions VALUES (1,'messages.view','View messages',NULL,NULL)");
+        $pdo->exec("INSERT INTO permissions VALUES (1,'messages.view','View messages',NULL)");
         $pdo->exec("INSERT INTO user_roles VALUES (7,1)");
         $pdo->exec("INSERT INTO role_permissions VALUES (1,1)");
         $pdo->exec("INSERT INTO users VALUES (1,NULL),(2,NULL)");
