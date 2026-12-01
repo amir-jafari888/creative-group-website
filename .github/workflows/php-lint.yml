@@ -48,7 +48,7 @@ jobs:
       - name: Install MariaDB client
         run: sudo apt-get update && sudo apt-get install -y mariadb-client
       - name: Import project schema
-        run: mariadb --host=127.0.0.1 --user=root --password=root creative_technology_group < "creative_technology_group (3).sql"
+        run: mariadb --skip-ssl --host=127.0.0.1 --user=root --password=root creative_technology_group < "creative_technology_group (3).sql"
       - name: Apply authentication and client-link migrations
         run: |
           mariadb --host=127.0.0.1 --user=root --password=root creative_technology_group < PHASE-2-AUTH-MIGRATION.sql
