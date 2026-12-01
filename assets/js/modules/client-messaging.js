@@ -39,3 +39,41 @@ if (root) {
     catch(error){showError(error);}
   });
 }
+
+const staffRoot = document.querySelector("[data-admin-messaging]");
+if (staffRoot) {
+  const csrf=staffRoot.dataset.csrf||"",thread=staffRoot.querySelector(".chat-thread"),form=staffRoot.querySelector(".chat-send");
+  const body=form.querySelector('[name="body"]'),conversationInput=form.querySelector('[name="conversation_id"]'),internal=form.querySelector('[name="is_internal"]'),file=form.querySelector('[name="file"]');
+  let active=null;
+  const request=async(action,method="GET",payload=null,query={})=>{
+    const url=new URL("?page=messaging-api",window.location.href);url.searchParams.set("action",action);
+    Object.entries(query).forEach(([k,v])=>url.searchParams.set(k,String(v)));
+    const isForm=payload instanceof FormData;
+    const response=await fetch(url,{method,credentials:"same-origin",headers:{...(method==="POST"?{"X-CSRF-Token":csrf}:{}),...(!isForm&&method==="POST"?{"Content-Type":"application/json"}:{})},body:method==="POST"?(isForm?payload:JSON.stringify(payload||{})):undefined});
+    const data=await response.json();if(!response.ok)throw new Error(data.error||"درخواست انجام نشد.");return data;
+  };
+  const error=(e)=>{thread.replaceChildren();const p=document.createElement("p");p.setAttribute("role","alert");p.textContent=e.message;thread.append(p);};
+  const load=async(id)=>{
+    active=id;conversationInput.value=String(id);form.hidden=false;
+    try{
+      const data=await request("messages","GET",null,{conversation_id:id});thread.replaceChildren();
+      for(const message of data.data||[]){
+        const article=document.createElement("article"),title=document.createElement("strong"),text=document.createElement("p");
+        title.textContent=(message.sender_name||"عضو تیم")+(Number(message.is_internal)===1?" · یادداشت داخلی":"");
+        text.textContent=message.body||"";article.append(title,text);
+        for(const attachment of message.attachments||[]){const link=document.createElement("a");link.href="?page=messaging-api&action=download-attachment&attachment_id="+encodeURIComponent(attachment.id);link.textContent=attachment.original_name||"دانلود پیوست";link.rel="noopener";article.append(link);}
+        thread.append(article);
+      }
+      await request("mark-read","POST",{action:"mark-read",conversation_id:id});
+    }catch(e){error(e);}
+  };
+  staffRoot.querySelectorAll("[data-open-conversation]").forEach(button=>button.addEventListener("click",()=>load(Number(button.dataset.openConversation))));
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();if(!active)return;
+    try{
+      const sent=await request("send-message","POST",{action:"send-message",conversation_id:active,body:body.value.trim(),is_internal:internal.checked});
+      if(file.files[0]){const fd=new FormData();fd.set("action","upload-attachment");fd.set("message_id",String(sent.message_id));fd.set("file",file.files[0]);await request("upload-attachment","POST",fd);}
+      body.value="";internal.checked=false;file.value="";await load(active);
+    }catch(e){error(e);}
+  });
+}
