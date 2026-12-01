@@ -196,6 +196,7 @@ function setupHeaderState() {
     if (currentScroll <= 24) {
       header.classList.remove("is-hidden", "is-scrolled");
       directionalDistance = 0;
+      lastDirection = 0;
       return;
     }
 
@@ -206,12 +207,16 @@ function setupHeaderState() {
       return;
     }
 
-    if (directionalDistance >= 10) {
-      if (direction > 0 && currentScroll > 100) {
-        header.classList.add("is-hidden");
-      } else if (direction < 0) {
-        header.classList.remove("is-hidden");
-      }
+    // Reveal immediately on any intentional upward movement.
+    if (direction < 0) {
+      header.classList.remove("is-hidden");
+      directionalDistance = 0;
+      return;
+    }
+
+    // Hide only after a small downward scroll threshold, away from the top.
+    if (direction > 0 && directionalDistance >= 10 && currentScroll > 100) {
+      header.classList.add("is-hidden");
       directionalDistance = 0;
     }
   };
