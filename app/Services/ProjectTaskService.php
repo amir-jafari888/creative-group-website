@@ -65,9 +65,10 @@ final class ProjectTaskService
         $this->assertActor($actorId);
         $this->validateProjectStatusFilter($status);
         $page=max(1,$page);$perPage=min(100,max(1,$perPage));
-        if($this->authorization->hasPermission($actorId,'projects.view'))return $this->repository->listProjects($page,$perPage,$status);
         $clientId=$this->repository->clientIdForUser($actorId);
         if($clientId!==null)return $this->repository->listProjectsForClient($clientId,$page,$perPage,$status);
+        if($this->authorization->hasPermission($actorId,'projects.manage'))return $this->repository->listProjects($page,$perPage,$status);
+        // projects.view is scoped to owned/assigned projects; only projects.manage grants global visibility.
         return $this->repository->listProjectsForMember($actorId,$page,$perPage,$status);
     }
 
@@ -233,7 +234,7 @@ final class ProjectTaskService
     private function assertProjectAccess(int $actorId,int $projectId): void
     {
         $this->assertActor($actorId);if($projectId<1)throw new InvalidArgumentException('Project identifier is invalid.');
-        if($this->authorization->hasPermission($actorId,'projects.view'))return;
+        if($this->authorization->hasPermission($actorId,'projects.manage'))return;
         $access=$this->repository->projectAccess($projectId,$actorId);
         if($access===[])throw new InvalidArgumentException('Project was not found.');
         if((int)$access['is_client']!==1&&(int)$access['is_member']!==1)throw new AuthorizationException('You do not have access to this project.');
