@@ -94,8 +94,12 @@ final class RoleManagementService
         if ($targetUserId < 1 || $this->roles->findRoleById($roleId) === null) {
             throw new InvalidArgumentException('User or role was not found.');
         }
+        $role = $this->roles->findRoleById($roleId);
         $user = (new UserRepository($this->pdo))->findById($targetUserId);
-        if ($user === null) throw new InvalidArgumentException('User or role was not found.');
+        if ($user === null || $role === null) throw new InvalidArgumentException('User or role was not found.');
+        if ($role['name'] === 'super_admin' && !$this->isSuperAdmin($actorUserId)) {
+            throw new AuthorizationException('Only a super administrator can grant the super_admin role.');
+        }
 
         $this->roles->assignRole($targetUserId, $roleId);
         ActivityLogService::record($actorUserId, 'rbac.role_assigned', 'Role assigned to user', [], 'user', $targetUserId);
@@ -111,6 +115,9 @@ final class RoleManagementService
 
         if ((new UserRepository($this->pdo))->findById($targetUserId) === null) {
             throw new InvalidArgumentException('User or role was not found.');
+        }
+        if ($role['name'] === 'super_admin' && !$this->isSuperAdmin($actorUserId)) {
+            throw new AuthorizationException('Only a super administrator can revoke the super_admin role.');
         }
 
         DatabaseManager::transaction(function (PDO $pdo) use ($actorUserId, $targetUserId, $roleId, $role): void {
@@ -154,6 +161,13 @@ final class RoleManagementService
         }
 
         $role = $this->roles->findRoleById($roleId);
+        $currentNames = $this->roles->permissionNamesForIds($this->roles->permissionIdsForRole($roleId));
+        $touchesProtectedAccess = $role['name'] === 'super_admin'
+            || in_array('roles.manage', $currentNames, true)
+            || in_array('roles.manage', $names, true);
+        if ($touchesProtectedAccess && !$this->isSuperAdmin($actorUserId)) {
+            throw new AuthorizationException('Only a super administrator can change super-admin or role-management permissions.');
+        }
         if ($role['name'] === 'super_admin' && !in_array('roles.manage', $names, true)) {
             throw new InvalidArgumentException('The super administrator role must retain roles.manage.');
         }
@@ -173,6 +187,14 @@ final class RoleManagementService
     private function authorize(int $actorUserId): void
     {
         $this->authorization->assertPermission($actorUserId, 'roles.manage');
+    }
+
+    private function isSuperAdmin(int $actorUserId): bool
+    {
+        foreach ($this->roles->rolesForUser($actorUserId) as $role) {
+            if (($role['name'] ?? null) === 'super_admin') return true;
+        }
+        return false;
     }
 
     private static function length(string $value): int
