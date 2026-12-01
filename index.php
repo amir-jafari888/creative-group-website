@@ -27,7 +27,7 @@ if (in_array($_GET['page'] ?? 'home', ['home', 'services', 'portfolio', 'request
     }
 }
 
-$allowedPages = ['home', 'services', 'about', 'portfolio', 'contact', 'request-project', 'register', 'login', 'logout', 'forgot-password', 'reset-password', 'account', 'change-password'];
+$allowedPages = ['home', 'services', 'about', 'portfolio', 'contact', 'request-project', 'register', 'login', 'logout', 'forgot-password', 'reset-password', 'account', 'change-password', 'messaging-api'];
 $requestedPage = $_GET['page'] ?? 'home';
 $pageIsValid = is_string($requestedPage) && in_array($requestedPage, $allowedPages, true);
 $page = $pageIsValid ? $requestedPage : 'home';
@@ -46,6 +46,7 @@ if (!in_array($method, ['GET', 'POST'], true)) {
 if ($page === 'change-password' && $method === 'GET') { header('Location: ?page=account&lang=' . $lang, true, 303); exit; }
 AuthController::handle($page, $method, $config);
 ClientRequestController::handle($page, $method, $config);
+if ($page === 'messaging-api') { MessagingController::handle($method, $config); exit; }
 
 $authUser = AuthenticationMiddleware::user($config);
 if ($page === 'reset-password' && !headers_sent()) header('Referrer-Policy: no-referrer');
