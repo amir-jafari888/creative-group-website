@@ -53,6 +53,7 @@ export default function navigation({ reducedMotion = false } = {}) {
     menu.hidden = true;
     menu.inert = true;
     gsap.set([menu, ...animatedItems], { clearProps: "all" });
+    menu.style.removeProperty("display");
   };
 
   if (!reducedMotion) {
@@ -92,12 +93,24 @@ export default function navigation({ reducedMotion = false } = {}) {
     isOpen = true;
     menu.hidden = false;
     menu.inert = false;
+    menu.style.display = "flex";
     header.classList.add("is-menu-open");
     header.classList.remove("is-hidden");
     setExpanded(true);
     lockBackground();
 
-    if (timeline) timeline.play();
+    if (timeline) {
+      timeline.play(0);
+    } else {
+      menu.style.opacity = "1";
+      menu.style.visibility = "visible";
+      menu.style.clipPath = "none";
+      animatedItems.forEach((item) => {
+        item.style.opacity = "1";
+        item.style.visibility = "visible";
+        item.style.transform = "none";
+      });
+    }
     menu.querySelector(".mobile-nav-link")?.focus({ preventScroll: true });
   };
 
