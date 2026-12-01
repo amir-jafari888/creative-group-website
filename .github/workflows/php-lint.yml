@@ -51,8 +51,8 @@ jobs:
         run: mariadb --skip-ssl --host=127.0.0.1 --user=root --password=root creative_technology_group < "creative_technology_group (3).sql"
       - name: Apply authentication and client-link migrations
         run: |
-          mariadb --host=127.0.0.1 --user=root --password=root creative_technology_group < PHASE-2-AUTH-MIGRATION.sql
-          mariadb --host=127.0.0.1 --user=root --password=root creative_technology_group < PHASE-5-MIGRATION.sql
+          mariadb --skip-ssl --host=127.0.0.1 --user=root --password=root creative_technology_group < PHASE-2-AUTH-MIGRATION.sql
+          mariadb --skip-ssl --host=127.0.0.1 --user=root --password=root creative_technology_group < PHASE-5-MIGRATION.sql
       - name: Verify migrated MariaDB schema
         env:
           CTG_MARIADB_DSN: "mysql:host=127.0.0.1;port=3306;dbname=creative_technology_group;charset=utf8mb4"
