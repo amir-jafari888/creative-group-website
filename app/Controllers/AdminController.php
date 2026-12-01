@@ -55,7 +55,6 @@ final class AdminController
                 elseif($action==='role-revoke')(new RoleManagementService($pdo))->revokeRoleFromUser($actor,(int)($_POST['user_id']??0),(int)($_POST['role_id']??0));
                 elseif($action==='role-create')(new RoleManagementService($pdo))->createRole($actor,(string)($_POST['name']??''),(string)($_POST['display_name']??''),is_string($_POST['description']??null)?$_POST['description']:null);
                 elseif($action==='role-assign')(new RoleManagementService($pdo))->assignRoleToUser($actor,(int)($_POST['user_id']??0),(int)($_POST['role_id']??0));
-                elseif($action==='role-revoke')(new RoleManagementService($pdo))->revokeRoleFromUser($actor,(int)($_POST['user_id']??0),(int)($_POST['role_id']??0));
                 elseif($action==='role-sync'){
                     $ids=is_array($_POST['permission_ids']??null)?array_map('intval',$_POST['permission_ids']):[];
                     (new RoleManagementService($pdo))->syncRolePermissions($actor,(int)($_POST['role_id']??0),$ids);
