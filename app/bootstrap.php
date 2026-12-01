@@ -7,7 +7,14 @@ require_once __DIR__ . '/Core/Csrf.php';
 require_once __DIR__ . '/Core/RateLimiter.php';
 require_once __DIR__ . '/Core/Validator.php';
 require_once __DIR__ . '/Core/DatabaseConnection.php';
+require_once __DIR__ . '/Core/DatabaseException.php';
+require_once __DIR__ . '/Core/DatabaseManager.php';
+require_once __DIR__ . '/Repositories/BaseRepository.php';
 require_once __DIR__ . '/Services/ContactService.php';
+
+// Configure the provider without opening a connection. PDO remains lazy.
+DatabaseManager::configure($config);
+
 date_default_timezone_set('UTC');
 error_reporting(E_ALL);
 ini_set('display_errors', $config['environment'] === 'development' ? '1' : '0');
