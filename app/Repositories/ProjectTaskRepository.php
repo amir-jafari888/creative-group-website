@@ -47,12 +47,12 @@ final class ProjectTaskRepository
         return ['data'=>$rows,'pagination'=>$this->pagination($page,$perPage,(int)$count->fetchColumn())];
     }
 
-    public function listProjectsForClient(int $clientId,int $page,int $perPage): array
+    public function listProjectsForClient(int $clientId,int $page,int $perPage,?string $status=null): array
     {
-        $count=$this->pdo->prepare('SELECT COUNT(*) FROM projects WHERE client_id=:client_id AND deleted_at IS NULL');
-        $count->execute(['client_id'=>$clientId]);
-        $q=$this->pdo->prepare('SELECT p.*,c.name AS client_name FROM projects p INNER JOIN clients c ON c.id=p.client_id WHERE p.client_id=:client_id AND p.deleted_at IS NULL ORDER BY p.updated_at DESC,p.id DESC LIMIT :limit OFFSET :offset');
-        $q->bindValue(':client_id',$clientId,PDO::PARAM_INT);$q->bindValue(':limit',$perPage,PDO::PARAM_INT);$q->bindValue(':offset',($page-1)*$perPage,PDO::PARAM_INT);$q->execute();
+        $where='client_id=:client_id AND deleted_at IS NULL';$params=['client_id'=>$clientId];if($status!==null){$where.=' AND status=:status';$params['status']=$status;}
+        $count=$this->pdo->prepare("SELECT COUNT(*) FROM projects WHERE $where");$count->execute($params);
+        $q=$this->pdo->prepare("SELECT p.*,c.name AS client_name FROM projects p INNER JOIN clients c ON c.id=p.client_id WHERE p.$where ORDER BY p.updated_at DESC,p.id DESC LIMIT :limit OFFSET :offset");
+        foreach($params as $k=>$v)$q->bindValue(':'.$k,$v);$q->bindValue(':limit',$perPage,PDO::PARAM_INT);$q->bindValue(':offset',($page-1)*$perPage,PDO::PARAM_INT);$q->execute();
         $rows=$q->fetchAll(PDO::FETCH_ASSOC);foreach($rows as &$row)$row=$this->withProgress($row);unset($row);
         return ['data'=>$rows,'pagination'=>$this->pagination($page,$perPage,(int)$count->fetchColumn())];
     }
@@ -70,11 +70,14 @@ final class ProjectTaskRepository
 
     public function projectAccess(int $projectId,int $userId): array
     {
-        $q=$this->pdo->prepare("SELECT p.id,p.client_id,
-            EXISTS(SELECT 1 FROM clients c WHERE c.id=p.client_id AND c.user_id=:client_user AND c.deleted_at IS NULL) AS is_client,
+        $clientCheck=$this->columnExists('clients','user_id')
+            ? 'EXISTS(SELECT 1 FROM clients c WHERE c.id=p.client_id AND c.user_id=:client_user AND c.deleted_at IS NULL)'
+            : '0';
+        $params=['member_user'=>$userId,'project_id'=>$projectId];if($this->columnExists('clients','user_id'))$params['client_user']=$userId;
+        $q=$this->pdo->prepare("SELECT p.id,p.client_id,$clientCheck AS is_client,
             EXISTS(SELECT 1 FROM project_members pm INNER JOIN team_members tm ON tm.id=pm.team_member_id WHERE pm.project_id=p.id AND tm.user_id=:member_user AND tm.status='active') AS is_member
             FROM projects p WHERE p.id=:project_id AND p.deleted_at IS NULL LIMIT 1");
-        $q->execute(['client_user'=>$userId,'member_user'=>$userId,'project_id'=>$projectId]);
+        $q->execute($params);
         $row=$q->fetch(PDO::FETCH_ASSOC);return $row===false?[]:$row;
     }
 
