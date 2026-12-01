@@ -46,6 +46,6 @@
 
 ## تست‌ها
 
-آخرین CI روی commit `554851dfa4a07ececffff33692fff8ee5f4062a4` موفق شد: PHP Lint و PHPUnit؛ **60 tests, 110 assertions** روی PHP 8.2. [مشاهده اجرای CI](https://github.com/amir-jafari888/creative-group-website/actions/runs/46679248298).
+آخرین CI روی commit `3a2d0b0aac9f1092aee9ee4d34f6c7377671d143` موفق شد: PHP Lint و PHPUnit؛ **62 tests, 113 assertions** روی PHP 8.2. [مشاهده اجرای CI](https://github.com/amir-jafari888/creative-group-website/actions/runs/46679736370).
 
 تست SQLite اثبات‌کننده سازگاری کامل با MariaDB 10.4 نیست. تست XAMPP/MariaDB، upload/download واقعی HTTP و permissionهای فایل سیستم باید در محیط مقصد انجام شوند.
