@@ -140,7 +140,9 @@ final class RoleRepository
 
     public function lockRole(int $roleId): ?array
     {
-        $statement = $this->pdo->prepare('SELECT id, name FROM roles WHERE id = :id FOR UPDATE');
+        $sql = 'SELECT id, name FROM roles WHERE id = :id';
+        if ($this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql') $sql .= ' FOR UPDATE';
+        $statement = $this->pdo->prepare($sql);
         $statement->execute(['id' => $roleId]);
         $role = $statement->fetch();
         return $role === false ? null : $role;
