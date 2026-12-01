@@ -58,3 +58,8 @@ See [CMS-SETUP.md](CMS-SETUP.md) for authorized content CRUD, publication rules,
 ## Clients, contact and project requests (Phase 5)
 
 See [CLIENTS-REQUESTS-SETUP.md](CLIENTS-REQUESTS-SETUP.md) for persistent contact submissions, project request workflow, client ownership, feedback rules and [PHASE-5-MIGRATION.sql](PHASE-5-MIGRATION.sql). Implementation status and environment checklist are in [PHASE-5-REPORT.md](PHASE-5-REPORT.md).
+
+
+## Project execution and tasks (Phase 6)
+
+See [PROJECTS-TASKS-SETUP.md](PROJECTS-TASKS-SETUP.md) for accepted-request conversion, project membership, task lifecycle, progress calculation and project/client/team-member access rules. Implementation and environment verification status are tracked in [PHASE-6-REPORT.md](PHASE-6-REPORT.md).
