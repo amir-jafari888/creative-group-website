@@ -26,11 +26,14 @@ require_once __DIR__ . '/Repositories/ClientRequestRepository.php';
 require_once __DIR__ . '/Services/ClientRequestService.php';
 require_once __DIR__ . '/Repositories/ProjectTaskRepository.php';
 require_once __DIR__ . '/Services/ProjectTaskService.php';
+require_once __DIR__ . '/Repositories/MessagingRepository.php';
+require_once __DIR__ . '/Services/MessagingService.php';
 require_once __DIR__ . '/Controllers/ClientRequestController.php';
 require_once __DIR__ . '/Services/AuthService.php';
 require_once __DIR__ . '/Middleware/AuthenticationMiddleware.php';
 require_once __DIR__ . '/Middleware/AuthorizationMiddleware.php';
 require_once __DIR__ . '/Controllers/AuthController.php';
+require_once __DIR__ . '/Controllers/MessagingController.php';
 
 // Configure the provider without opening a connection. PDO remains lazy.
 DatabaseManager::configure($config);
