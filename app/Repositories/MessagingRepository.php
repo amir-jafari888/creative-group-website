@@ -172,6 +172,26 @@ final class MessagingRepository
         $q=$this->pdo->prepare('SELECT COUNT(*) FROM conversation_participants WHERE conversation_id=:id');$q->execute(['id'=>$conversationId]);return (int)$q->fetchColumn();
     }
 
+    public function findProjectForUpdate(int $projectId): ?array
+    {
+        $sql='SELECT id,client_id,title FROM projects WHERE id=:id AND deleted_at IS NULL LIMIT 1';
+        if($this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='mysql')$sql.=' FOR UPDATE';
+        $q=$this->pdo->prepare($sql);$q->execute(['id'=>$projectId]);$r=$q->fetch(PDO::FETCH_ASSOC);return $r===false?null:$r;
+    }
+
+    public function findRequestForUpdate(int $requestId): ?array
+    {
+        $sql='SELECT id,client_id,title,status FROM project_requests WHERE id=:id LIMIT 1';
+        if($this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='mysql')$sql.=' FOR UPDATE';
+        $q=$this->pdo->prepare($sql);$q->execute(['id'=>$requestId]);$r=$q->fetch(PDO::FETCH_ASSOC);return $r===false?null:$r;
+    }
+
+    public function userIdsWithPermission(string $permission): array
+    {
+        $q=$this->pdo->prepare("SELECT DISTINCT u.id FROM users u INNER JOIN user_roles ur ON ur.user_id=u.id INNER JOIN role_permissions rp ON rp.role_id=ur.role_id INNER JOIN permissions p ON p.id=rp.permission_id WHERE p.name=:permission AND u.status='active' AND u.deleted_at IS NULL");
+        $q->execute(['permission'=>$permission]);return array_map('intval',$q->fetchAll(PDO::FETCH_COLUMN));
+    }
+
     public function findProject(int $projectId): ?array
     {
         $q=$this->pdo->prepare('SELECT id,client_id,title FROM projects WHERE id=:id AND deleted_at IS NULL LIMIT 1');$q->execute(['id'=>$projectId]);$r=$q->fetch(PDO::FETCH_ASSOC);return $r===false?null:$r;
