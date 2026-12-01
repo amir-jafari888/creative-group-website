@@ -95,6 +95,40 @@ final class ProjectTaskServiceTest extends TestCase
         $this->service->updateProjectStatus(10,$project,'completed');
     }
 
+
+    public function testCompletedProjectRejectsNewTasks(): void
+    {
+        $project=$this->service->createProjectFromAcceptedRequest(10,1);
+        $this->service->updateProjectStatus(10,$project,'in_progress');
+        $this->service->updateProjectStatus(10,$project,'completed');
+        $this->expectException(DomainException::class);
+        $this->service->createTask(10,$project,['title'=>'Late task']);
+    }
+
+    public function testCompletedProjectRejectsReopeningTask(): void
+    {
+        $project=$this->service->createProjectFromAcceptedRequest(10,1);
+        $task=$this->service->createTask(10,$project,['title'=>'Finish scope']);
+        $this->service->transitionTask(10,$task,'in_progress');
+        $this->service->transitionTask(10,$task,'completed');
+        $this->service->updateProjectStatus(10,$project,'in_progress');
+        $this->service->updateProjectStatus(10,$project,'completed');
+        $this->expectException(DomainException::class);
+        $this->service->transitionTask(10,$task,'in_progress');
+    }
+
+    public function testCompletedProjectRejectsTaskEdits(): void
+    {
+        $project=$this->service->createProjectFromAcceptedRequest(10,1);
+        $task=$this->service->createTask(10,$project,['title'=>'Finish scope']);
+        $this->service->transitionTask(10,$task,'in_progress');
+        $this->service->transitionTask(10,$task,'completed');
+        $this->service->updateProjectStatus(10,$project,'in_progress');
+        $this->service->updateProjectStatus(10,$project,'completed');
+        $this->expectException(DomainException::class);
+        $this->service->updateTask(10,$task,['title'=>'Change after close']);
+    }
+
     public function testClientAndTeamMemberCannotReadAnotherProjectsData(): void
     {
         $project=$this->service->createProjectFromAcceptedRequest(10,1);
