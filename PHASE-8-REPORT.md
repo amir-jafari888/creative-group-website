@@ -7,7 +7,8 @@
 - Server-side POST actions use CSRF, existing domain services, PRG redirects and escaped output.
 - Request workflow actions, accepted-request conversion, contact status changes, project status changes, task creation/status transition, role creation/assignment and CMS create/archive actions.
 - Customer portal lists projects through ProjectTaskService ownership/member checks and opens project conversations through the authenticated messaging API.
-- Customer messaging UI sends and reads text messages through same-origin requests and CSRF header.
+- Customer and team messaging UIs send/read messages, render attachments safely and upload/download files through the authenticated API.
+- Authorized staff with messages.manage are added as conversation participants when they reply, preserving the participant-only write rule.
 
 ## CI verification
 - GitHub Actions PHP quality checks: successful on PHP 8.2.
