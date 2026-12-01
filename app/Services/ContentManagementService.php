@@ -144,7 +144,7 @@ final class ContentManagementService
                 if (!in_array($value, [0,1,'0','1',true,false], true)) throw new InvalidArgumentException('A boolean content field is invalid.');
                 $data[$key] = (int)(bool)$value;
             } elseif (in_array($key, ['image','cover_image','avatar'], true)) {
-                if ($value !== null && (!is_string($value) || !preg_match('#^assets/uploads/[A-Za-z0-9_./-]{1,220}$#D', $value) || str_contains($value, '..'))) throw new InvalidArgumentException('Media paths must point to the managed uploads directory.');
+                if ($value !== null && (!is_string($value) || !preg_match('#^assets/uploads/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-][A-Za-z0-9_.-]{0,180}\\.(?:jpg|jpeg|png|webp|avif|gif)$#Di', $value) || str_contains($value, '..'))) throw new InvalidArgumentException('Media paths must point to the managed uploads directory.');
             } elseif ($key === 'project_url') {
                 if ($value !== null && (!is_string($value) || filter_var($value, FILTER_VALIDATE_URL) === false || !in_array(parse_url($value, PHP_URL_SCHEME), ['http','https'], true))) throw new InvalidArgumentException('Project URL must use HTTP or HTTPS.');
             } elseif ($key === 'project_date') {
