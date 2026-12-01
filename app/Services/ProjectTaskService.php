@@ -45,6 +45,7 @@ final class ProjectTaskService
             if(empty($request['client_id']))throw new DomainException('The accepted request has no client profile.');
             $budget=$data['budget']??($request['selected_package_price']??$request['budget_max']??$request['budget_min']??null);
             $currency=$data['currency']??($request['selected_currency_code']??$request['currency']??'IRR');
+            if(!$this->repository->activeCurrency((string)$currency))throw new InvalidArgumentException('Project currency is not active.');
             return $this->repository->createProject([
                 'client_id'=>(int)$request['client_id'],'request_id'=>$requestId,
                 'title'=>$data['title']??(string)$request['title'],
@@ -78,6 +79,27 @@ final class ProjectTaskService
         return $project;
     }
 
+    public function updateProject(int $actorId,int $projectId,array $payload): void
+    {
+        $this->authorization->assertPermission($actorId,'projects.manage');
+        $this->requireProject($projectId);
+        $data=$this->validateProjectOverrides($payload);
+        $current=$this->repository->findProject($projectId);
+        $merged=[
+            'title'=>$data['title']??(string)$current['title'],
+            'description'=>array_key_exists('description',$data)?$data['description']:$current['description'],
+            'priority'=>$data['priority']??(string)$current['priority'],
+            'budget'=>array_key_exists('budget',$data)?$data['budget']:$current['budget'],
+            'currency'=>$data['currency']??(string)$current['currency'],
+            'start_date'=>array_key_exists('start_date',$data)?$data['start_date']:$current['start_date'],
+            'deadline'=>array_key_exists('deadline',$data)?$data['deadline']:$current['deadline'],
+        ];
+        if($merged['start_date']!==null&&$merged['deadline']!==null&&$merged['start_date']>$merged['deadline'])throw new InvalidArgumentException('Project deadline cannot be before its start date.');
+        if(!$this->repository->activeCurrency($merged['currency']))throw new InvalidArgumentException('Project currency is not active.');
+        $this->repository->updateProjectDetails($projectId,$merged);
+        $this->log($actorId,'project.updated','project',$projectId,array_keys($data));
+    }
+
     public function updateProjectStatus(int $actorId,int $projectId,string $nextStatus): void
     {
         $this->authorization->assertPermission($actorId,'projects.manage');
@@ -86,6 +108,7 @@ final class ProjectTaskService
         if($project===null)throw new InvalidArgumentException('Project was not found.');
         $current=(string)$project['status'];
         if(!in_array($nextStatus,self::PROJECT_TRANSITIONS[$current]??[],true))throw new DomainException('Project status transition is not allowed.');
+        if($nextStatus==='completed'&&$this->repository->countOpenTasks($projectId)>0)throw new DomainException('All project tasks must be completed or cancelled before completing the project.');
         $this->repository->updateProjectStatus($projectId,$nextStatus,$current);
         $this->log($actorId,'project.status_changed','project',$projectId,['from'=>$current,'to'=>$nextStatus]);
     }
@@ -106,6 +129,7 @@ final class ProjectTaskService
     {
         $this->authorization->assertPermission($actorId,'projects.manage');
         $this->requireProject($projectId);
+        if($this->repository->countAssignedTasks($projectId,$teamMemberId)>0)throw new DomainException('Reassign or close this member’s open tasks before removing them from the project.');
         $this->repository->removeProjectMember($projectId,$teamMemberId);
         $this->log($actorId,'project.member_removed','project',$projectId,['team_member_id'=>$teamMemberId]);
     }
