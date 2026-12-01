@@ -167,7 +167,7 @@ final class RoleManagementService
             throw new InvalidArgumentException('The super administrator role must retain roles.manage.');
         }
 
-        DatabaseManager::transaction(function (PDO $pdo) use ($actorUserId, $roleId, $ids, $names): void {
+        $this->transaction(function (PDO $pdo) use ($actorUserId, $roleId, $ids, $names): void {
             $repository = new RoleRepository($pdo);
             $lockedRole = $repository->lockRole($roleId);
             if ($lockedRole === null) throw new InvalidArgumentException('Role was not found.');
