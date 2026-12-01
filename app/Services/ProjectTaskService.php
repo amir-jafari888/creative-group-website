@@ -124,12 +124,17 @@ final class ProjectTaskService
     {
         $this->assertActor($actorId);
         $this->authorization->assertPermission($actorId,'projects.manage');
-        $this->requireProject($projectId);
-        $member=$this->repository->activeTeamMember($teamMemberId);
-        if($member===null)throw new InvalidArgumentException('An active team member linked to an active user is required.');
         $role=$this->optionalString($role,100);
-        if($this->repository->isProjectMember($projectId,$teamMemberId))throw new DomainException('This team member is already assigned to the project.');
-        $this->repository->addProjectMember($projectId,$teamMemberId,$role);
+        $member=$this->transaction(function()use($projectId,$teamMemberId,$role):array{
+            $project=$this->repository->findProjectForUpdate($projectId);
+            if($project===null)throw new InvalidArgumentException('Project was not found.');
+            if(in_array((string)$project['status'],['completed','cancelled'],true))throw new DomainException('Members cannot be added to a completed or cancelled project.');
+            $member=$this->repository->activeTeamMember($teamMemberId);
+            if($member===null)throw new InvalidArgumentException('An active team member linked to an active user is required.');
+            if($this->repository->isProjectMember($projectId,$teamMemberId))throw new DomainException('This team member is already assigned to the project.');
+            $this->repository->addProjectMember($projectId,$teamMemberId,$role);
+            return $member;
+        });
         $this->log($actorId,'project.member_added','project',$projectId,['team_member_id'=>$teamMemberId,'user_id'=>(int)$member['user_id']]);
     }
 
@@ -137,9 +142,12 @@ final class ProjectTaskService
     {
         $this->assertActor($actorId);
         $this->authorization->assertPermission($actorId,'projects.manage');
-        $this->requireProject($projectId);
-        if($this->repository->countAssignedTasks($projectId,$teamMemberId)>0)throw new DomainException('Reassign or close this member’s open tasks before removing them from the project.');
-        $this->repository->removeProjectMember($projectId,$teamMemberId);
+        $this->transaction(function()use($projectId,$teamMemberId):void{
+            $project=$this->repository->findProjectForUpdate($projectId);
+            if($project===null)throw new InvalidArgumentException('Project was not found.');
+            if($this->repository->countAssignedTasks($projectId,$teamMemberId)>0)throw new DomainException('Reassign or close this member’s open tasks before removing them from the project.');
+            $this->repository->removeProjectMember($projectId,$teamMemberId);
+        });
         $this->log($actorId,'project.member_removed','project',$projectId,['team_member_id'=>$teamMemberId]);
     }
 
