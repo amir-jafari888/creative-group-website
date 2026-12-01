@@ -122,7 +122,7 @@ final class RoleManagementService
             throw new AuthorizationException('Only a super administrator can revoke a role with role-management privileges.');
         }
 
-        DatabaseManager::transaction(function (PDO $pdo) use ($actorUserId, $targetUserId, $roleId, $role): void {
+        $this->transaction(function (PDO $pdo) use ($actorUserId, $targetUserId, $roleId, $role): void {
             $repository = new RoleRepository($pdo);
             $lockedRole = $repository->lockRole($roleId);
             if ($lockedRole === null) throw new InvalidArgumentException('Role was not found.');
@@ -188,6 +188,25 @@ final class RoleManagementService
         });
 
         ActivityLogService::record($actorUserId, 'rbac.permissions_synced', 'Role permissions updated', [], 'role', $roleId);
+    }
+
+    private function transaction(callable $callback): mixed
+    {
+        $nested = $this->pdo->inTransaction();
+        $savepoint = 'ctg_rbac_' . bin2hex(random_bytes(4));
+        if ($nested) $this->pdo->exec('SAVEPOINT ' . $savepoint);
+        else $this->pdo->beginTransaction();
+
+        try {
+            $result = $callback($this->pdo);
+            if ($nested) $this->pdo->exec('RELEASE SAVEPOINT ' . $savepoint);
+            else $this->pdo->commit();
+            return $result;
+        } catch (Throwable $exception) {
+            if ($nested) $this->pdo->exec('ROLLBACK TO SAVEPOINT ' . $savepoint);
+            elseif ($this->pdo->inTransaction()) $this->pdo->rollBack();
+            throw $exception;
+        }
     }
 
     private function authorize(int $actorUserId): void
