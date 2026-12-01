@@ -144,7 +144,7 @@ export default function navigation({ reducedMotion = false } = {}) {
 
     if (event.key !== "Tab") return;
 
-    const focusable = [...header.querySelectorAll('a[href],button:not([disabled])')]
+    const focusable = [...menu.querySelectorAll('a[href]'), button]
       .filter((element) => !element.closest("[hidden]") && element.getClientRects().length > 0);
 
     if (!focusable.length) return;
