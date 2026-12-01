@@ -65,10 +65,19 @@ final class ProjectTaskService
         $this->assertActor($actorId);
         $this->validateProjectStatusFilter($status);
         $page=max(1,$page);$perPage=min(100,max(1,$perPage));
-        if($this->authorization->hasPermission($actorId,'projects.view'))return $this->repository->listProjects($page,$perPage,$status);
+        if($this->authorization->hasPermission($actorId,'projects.manage'))return $this->repository->listProjects($page,$perPage,$status);
         $clientId=$this->repository->clientIdForUser($actorId);
         if($clientId!==null)return $this->repository->listProjectsForClient($clientId,$page,$perPage,$status);
+        // projects.view is scoped to owned/assigned projects; only projects.manage grants global visibility.
         return $this->repository->listProjectsForMember($actorId,$page,$perPage,$status);
+    }
+
+    public function listPortalProjects(int $actorId,int $page=1,int $perPage=20): array
+    {
+        $this->assertActor($actorId);
+        $clientId=$this->repository->clientIdForUser($actorId);
+        if($clientId!==null)return $this->repository->listProjectsForClient($clientId,$page,$perPage);
+        return $this->repository->listProjectsForMember($actorId,$page,$perPage);
     }
 
     public function getProject(int $actorId,int $projectId): array
@@ -108,25 +117,33 @@ final class ProjectTaskService
         $this->assertActor($actorId);
         $this->authorization->assertPermission($actorId,'projects.manage');
         if(!in_array($nextStatus,self::PROJECT_STATUSES,true))throw new InvalidArgumentException('Project status is invalid.');
-        $project=$this->repository->findProject($projectId);
-        if($project===null)throw new InvalidArgumentException('Project was not found.');
-        $current=(string)$project['status'];
-        if(!in_array($nextStatus,self::PROJECT_TRANSITIONS[$current]??[],true))throw new DomainException('Project status transition is not allowed.');
-        if($nextStatus==='completed'&&$this->repository->countOpenTasks($projectId)>0)throw new DomainException('All project tasks must be completed or cancelled before completing the project.');
-        $this->repository->updateProjectStatus($projectId,$nextStatus,$current);
-        $this->log($actorId,'project.status_changed','project',$projectId,['from'=>$current,'to'=>$nextStatus]);
+        $transition=$this->transaction(function()use($projectId,$nextStatus):array{
+            $project=$this->repository->findProjectForUpdate($projectId);
+            if($project===null)throw new InvalidArgumentException('Project was not found.');
+            $current=(string)$project['status'];
+            if(!in_array($nextStatus,self::PROJECT_TRANSITIONS[$current]??[],true))throw new DomainException('Project status transition is not allowed.');
+            if($nextStatus==='completed'&&$this->repository->countOpenTasks($projectId)>0)throw new DomainException('All project tasks must be completed or cancelled before completing the project.');
+            $this->repository->updateProjectStatus($projectId,$nextStatus,$current);
+            return ['from'=>$current,'to'=>$nextStatus];
+        });
+        $this->log($actorId,'project.status_changed','project',$projectId,$transition);
     }
 
     public function addProjectMember(int $actorId,int $projectId,int $teamMemberId,?string $role=null): void
     {
         $this->assertActor($actorId);
         $this->authorization->assertPermission($actorId,'projects.manage');
-        $this->requireProject($projectId);
-        $member=$this->repository->activeTeamMember($teamMemberId);
-        if($member===null)throw new InvalidArgumentException('An active team member linked to an active user is required.');
         $role=$this->optionalString($role,100);
-        if($this->repository->isProjectMember($projectId,$teamMemberId))throw new DomainException('This team member is already assigned to the project.');
-        $this->repository->addProjectMember($projectId,$teamMemberId,$role);
+        $member=$this->transaction(function()use($projectId,$teamMemberId,$role):array{
+            $project=$this->repository->findProjectForUpdate($projectId);
+            if($project===null)throw new InvalidArgumentException('Project was not found.');
+            if(in_array((string)$project['status'],['completed','cancelled'],true))throw new DomainException('Members cannot be added to a completed or cancelled project.');
+            $member=$this->repository->activeTeamMember($teamMemberId);
+            if($member===null)throw new InvalidArgumentException('An active team member linked to an active user is required.');
+            if($this->repository->isProjectMember($projectId,$teamMemberId))throw new DomainException('This team member is already assigned to the project.');
+            $this->repository->addProjectMember($projectId,$teamMemberId,$role);
+            return $member;
+        });
         $this->log($actorId,'project.member_added','project',$projectId,['team_member_id'=>$teamMemberId,'user_id'=>(int)$member['user_id']]);
     }
 
@@ -134,9 +151,12 @@ final class ProjectTaskService
     {
         $this->assertActor($actorId);
         $this->authorization->assertPermission($actorId,'projects.manage');
-        $this->requireProject($projectId);
-        if($this->repository->countAssignedTasks($projectId,$teamMemberId)>0)throw new DomainException('Reassign or close this member’s open tasks before removing them from the project.');
-        $this->repository->removeProjectMember($projectId,$teamMemberId);
+        $this->transaction(function()use($projectId,$teamMemberId):void{
+            $project=$this->repository->findProjectForUpdate($projectId);
+            if($project===null)throw new InvalidArgumentException('Project was not found.');
+            if($this->repository->countAssignedTasks($projectId,$teamMemberId)>0)throw new DomainException('Reassign or close this member’s open tasks before removing them from the project.');
+            $this->repository->removeProjectMember($projectId,$teamMemberId);
+        });
         $this->log($actorId,'project.member_removed','project',$projectId,['team_member_id'=>$teamMemberId]);
     }
 
@@ -151,14 +171,18 @@ final class ProjectTaskService
     {
         $this->assertActor($actorId);
         $this->authorization->assertPermission($actorId,'tasks.manage');
-        $this->requireProject($projectId);
         $data=$this->validateTaskData($payload);
-        if($data['assigned_to']!==null&&($this->repository->activeTeamMember($data['assigned_to'])===null||!$this->repository->isProjectMember($projectId,$data['assigned_to'])))throw new DomainException('The assignee must be a member of this project.');
-        $id=$this->repository->createTask([
-            'project_id'=>$projectId,'assigned_to'=>$data['assigned_to'],'created_by'=>$actorId,
-            'title'=>$data['title'],'description'=>$data['description'],'priority'=>$data['priority'],
-            'start_date'=>$data['start_date'],'due_date'=>$data['due_date'],
-        ]);
+        $id=$this->transaction(function()use($actorId,$projectId,$data):int{
+            $project=$this->repository->findProjectForUpdate($projectId);
+            if($project===null)throw new InvalidArgumentException('Project was not found.');
+            if(in_array((string)$project['status'],['completed','cancelled'],true))throw new DomainException('Tasks cannot be created in a completed or cancelled project.');
+            if($data['assigned_to']!==null&&($this->repository->activeTeamMember($data['assigned_to'])===null||!$this->repository->isProjectMember($projectId,$data['assigned_to'])))throw new DomainException('The assignee must be a member of this project.');
+            return $this->repository->createTask([
+                'project_id'=>$projectId,'assigned_to'=>$data['assigned_to'],'created_by'=>$actorId,
+                'title'=>$data['title'],'description'=>$data['description'],'priority'=>$data['priority'],
+                'start_date'=>$data['start_date'],'due_date'=>$data['due_date'],
+            ]);
+        });
         $this->log($actorId,'task.created','task',$id,['project_id'=>$projectId,'assigned_to'=>$data['assigned_to']]);
         return $id;
     }
@@ -167,40 +191,58 @@ final class ProjectTaskService
     {
         $this->assertActor($actorId);
         $this->authorization->assertPermission($actorId,'tasks.manage');
-        $task=$this->repository->findTask($taskId);
-        if($task===null)throw new InvalidArgumentException('Task was not found.');
-        $this->requireProject((int)$task['project_id']);
         $data=$this->validateTaskData($payload);
-        if($data['assigned_to']!==null&&($this->repository->activeTeamMember($data['assigned_to'])===null||!$this->repository->isProjectMember((int)$task['project_id'],$data['assigned_to'])))throw new DomainException('The assignee must be a member of this project.');
-        $this->repository->updateTask($taskId,[
-            'title'=>$data['title'],'description'=>$data['description'],'assigned_to'=>$data['assigned_to'],
-            'priority'=>$data['priority'],'start_date'=>$data['start_date'],'due_date'=>$data['due_date'],
-        ],(string)$task['status']);
-        $this->log($actorId,'task.updated','task',$taskId,['project_id'=>(int)$task['project_id']]);
+        $projectId=$this->transaction(function()use($actorId,$taskId,$data):int{
+            $initial=$this->repository->findTask($taskId);
+            if($initial===null)throw new InvalidArgumentException('Task was not found.');
+            $projectId=(int)$initial['project_id'];
+            $project=$this->repository->findProjectForUpdate($projectId);
+            if($project===null)throw new InvalidArgumentException('Project was not found.');
+            if(in_array((string)$project['status'],['completed','cancelled'],true))throw new DomainException('Tasks cannot be changed in a completed or cancelled project.');
+            $task=$this->repository->findTask($taskId);
+            if($task===null||(int)$task['project_id']!==$projectId)throw new InvalidArgumentException('Task was not found.');
+            if($data['assigned_to']!==null&&($this->repository->activeTeamMember($data['assigned_to'])===null||!$this->repository->isProjectMember($projectId,$data['assigned_to'])))throw new DomainException('The assignee must be a member of this project.');
+            $this->repository->updateTask($taskId,[
+                'title'=>$data['title'],'description'=>$data['description'],'assigned_to'=>$data['assigned_to'],
+                'priority'=>$data['priority'],'start_date'=>$data['start_date'],'due_date'=>$data['due_date'],
+            ],(string)$task['status']);
+            return $projectId;
+        });
+        $this->log($actorId,'task.updated','task',$taskId,['project_id'=>$projectId]);
     }
 
     public function transitionTask(int $actorId,int $taskId,string $nextStatus): void
     {
-        $task=$this->repository->findTask($taskId);
-        if($task===null)throw new InvalidArgumentException('Task was not found.');
-        $projectId=(int)$task['project_id'];$this->assertProjectAccess($actorId,$projectId);
+        $this->assertActor($actorId);
         $canManage=$this->authorization->hasPermission($actorId,'tasks.manage');
-        if(!$canManage){
-            $q=$this->pdo->prepare("SELECT 1 FROM project_members pm INNER JOIN team_members tm ON tm.id=pm.team_member_id WHERE pm.project_id=:project_id AND tm.user_id=:user_id AND tm.id=:assignee AND tm.status='active'");
-            $q->execute(['project_id'=>$projectId,'user_id'=>$actorId,'assignee'=>$task['assigned_to']]);
-            if($q->fetchColumn()===false)throw new AuthorizationException('Only the assigned project member or an authorized manager can update this task.');
-        }
-        if(!in_array($nextStatus,self::TASK_STATUSES,true))throw new InvalidArgumentException('Task status is invalid.');
-        $current=(string)$task['status'];
-        if(!in_array($nextStatus,self::TASK_TRANSITIONS[$current]??[],true))throw new DomainException('Task status transition is not allowed.');
-        $this->repository->transitionTask($taskId,$nextStatus,$current);
-        $this->log($actorId,'task.status_changed','task',$taskId,['project_id'=>$projectId,'from'=>$current,'to'=>$nextStatus]);
+        $context=$this->transaction(function()use($actorId,$taskId,$nextStatus,$canManage):array{
+            $initial=$this->repository->findTask($taskId);
+            if($initial===null)throw new InvalidArgumentException('Task was not found.');
+            $projectId=(int)$initial['project_id'];
+            $project=$this->repository->findProjectForUpdate($projectId);
+            if($project===null)throw new InvalidArgumentException('Project was not found.');
+            if(in_array((string)$project['status'],['completed','cancelled'],true))throw new DomainException('Tasks cannot change status in a completed or cancelled project.');
+            $task=$this->repository->findTask($taskId);
+            if($task===null||(int)$task['project_id']!==$projectId)throw new InvalidArgumentException('Task was not found.');
+            $this->assertProjectAccess($actorId,$projectId);
+            if(!$canManage){
+                $q=$this->pdo->prepare("SELECT 1 FROM project_members pm INNER JOIN team_members tm ON tm.id=pm.team_member_id WHERE pm.project_id=:project_id AND tm.user_id=:user_id AND tm.id=:assignee AND tm.status='active'");
+                $q->execute(['project_id'=>$projectId,'user_id'=>$actorId,'assignee'=>$task['assigned_to']]);
+                if($q->fetchColumn()===false)throw new AuthorizationException('Only the assigned project member or an authorized manager can update this task.');
+            }
+            if(!in_array($nextStatus,self::TASK_STATUSES,true))throw new InvalidArgumentException('Task status is invalid.');
+            $current=(string)$task['status'];
+            if(!in_array($nextStatus,self::TASK_TRANSITIONS[$current]??[],true))throw new DomainException('Task status transition is not allowed.');
+            $this->repository->transitionTask($taskId,$nextStatus,$current);
+            return ['project_id'=>$projectId,'from'=>$current];
+        });
+        $this->log($actorId,'task.status_changed','task',$taskId,['project_id'=>$context['project_id'],'from'=>$context['from'],'to'=>$nextStatus]);
     }
 
     private function assertProjectAccess(int $actorId,int $projectId): void
     {
         $this->assertActor($actorId);if($projectId<1)throw new InvalidArgumentException('Project identifier is invalid.');
-        if($this->authorization->hasPermission($actorId,'projects.view'))return;
+        if($this->authorization->hasPermission($actorId,'projects.manage'))return;
         $access=$this->repository->projectAccess($projectId,$actorId);
         if($access===[])throw new InvalidArgumentException('Project was not found.');
         if((int)$access['is_client']!==1&&(int)$access['is_member']!==1)throw new AuthorizationException('You do not have access to this project.');

@@ -3,11 +3,23 @@ on:
   push:
     branches: ["**"]
   pull_request:
+
 jobs:
   lint-and-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Audit frontend dependencies
+        run: npm audit --audit-level=high
+      - name: Build frontend assets
+        run: npm run build
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
@@ -16,7 +28,102 @@ jobs:
           coverage: none
       - name: Install Composer dependencies
         run: composer install --no-interaction --prefer-dist
+      - name: Audit PHP dependencies
+        run: composer audit --no-interaction
       - name: Lint PHP files
         run: composer lint
       - name: Run unit tests
         run: composer test
+
+  mariadb-integration:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.4.32
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: creative_technology_group
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up PHP with MySQL driver
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: pdo_mysql
+          coverage: none
+      - name: Install MariaDB client
+        run: sudo apt-get update && sudo apt-get install -y mariadb-client
+      - name: Import project schema
+        run: mariadb --skip-ssl --host=127.0.0.1 --user=root --password=root creative_technology_group < "creative_technology_group (3).sql"
+      - name: Apply authentication and client-link migrations
+        run: |
+          mariadb --skip-ssl --host=127.0.0.1 --user=root --password=root creative_technology_group < PHASE-2-AUTH-MIGRATION.sql
+          mariadb --skip-ssl --host=127.0.0.1 --user=root --password=root creative_technology_group < PHASE-5-MIGRATION.sql
+      - name: Set up Node.js for HTTP page assets
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Build assets for HTTP smoke
+        run: npm ci && npm run build
+      - name: Verify migrated MariaDB schema
+        env:
+          CTG_MARIADB_DSN: "mysql:host=127.0.0.1;port=3306;dbname=creative_technology_group;charset=utf8mb4"
+          CTG_MARIADB_USER: root
+          CTG_MARIADB_PASSWORD: root
+        run: php tests/Integration/mariadb-schema-smoke.php
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Seed disposable HTTP integration fixtures
+        env:
+          CTG_MARIADB_DSN: "mysql:host=127.0.0.1;port=3306;dbname=creative_technology_group;charset=utf8mb4"
+          CTG_MARIADB_USER: root
+          CTG_MARIADB_PASSWORD: root
+          CTG_ALLOW_TEST_FIXTURES: "1"
+        run: php tests/Integration/seed-http-fixtures.php > /tmp/ctg-http-fixtures.json
+      - name: Validate HTTP smoke script syntax
+        run: bash -n tests/Integration/http-smoke.sh
+      - name: Run authenticated HTTP and API smoke tests
+        env:
+          CTG_MARIADB_DSN: "mysql:host=127.0.0.1;port=3306;dbname=creative_technology_group;charset=utf8mb4"
+          CTG_MARIADB_USER: root
+          CTG_MARIADB_PASSWORD: root
+          DB_HOST: 127.0.0.1
+          DB_PORT: "3306"
+          DB_NAME: creative_technology_group
+          DB_USER: root
+          DB_PASSWORD: root
+          APP_ENV: production
+          APP_BASE_URL: /
+          APP_PUBLIC_URL: http://127.0.0.1:8080
+          CONTACT_TO_EMAIL: qa@example.test
+          CONTACT_FROM_EMAIL: noreply@example.test
+          MESSAGE_STORAGE_PATH: /tmp/ctg-private-message-attachments
+          CTG_HTTP_BASE_URL: http://127.0.0.1:8080
+          CTG_HTTP_FIXTURES: /tmp/ctg-http-fixtures.json
+        run: |
+          php -S 127.0.0.1:8080 -t . > /tmp/ctg-http-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -sS -o /dev/null "http://127.0.0.1:8080/?page=login"; then break; fi
+            sleep 1
+          done
+          bash tests/Integration/http-smoke.sh
+          node tests/Integration/browser-smoke.mjs
+      - name: Upload browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase8-browser-smoke
+          path: artifacts/phase8/
+          if-no-files-found: ignore

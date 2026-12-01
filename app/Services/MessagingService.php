@@ -81,14 +81,22 @@ final class MessagingService
 
     public function sendMessage(int $actorId,int $conversationId,mixed $body,bool $internal=false): int
     {
-        $this->assertActor($actorId);$identity=$this->identity($actorId);
-        $conversation=$this->assertConversationAccess($actorId,$conversationId,$identity);
-        if(!$this->repository->participantExists($conversationId,$identity['user_id'],$identity['client_id']))throw new AuthorizationException('Join the conversation before sending a message.');
-        if($conversation['status']!=='open')throw new DomainException('This conversation is closed.');
+        $this->assertActor($actorId);
+        $identity=$this->identity($actorId);
         $body=$this->requiredString($body,self::MAX_BODY);
-        if($internal&&($identity['client_id']!==null||!$this->authorization->hasPermission($actorId,'messages.manage')))throw new AuthorizationException('Only authorized team managers can send internal notes.');
-        $id=$this->repository->createMessage(['conversation_id'=>$conversationId,'sender_user_id'=>$identity['user_id'],'sender_client_id'=>$identity['client_id'],'body'=>$body,'is_internal'=>$internal?1:0]);
-        $this->repository->touchConversation($conversationId);
+        $id=$this->transaction(function()use($actorId,$conversationId,$body,$internal,$identity):int{
+            if($this->repository->findConversationForUpdate($conversationId)===null)throw new InvalidArgumentException('Conversation was not found.');
+            $conversation=$this->assertConversationAccess($actorId,$conversationId,$identity);
+            if(!$this->repository->participantExists($conversationId,$identity['user_id'],$identity['client_id'])){
+                if($identity['user_id']!==null&&$this->authorization->hasPermission($actorId,'messages.manage'))$this->repository->addUserParticipant($conversationId,$actorId,'manager');
+                else throw new AuthorizationException('Join the conversation before sending a message.');
+            }
+            if($conversation['status']!=='open')throw new DomainException('This conversation is closed.');
+            if($internal&&($identity['client_id']!==null||!$this->authorization->hasPermission($actorId,'messages.manage')))throw new AuthorizationException('Only authorized team managers can send internal notes.');
+            $messageId=$this->repository->createMessage(['conversation_id'=>$conversationId,'sender_user_id'=>$identity['user_id'],'sender_client_id'=>$identity['client_id'],'body'=>$body,'is_internal'=>$internal?1:0]);
+            $this->repository->touchConversation($conversationId);
+            return $messageId;
+        });
         $this->log($actorId,'message.sent','message',$id,['conversation_id'=>$conversationId,'internal'=>$internal]);
         return $id;
     }
@@ -153,16 +161,24 @@ final class MessagingService
 
     public function closeConversation(int $actorId,int $conversationId): void
     {
-        $this->assertActor($actorId);$this->authorization->assertPermission($actorId,'messages.manage');
-        if($this->repository->findConversation($conversationId)===null)throw new InvalidArgumentException('Conversation was not found.');
-        $this->repository->setConversationStatus($conversationId,'closed');$this->log($actorId,'conversation.closed','conversation',$conversationId);
+        $this->assertActor($actorId);
+        $this->authorization->assertPermission($actorId,'messages.manage');
+        $this->transaction(function()use($conversationId):void{
+            if($this->repository->findConversationForUpdate($conversationId)===null)throw new InvalidArgumentException('Conversation was not found.');
+            $this->repository->setConversationStatus($conversationId,'closed');
+        });
+        $this->log($actorId,'conversation.closed','conversation',$conversationId);
     }
 
     public function reopenConversation(int $actorId,int $conversationId): void
     {
-        $this->assertActor($actorId);$this->authorization->assertPermission($actorId,'messages.manage');
-        if($this->repository->findConversation($conversationId)===null)throw new InvalidArgumentException('Conversation was not found.');
-        $this->repository->setConversationStatus($conversationId,'open');$this->log($actorId,'conversation.reopened','conversation',$conversationId);
+        $this->assertActor($actorId);
+        $this->authorization->assertPermission($actorId,'messages.manage');
+        $this->transaction(function()use($conversationId):void{
+            if($this->repository->findConversationForUpdate($conversationId)===null)throw new InvalidArgumentException('Conversation was not found.');
+            $this->repository->setConversationStatus($conversationId,'open');
+        });
+        $this->log($actorId,'conversation.reopened','conversation',$conversationId);
     }
 
     public function uploadAttachment(int $actorId,int $messageId,array $upload): int
@@ -185,8 +201,18 @@ final class MessagingService
         $target=$directory.DIRECTORY_SEPARATOR.$stored;
         if(!move_uploaded_file($tmp,$target))throw new RuntimeException('Unable to store uploaded attachment.');
         @chmod($target,0600);
-        try{$id=$this->repository->createAttachment(['message_id'=>$messageId,'uploaded_by'=>$identity['user_id'],'original_name'=>$original,'stored_name'=>$stored,'file_path'=>$relative,'mime_type'=>$mime,'file_size'=>$size]);}
-        catch(Throwable $e){@unlink($target);throw $e;}
+        try{
+            $id=$this->transaction(function()use($actorId,$messageId,$identity,$original,$stored,$relative,$mime,$size):int{
+                $currentMessage=$this->repository->findMessage($messageId);
+                if($currentMessage===null||$currentMessage['deleted_at']!==null)throw new InvalidArgumentException('Message was not found.');
+                $lockedConversation=$this->repository->findConversationForUpdate((int)$currentMessage['conversation_id']);
+                if($lockedConversation===null)throw new InvalidArgumentException('Conversation was not found.');
+                $conversation=$this->assertConversationAccess($actorId,(int)$currentMessage['conversation_id'],$identity);
+                if($conversation['status']!=='open')throw new DomainException('Conversation is closed.');
+                if(!$this->isSender($currentMessage,$identity)&&!$this->authorization->hasPermission($actorId,'messages.manage'))throw new AuthorizationException('Only the message author can attach a file.');
+                return $this->repository->createAttachment(['message_id'=>$messageId,'uploaded_by'=>$identity['user_id'],'original_name'=>$original,'stored_name'=>$stored,'file_path'=>$relative,'mime_type'=>$mime,'file_size'=>$size]);
+            });
+        }catch(Throwable $e){@unlink($target);throw $e;}
         $this->log($actorId,'message.attachment_added','message_attachment',$id,['message_id'=>$messageId,'mime_type'=>$mime,'file_size'=>$size]);
         return $id;
     }
@@ -241,7 +267,11 @@ final class MessagingService
 
     private function storageRoot(): string
     {
-        $configured=(string)($this->config['messaging']['storage_path']??'');
+        $configured=trim((string)($this->config['messaging']['storage_path']??''));
+        if($configured===''&&($this->config['environment']??'production')==='production')throw new RuntimeException('MESSAGE_STORAGE_PATH must be configured in production.');
+        $windowsAbsolute=strlen($configured)>=3&&ctype_alpha($configured[0])&&$configured[1]===':'&&($configured[2]===chr(92)||$configured[2]==='/');
+        $uncAbsolute=str_starts_with($configured,chr(92).chr(92));
+        if($configured!==''&&!str_starts_with($configured,DIRECTORY_SEPARATOR)&&!$windowsAbsolute&&!$uncAbsolute)throw new RuntimeException('MESSAGE_STORAGE_PATH must be an absolute path.');
         $root=$configured!==''?$configured:rtrim(sys_get_temp_dir(),DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.'ctg-private-message-attachments';
         if(!is_dir($root)&&!mkdir($root,0700,true)&&!is_dir($root))throw new RuntimeException('Private attachment storage is unavailable.');
         $real=realpath($root);if($real===false)throw new RuntimeException('Private attachment storage is unavailable.');

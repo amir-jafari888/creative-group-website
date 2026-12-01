@@ -27,6 +27,14 @@ final class ProjectTaskRepository
         $q->execute($data);return (int)$this->pdo->lastInsertId();
     }
 
+    public function findProjectForUpdate(int $id): ?array
+    {
+        $sql='SELECT * FROM projects WHERE id=:id AND deleted_at IS NULL LIMIT 1';
+        if($this->driver()==='mysql')$sql.=' FOR UPDATE';
+        $q=$this->pdo->prepare($sql);$q->execute(['id'=>$id]);$row=$q->fetch(PDO::FETCH_ASSOC);
+        return $row===false?null:$row;
+    }
+
     public function findProject(int $id): ?array
     {
         $q=$this->pdo->prepare('SELECT p.*,c.name AS client_name,c.email AS client_email FROM projects p INNER JOIN clients c ON c.id=p.client_id WHERE p.id=:id AND p.deleted_at IS NULL LIMIT 1');

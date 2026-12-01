@@ -94,8 +94,13 @@ final class RoleManagementService
         if ($targetUserId < 1 || $this->roles->findRoleById($roleId) === null) {
             throw new InvalidArgumentException('User or role was not found.');
         }
+        $role = $this->roles->findRoleById($roleId);
         $user = (new UserRepository($this->pdo))->findById($targetUserId);
-        if ($user === null) throw new InvalidArgumentException('User or role was not found.');
+        if ($user === null || $role === null) throw new InvalidArgumentException('User or role was not found.');
+        $rolePermissions = $this->roles->permissionNamesForIds($this->roles->permissionIdsForRole($roleId));
+        if (($role['name'] === 'super_admin' || in_array('roles.manage', $rolePermissions, true)) && !$this->isSuperAdmin($actorUserId)) {
+            throw new AuthorizationException('Only a super administrator can grant a role with role-management privileges.');
+        }
 
         $this->roles->assignRole($targetUserId, $roleId);
         ActivityLogService::record($actorUserId, 'rbac.role_assigned', 'Role assigned to user', [], 'user', $targetUserId);
@@ -112,8 +117,12 @@ final class RoleManagementService
         if ((new UserRepository($this->pdo))->findById($targetUserId) === null) {
             throw new InvalidArgumentException('User or role was not found.');
         }
+        $rolePermissions = $this->roles->permissionNamesForIds($this->roles->permissionIdsForRole($roleId));
+        if (($role['name'] === 'super_admin' || in_array('roles.manage', $rolePermissions, true)) && !$this->isSuperAdmin($actorUserId)) {
+            throw new AuthorizationException('Only a super administrator can revoke a role with role-management privileges.');
+        }
 
-        DatabaseManager::transaction(function (PDO $pdo) use ($actorUserId, $targetUserId, $roleId, $role): void {
+        $this->transaction(function (PDO $pdo) use ($actorUserId, $targetUserId, $roleId, $role): void {
             $repository = new RoleRepository($pdo);
             $lockedRole = $repository->lockRole($roleId);
             if ($lockedRole === null) throw new InvalidArgumentException('Role was not found.');
@@ -158,9 +167,20 @@ final class RoleManagementService
             throw new InvalidArgumentException('The super administrator role must retain roles.manage.');
         }
 
-        DatabaseManager::transaction(function (PDO $pdo) use ($actorUserId, $roleId, $ids): void {
+        $this->transaction(function (PDO $pdo) use ($actorUserId, $roleId, $ids, $names): void {
             $repository = new RoleRepository($pdo);
-            if ($repository->lockRole($roleId) === null) throw new InvalidArgumentException('Role was not found.');
+            $lockedRole = $repository->lockRole($roleId);
+            if ($lockedRole === null) throw new InvalidArgumentException('Role was not found.');
+            $currentNames = $repository->permissionNamesForIds($repository->permissionIdsForRole($roleId));
+            $touchesProtectedAccess = $lockedRole['name'] === 'super_admin'
+                || in_array('roles.manage', $currentNames, true)
+                || in_array('roles.manage', $names, true);
+            if ($touchesProtectedAccess && !$this->isSuperAdmin($actorUserId)) {
+                throw new AuthorizationException('Only a super administrator can change super-admin or role-management permissions.');
+            }
+            if ($lockedRole['name'] === 'super_admin' && !in_array('roles.manage', $names, true)) {
+                throw new InvalidArgumentException('The super administrator role must retain roles.manage.');
+            }
             $repository->replaceRolePermissions($roleId, $ids);
             if (!$this->authorization->hasPermission($actorUserId, 'roles.manage')) {
                 throw new AuthorizationException('You cannot remove your own final role-management access.');
@@ -170,9 +190,36 @@ final class RoleManagementService
         ActivityLogService::record($actorUserId, 'rbac.permissions_synced', 'Role permissions updated', [], 'role', $roleId);
     }
 
+    private function transaction(callable $callback): mixed
+    {
+        $nested = $this->pdo->inTransaction();
+        $savepoint = 'ctg_rbac_' . bin2hex(random_bytes(4));
+        if ($nested) $this->pdo->exec('SAVEPOINT ' . $savepoint);
+        else $this->pdo->beginTransaction();
+
+        try {
+            $result = $callback($this->pdo);
+            if ($nested) $this->pdo->exec('RELEASE SAVEPOINT ' . $savepoint);
+            else $this->pdo->commit();
+            return $result;
+        } catch (Throwable $exception) {
+            if ($nested) $this->pdo->exec('ROLLBACK TO SAVEPOINT ' . $savepoint);
+            elseif ($this->pdo->inTransaction()) $this->pdo->rollBack();
+            throw $exception;
+        }
+    }
+
     private function authorize(int $actorUserId): void
     {
         $this->authorization->assertPermission($actorUserId, 'roles.manage');
+    }
+
+    private function isSuperAdmin(int $actorUserId): bool
+    {
+        foreach ($this->roles->rolesForUser($actorUserId) as $role) {
+            if (($role['name'] ?? null) === 'super_admin') return true;
+        }
+        return false;
     }
 
     private static function length(string $value): int

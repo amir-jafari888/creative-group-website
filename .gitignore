@@ -1,6 +1,15 @@
-﻿/node_modules/
+/node_modules/
+/vendor/
 /assets/build/
 /.vite/
+/.phpunit.cache/
+/.env
+/.env.*
+!/.env.example
 *.log
+*.bak
+*.old
+*.orig
+*.swp
 .DS_Store
 Thumbs.db

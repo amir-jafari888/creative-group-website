@@ -4,3 +4,4 @@
 @import url(./desktop/desktop.css) only screen and (min-width: 1010px);
 
 @import url(./auth.css);
+@import url(./admin.css);

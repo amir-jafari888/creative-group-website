@@ -34,6 +34,8 @@ require_once __DIR__ . '/Middleware/AuthenticationMiddleware.php';
 require_once __DIR__ . '/Middleware/AuthorizationMiddleware.php';
 require_once __DIR__ . '/Controllers/AuthController.php';
 require_once __DIR__ . '/Controllers/MessagingController.php';
+require_once __DIR__ . '/Services/AdminPortalService.php';
+require_once __DIR__ . '/Controllers/AdminController.php';
 
 // Configure the provider without opening a connection. PDO remains lazy.
 DatabaseManager::configure($config);

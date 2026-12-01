@@ -27,7 +27,7 @@ if (in_array($_GET['page'] ?? 'home', ['home', 'services', 'portfolio', 'request
     }
 }
 
-$allowedPages = ['home', 'services', 'about', 'portfolio', 'contact', 'request-project', 'register', 'login', 'logout', 'forgot-password', 'reset-password', 'account', 'change-password', 'messaging-api'];
+$allowedPages = ['home', 'services', 'about', 'portfolio', 'contact', 'request-project', 'register', 'login', 'logout', 'forgot-password', 'reset-password', 'account', 'change-password', 'messaging-api', 'admin', 'client-portal'];
 $requestedPage = $_GET['page'] ?? 'home';
 $pageIsValid = is_string($requestedPage) && in_array($requestedPage, $allowedPages, true);
 $page = $pageIsValid ? $requestedPage : 'home';
@@ -49,6 +49,12 @@ ClientRequestController::handle($page, $method, $config);
 if ($page === 'messaging-api') { MessagingController::handle($method, $config); exit; }
 
 $authUser = AuthenticationMiddleware::user($config);
+if ($authUser !== null && in_array($page, ['account', 'admin', 'client-portal'], true) && !headers_sent()) {
+    header('Cache-Control: no-store, private');
+    header('Pragma: no-cache');
+}
+$adminView = AdminController::handle($page, $method, $config, $authUser);
+$clientPortal = $page === 'client-portal' ? ($adminView['portal'] ?? []) : [];
 if ($page === 'reset-password' && !headers_sent()) header('Referrer-Policy: no-referrer');
 
 if ($method === 'POST') {
@@ -76,6 +82,8 @@ $pageMeta = [
     'forgot-password' => [$t('بازیابی رمز عبور | Creative Technology Group', 'Password recovery | Creative Technology Group'), $t('درخواست لینک بازیابی رمز عبور.', 'Request a password reset link.')],
     'reset-password' => [$t('تنظیم رمز جدید | Creative Technology Group', 'Set a new password | Creative Technology Group'), $t('تنظیم رمز عبور جدید.', 'Set a new password.')],
     'account' => [$t('حساب کاربری | Creative Technology Group', 'My account | Creative Technology Group'), $t('مدیریت حساب کاربری.', 'Manage your account.')],
+    'admin' => [$t('پنل مدیریت | Creative Technology Group', 'Admin | Creative Technology Group'), $t('مدیریت مجموعه و پروژه‌ها.', 'Manage operations and projects.')],
+    'client-portal' => [$t('فضای مشتری | Creative Technology Group', 'Client portal | Creative Technology Group'), $t('پروژه‌ها و گفتگوهای شما.', 'Your projects and conversations.')],
 ];
 [$pageTitle, $pageDescription] = $pageMeta[$page];
 ?><!DOCTYPE html>

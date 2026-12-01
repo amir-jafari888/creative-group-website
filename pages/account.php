@@ -7,6 +7,8 @@ if ($authUser === null) { $_SESSION['auth_flash'] = ['type' => 'error', 'message
     <?php if (!empty($authFlash['message'])): ?><p role="status"><?= htmlspecialchars($authFlash['message'], ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
     <p><?= $t('خوش آمدید، ', 'Welcome, ') ?><?= htmlspecialchars($authUser['full_name'], ENT_QUOTES, 'UTF-8') ?></p>
     <p><?= htmlspecialchars($authUser['email'], ENT_QUOTES, 'UTF-8') ?></p>
+    <p><a href="?page=client-portal">ورود به فضای مشتری</a></p>
+    <?php if ($authUser !== null && (new AuthorizationService(DatabaseManager::connection()))->hasAnyPermission((int)$authUser['id'], ['clients.view','messages.view','requests.view','projects.view','services.manage','portfolio.manage','testimonials.manage','settings.manage','roles.manage'])): ?><p><a href="?page=admin">ورود به پنل مدیریت</a></p><?php endif; ?>
     <h2><?= $t('تغییر رمز عبور', 'Change password') ?></h2>
     <form method="post" action="<?= htmlspecialchars($pageUrl('change-password'), ENT_QUOTES, 'UTF-8') ?>" class="auth-form">
       <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">

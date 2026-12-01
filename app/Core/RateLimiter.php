@@ -6,7 +6,20 @@ final class RateLimiter
     {
         $limit = max(1, $limit);
         $windowSeconds = max(1, $windowSeconds);
-        $file = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'ctg-rate-' . hash('sha256', $key) . '.json';
+        $directory = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'ctg-rate-limit';
+        if (is_link($directory)) return false;
+        if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) return false;
+        if (is_link($directory)) return false;
+        $directory = realpath($directory);
+        if ($directory === false || !is_dir($directory)) return false;
+        // Unix permission bits are enforceable on POSIX; Windows uses inherited ACLs.
+        if (DIRECTORY_SEPARATOR !== '\\\\') {
+            @chmod($directory, 0700);
+            $directoryMode = @fileperms($directory);
+            if ($directoryMode === false || (($directoryMode & 0077) !== 0)) return false;
+        }
+
+        $file = $directory . DIRECTORY_SEPARATOR . 'ctg-rate-' . hash('sha256', $key) . '.json';
         if (is_link($file)) return false;
         $handle = @fopen($file, 'c+');
         if ($handle === false) return false;

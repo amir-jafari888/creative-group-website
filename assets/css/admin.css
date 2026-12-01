@@ -1,0 +1,25 @@
+.admin-page .container,.client-portal .container{width:min(100% - 2rem,78rem)}
+.admin-nav{display:flex;flex-wrap:wrap;gap:.5rem;margin:2rem 0}
+.admin-nav a,.chat-projects button{border:1px solid var(--color-border, currentColor);border-radius:999px;padding:.55rem .9rem;text-decoration:none}
+.admin-nav a[aria-current="page"]{background:var(--color-accent, #0f766e);color:white}
+.admin-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:1rem;margin:2rem 0}
+.admin-metrics article{display:grid;gap:.5rem;padding:1.2rem;border:1px solid var(--color-border, #888);border-radius:1rem}
+.admin-metrics strong{font-size:2rem;font-variant-numeric:tabular-nums}
+.table-wrap{width:100%;overflow:auto;margin-block:1.5rem}
+.table-wrap table{width:100%;border-collapse:collapse;min-width:42rem}
+.table-wrap th,.table-wrap td{padding:.8rem;border-bottom:1px solid var(--color-border, #888);text-align:start;vertical-align:top}
+.table-wrap form{display:inline-flex;gap:.4rem;align-items:center;margin:.2rem}
+.admin-filter{display:flex;gap:.75rem;align-items:end;margin:1rem 0}
+.admin-filter label{display:grid;gap:.3rem}
+.admin-page input,.admin-page select,.admin-page textarea,.client-portal textarea{font:inherit;padding:.55rem;border:1px solid var(--color-border, #888);border-radius:.4rem;background:transparent;color:inherit}
+.admin-page button,.client-portal button{font:inherit;cursor:pointer;padding:.55rem .85rem;border:1px solid var(--color-border, #888);border-radius:.5rem}
+.client-chat{display:grid;gap:1rem;margin-block:1.5rem;padding:1rem;border:1px solid var(--color-border, #888);border-radius:1rem}
+.chat-projects{display:flex;flex-wrap:wrap;gap:.5rem}
+.chat-thread{display:grid;gap:.75rem;max-height:28rem;overflow:auto}
+.chat-thread article{padding:.8rem;border:1px solid var(--color-border, #888);border-radius:.7rem}
+.chat-thread article p{white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-thread small{opacity:.7}
+.chat-send{display:grid;gap:.75rem}
+.chat-send label{display:grid;gap:.4rem}
+@media(max-width:600px){.admin-nav{flex-wrap:nowrap;overflow:auto;padding-bottom:.5rem}.admin-nav a{white-space:nowrap}.admin-filter{align-items:stretch;flex-direction:column}.table-wrap table{min-width:36rem}}
+.admin-chat{display:grid;gap:1rem;margin-block:1.5rem}.admin-chat-list{display:flex;flex-wrap:wrap;gap:.5rem}.admin-chat-list button{font:inherit;padding:.6rem .85rem;border:1px solid var(--color-border,#888);border-radius:.6rem;background:transparent;color:inherit;cursor:pointer}
