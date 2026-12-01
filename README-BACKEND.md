@@ -6,7 +6,7 @@
 
 - PHP 8.1+
 - MariaDB 10.4+ / MySQL
-- افزونه‌های PDO و `pdo_mysql`
+- افزونه‌های PDO، `pdo_mysql` و `fileinfo`
 - Composer و PHPUnit برای توسعه و تست
 - تنظیم Environment Variables مطابق `.env.example` و [DATABASE-USER-SETUP.md](DATABASE-USER-SETUP.md)
 
@@ -31,8 +31,9 @@
 | 4 | CMS و کاتالوگ خدمات | [CMS-SETUP.md](CMS-SETUP.md) |
 | 5 | مشتریان، تماس و درخواست پروژه | [CLIENTS-REQUESTS-SETUP.md](CLIENTS-REQUESTS-SETUP.md) |
 | 6 | مدیریت پروژه و وظایف | [PROJECTS-TASKS-SETUP.md](PROJECTS-TASKS-SETUP.md) |
+| 7 | گفتگوها و پیام‌رسانی | [MESSAGING-SETUP.md](MESSAGING-SETUP.md) |
 
-این فازها در PRهای زنجیره‌ای #13 تا #18 توسعه داده شده‌اند و تا زمان ادغام، نباید فرض شود که روی `main` قرار دارند. ترتیب ادغام باید از PR #13 تا #18 رعایت شود.
+این فازها در PRهای زنجیره‌ای #13 تا #19 توسعه داده شده‌اند و تا زمان ادغام، نباید فرض شود که روی `main` قرار دارند. ترتیب ادغام باید از PR #13 تا #19 رعایت شود.
 
 ## دستورات توسعه
 
@@ -61,7 +62,7 @@ GitHub Actions تست‌های PHPUnit مبتنی بر SQLite و PHP lint را �
 
 ## فازهای بعدی
 
-- فاز ۷: گفتگوها، پیام‌رسانی و پیوست‌های امن
+- فاز ۷: بک‌اند گفتگوها، پیام‌رسانی و پیوست امن (PR زنجیره‌ای؛ ادغام‌نشده)
 - فاز ۸: پنل مدیریت و لایه ارائه/API
 - فاز ۹: تست جامع، سخت‌سازی و آماده‌سازی انتشار
 
