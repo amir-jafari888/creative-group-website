@@ -244,7 +244,9 @@ final class MessagingService
 
     private function storageRoot(): string
     {
-        $configured=(string)($this->config['messaging']['storage_path']??'');
+        $configured=trim((string)($this->config['messaging']['storage_path']??''));
+        if($configured===''&&($this->config['environment']??'production')==='production')throw new RuntimeException('MESSAGE_STORAGE_PATH must be configured in production.');
+        if($configured!==''&&!str_starts_with($configured,DIRECTORY_SEPARATOR)&&preg_match('/^[A-Za-z]:[\\\\\\/]/D',$configured)!==1&&!str_starts_with($configured,'\\\\'))throw new RuntimeException('MESSAGE_STORAGE_PATH must be an absolute path.');
         $root=$configured!==''?$configured:rtrim(sys_get_temp_dir(),DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.'ctg-private-message-attachments';
         if(!is_dir($root)&&!mkdir($root,0700,true)&&!is_dir($root))throw new RuntimeException('Private attachment storage is unavailable.');
         $real=realpath($root);if($real===false)throw new RuntimeException('Private attachment storage is unavailable.');
