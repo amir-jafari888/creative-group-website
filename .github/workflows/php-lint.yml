@@ -88,6 +88,7 @@ jobs:
           CTG_MARIADB_DSN: "mysql:host=127.0.0.1;port=3306;dbname=creative_technology_group;charset=utf8mb4"
           CTG_MARIADB_USER: root
           CTG_MARIADB_PASSWORD: root
+          CTG_ALLOW_TEST_FIXTURES: "1"
         run: php tests/Integration/seed-http-fixtures.php > /tmp/ctg-http-fixtures.json
       - name: Validate HTTP smoke script syntax
         run: bash -n tests/Integration/http-smoke.sh
