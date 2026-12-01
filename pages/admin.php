@@ -3,7 +3,7 @@ $view=$adminView??[];
 $section=$view['section']??'dashboard';
 $permissions=$view['permissions']??[];
 $can=static fn(string $p):bool=>in_array($p,$permissions,true);
-$labels=['dashboard'=>'داشبورد','clients'=>'مشتریان','requests'=>'درخواست‌ها','contacts'=>'پیام‌های تماس','projects'=>'پروژه‌ها','services'=>'خدمات','packages'=>'پکیج‌ها','portfolio'=>'نمونه‌کارها','testimonials'=>'بازخوردها','settings'=>'تنظیمات','roles'=>'نقش‌ها','tasks'=>'وظایف'];
+$labels=['dashboard'=>'داشبورد','clients'=>'مشتریان','requests'=>'درخواست‌ها','contacts'=>'پیام‌های تماس','projects'=>'پروژه‌ها','services'=>'خدمات','packages'=>'پکیج‌ها','portfolio'=>'نمونه‌کارها','testimonials'=>'بازخوردها','settings'=>'تنظیمات','roles'=>'نقش‌ها','tasks'=>'وظایف','conversations'=>'گفتگوها'];
 $links=['dashboard','clients','requests','contacts','projects','services','packages','portfolio','testimonials','settings','roles','conversations'];
 $allowed=['clients'=>'clients.view','requests'=>'requests.view','contacts'=>'messages.view','projects'=>'projects.view','services'=>'services.manage','packages'=>'services.manage','portfolio'=>'portfolio.manage','testimonials'=>'testimonials.manage','settings'=>'settings.manage','roles'=>'roles.manage','tasks'=>'tasks.view','conversations'=>'messages.view'];
 ?>
