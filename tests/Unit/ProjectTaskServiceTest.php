@@ -27,7 +27,7 @@ final class ProjectTaskServiceTest extends TestCase
         $this->pdo->exec('CREATE TABLE clients(id INTEGER PRIMARY KEY,user_id INTEGER UNIQUE,name TEXT,email TEXT,status TEXT,deleted_at TEXT)');
         $this->pdo->exec("INSERT INTO clients VALUES(1,30,'Client A','a@example.com','active',NULL),(2,31,'Client B','b@example.com','active',NULL)");
         $this->pdo->exec('CREATE TABLE project_requests(id INTEGER PRIMARY KEY,client_id INTEGER,title TEXT,description TEXT,status TEXT,budget_min TEXT,budget_max TEXT,currency TEXT,selected_package_price TEXT,selected_currency_code TEXT,expected_start_date TEXT)');
-        $this->pdo->exec("INSERT INTO project_requests VALUES(1,1,'Website','Build a site','accepted','1000','2500','USD','1800','USD','2027-01-15'),(2,2,'Not accepted',NULL,'reviewing',NULL,NULL,'IRR',NULL,NULL,NULL)");
+        $this->pdo->exec("INSERT INTO project_requests VALUES(1,1,'Website','Build a site','accepted','1000','2500','USD','1800','USD','2027-01-15'),(2,2,'Not accepted',NULL,'reviewing',NULL,NULL,'IRR',NULL,NULL,NULL),(3,1,'Second accepted','Another scope','accepted',NULL,NULL,'USD',NULL,NULL,NULL)");
         $this->pdo->exec('CREATE TABLE currencies(code TEXT PRIMARY KEY,is_active INTEGER)');
         $this->pdo->exec("INSERT INTO currencies VALUES('IRR',1),('USD',1)");
         $this->pdo->exec('CREATE TABLE projects(id INTEGER PRIMARY KEY AUTOINCREMENT,client_id INTEGER,request_id INTEGER UNIQUE,title TEXT,description TEXT,status TEXT,priority TEXT,budget TEXT,currency TEXT,start_date TEXT,deadline TEXT,completed_at TEXT,created_by INTEGER,created_at TEXT DEFAULT CURRENT_TIMESTAMP,updated_at TEXT DEFAULT CURRENT_TIMESTAMP,deleted_at TEXT)');
@@ -105,11 +105,30 @@ final class ProjectTaskServiceTest extends TestCase
     public function testProjectMemberCanReadAssignedProjectButNotOtherProjects(): void
     {
         $project=$this->service->createProjectFromAcceptedRequest(10,1);
-        $other=$this->service->createProjectFromAcceptedRequest(10,1,['title'=>'Second project']);
+        $other=$this->service->createProjectFromAcceptedRequest(10,3,['title'=>'Second project']);
         $this->service->addProjectMember(10,$project,5,'Developer');
         self::assertSame($project,$this->service->getProject(20,$project)['id']);
         $this->expectException(AuthorizationException::class);
         $this->service->getProject(20,$other);
+    }
+
+    public function testClientCanOnlyReadTheirOwnProject(): void
+    {
+        $project=$this->service->createProjectFromAcceptedRequest(10,1);
+        $own=$this->service->getProject(30,$project);
+        self::assertSame($project,$own['id']);
+        $this->expectException(AuthorizationException::class);
+        $this->service->getProject(31,$project);
+    }
+
+    public function testProjectDetailsCanBeUpdatedWithValidDateAndCurrency(): void
+    {
+        $project=$this->service->createProjectFromAcceptedRequest(10,1);
+        $this->service->updateProject(10,$project,['title'=>'Updated title','start_date'=>'2027-01-20','deadline'=>'2027-02-20','currency'=>'IRR']);
+        $updated=$this->service->getProject(10,$project);
+        self::assertSame('Updated title',$updated['title']);
+        self::assertSame('IRR',$updated['currency']);
+        self::assertSame('2027-02-20',$updated['deadline']);
     }
 
     public function testCannotRemoveMemberWithOpenAssignedTasks(): void
