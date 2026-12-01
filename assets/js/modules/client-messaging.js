@@ -5,6 +5,7 @@ if (root) {
   const form = root.querySelector(".chat-send");
   const idInput = form?.querySelector('[name="conversation_id"]');
   const bodyInput = form?.querySelector('[name="body"]');
+  const fileInput = form?.querySelector('[name="file"]');
   let activeConversation = null;
   const api = async (action, method = "GET", payload = null, query = {}) => {
     const url = new URL("?page=messaging-api", window.location.href);
