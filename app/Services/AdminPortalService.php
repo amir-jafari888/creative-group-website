@@ -24,8 +24,24 @@ final class AdminPortalService
             'open_conversations' => "SELECT COUNT(*) FROM conversations WHERE status='open'",
         ] as $key => $sql) {
             if (!$auth->hasPermission($actorId, $metricPermissions[$key])) continue;
-            try { $counts[$key] = (int)$this->pdo->query($sql)->fetchColumn(); }
-            catch (Throwable $e) { $counts[$key] = null; }
+            try {
+                if (in_array($key, ['active_projects','open_tasks'], true) && !$auth->hasPermission($actorId, 'projects.manage')) {
+                    $clientId = (new ProjectTaskRepository($this->pdo))->clientIdForUser($actorId);
+                    $scope = $clientId !== null
+                        ? 'p.client_id = :client_id'
+                        : "EXISTS (SELECT 1 FROM project_members pm INNER JOIN team_members tm ON tm.id=pm.team_member_id WHERE pm.project_id=p.id AND tm.user_id=:actor_id AND tm.status='active')";
+                    if ($key === 'active_projects') {
+                        $scopedSql = "SELECT COUNT(*) FROM projects p WHERE p.status IN ('planning','in_progress','on_hold') AND p.deleted_at IS NULL AND " . $scope;
+                    } else {
+                        $scopedSql = "SELECT COUNT(*) FROM tasks t INNER JOIN projects p ON p.id=t.project_id WHERE t.status NOT IN ('completed','cancelled') AND p.deleted_at IS NULL AND " . $scope;
+                    }
+                    $statement = $this->pdo->prepare($scopedSql);
+                    $statement->execute($clientId !== null ? ['client_id'=>$clientId] : ['actor_id'=>$actorId]);
+                    $counts[$key] = (int)$statement->fetchColumn();
+                } else {
+                    $counts[$key] = (int)$this->pdo->query($sql)->fetchColumn();
+                }
+            } catch (Throwable $e) { $counts[$key] = null; }
         }
         $recent = [];
         if ($auth->hasPermission($actorId,'roles.manage')) {
