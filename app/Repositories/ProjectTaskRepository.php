@@ -152,6 +152,31 @@ final class ProjectTaskRepository
         if($q->rowCount()===0){$current=$this->findTask($taskId);if($current===null)throw new InvalidArgumentException('Task was not found.');if((string)$current['status']!==$expected)throw new DomainException('Task changed concurrently. Reload and retry.');}
     }
 
+    public function updateProjectDetails(int $projectId,array $data): void
+    {
+        $q=$this->pdo->prepare('UPDATE projects SET title=:title,description=:description,priority=:priority,budget=:budget,currency=:currency,start_date=:start_date,deadline=:deadline WHERE id=:id AND deleted_at IS NULL');
+        $q->execute($data+['id'=>$projectId]);
+        if($q->rowCount()===0&&!$this->findProject($projectId))throw new InvalidArgumentException('Project was not found.');
+    }
+
+    public function activeCurrency(string $code): bool
+    {
+        $q=$this->pdo->prepare('SELECT 1 FROM currencies WHERE code=:code AND is_active=1');
+        $q->execute(['code'=>$code]);return $q->fetchColumn()!==false;
+    }
+
+    public function countAssignedTasks(int $projectId,int $teamMemberId): int
+    {
+        $q=$this->pdo->prepare('SELECT COUNT(*) FROM tasks WHERE project_id=:project_id AND assigned_to=:team_member_id AND status NOT IN (\'completed\',\'cancelled\')');
+        $q->execute(['project_id'=>$projectId,'team_member_id'=>$teamMemberId]);return (int)$q->fetchColumn();
+    }
+
+    public function countOpenTasks(int $projectId): int
+    {
+        $q=$this->pdo->prepare('SELECT COUNT(*) FROM tasks WHERE project_id=:project_id AND status NOT IN (\'completed\',\'cancelled\')');
+        $q->execute(['project_id'=>$projectId]);return (int)$q->fetchColumn();
+    }
+
     public function updateProjectStatus(int $projectId,string $next,string $expected): void
     {
         $q=$this->pdo->prepare("UPDATE projects SET status=:next,completed_at=CASE WHEN :completed='completed' THEN CURRENT_TIMESTAMP ELSE NULL END WHERE id=:id AND status=:expected AND deleted_at IS NULL");
