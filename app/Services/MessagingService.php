@@ -83,7 +83,7 @@ final class MessagingService
     {
         $this->assertActor($actorId);$identity=$this->identity($actorId);
         $conversation=$this->assertConversationAccess($actorId,$conversationId,$identity);
-        if(!$this->repository->participantExists($conversationId,$identity['user_id'],$identity['client_id']))throw new AuthorizationException('Join the conversation before sending a message.');
+        if(!$this->repository->participantExists($conversationId,$identity['user_id'],$identity['client_id'])){\n            if($identity['user_id']!==null&&$this->authorization->hasPermission($actorId,'messages.manage'))$this->repository->addUserParticipant($conversationId,$actorId,'manager');\n            else throw new AuthorizationException('Join the conversation before sending a message.');\n        }
         if($conversation['status']!=='open')throw new DomainException('This conversation is closed.');
         $body=$this->requiredString($body,self::MAX_BODY);
         if($internal&&($identity['client_id']!==null||!$this->authorization->hasPermission($actorId,'messages.manage')))throw new AuthorizationException('Only authorized team managers can send internal notes.');
