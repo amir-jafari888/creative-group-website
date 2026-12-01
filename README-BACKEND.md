@@ -32,8 +32,9 @@
 | 5 | مشتریان، تماس و درخواست پروژه | [CLIENTS-REQUESTS-SETUP.md](CLIENTS-REQUESTS-SETUP.md) |
 | 6 | مدیریت پروژه و وظایف | [PROJECTS-TASKS-SETUP.md](PROJECTS-TASKS-SETUP.md) |
 | 7 | گفتگوها و پیام‌رسانی | [MESSAGING-SETUP.md](MESSAGING-SETUP.md) |
+| 8 | پنل مدیریت و فضای مشتری | [PHASE-8-REPORT.md](PHASE-8-REPORT.md) |
 
-این فازها در PRهای زنجیره‌ای #13 تا #19 توسعه داده شده‌اند و تا زمان ادغام، نباید فرض شود که روی `main` قرار دارند. ترتیب ادغام باید از PR #13 تا #19 رعایت شود.
+این فازها در PRهای زنجیره‌ای #13 تا #20 توسعه داده شده‌اند و تا زمان ادغام، نباید فرض شود که روی `main` قرار دارند. ترتیب ادغام باید از PR #13 تا #20 رعایت شود.
 
 ## دستورات توسعه
 
@@ -43,7 +44,14 @@ composer lint
 composer test
 ```
 
-GitHub Actions تست‌های PHPUnit مبتنی بر SQLite و PHP lint را اجرا می‌کند. این تست‌ها جایگزین تست یکپارچه روی MariaDB 10.4/XAMPP نیستند.
+GitHub Actions اکنون این بررسی‌ها را اجرا می‌کند:
+- PHP lint و PHPUnit مبتنی بر SQLite.
+- Composer و npm dependency audits و build فرانت‌اند.
+- Import Schema مرجع و اجرای Migrationهای Phase 2 و Phase 5 روی MariaDB 10.4.32 آزمایشی.
+- HTTP/API smoke با PHP built-in server و fixtureهای آزمایشی MariaDB.
+- Playwright/Chromium برای پنل مدیریت و فضای مشتری در عرض‌های 390، 768 و 1440 پیکسل.
+
+این CI محیط Windows XAMPP، تحویل واقعی ایمیل، HTTPS پشت reverse proxy و بررسی بصری نهایی مالک را جایگزین نمی‌کند. جزئیات در [SECURITY-QA-AUDIT.md](SECURITY-QA-AUDIT.md) و [PHASE-8-OWNER-TEST-PLAN.md](PHASE-8-OWNER-TEST-PLAN.md) آمده است.
 
 ## Migrationهای نیازمند اقدام مالک محیط
 
@@ -60,10 +68,8 @@ GitHub Actions تست‌های PHPUnit مبتنی بر SQLite و PHP lint را �
 - ارسال ایمیل با `mail()` best-effort است و تحویل قطعی را تضمین نمی‌کند.
 - تست MariaDB، HTTP، ارسال ایمیل، اجرای Migration و بررسی مرورگر باید روی محیط واقعی پروژه انجام شوند؛ موفقیت CI این موارد را اثبات نمی‌کند.
 
-## فازهای بعدی
+## فاز بعدی
 
-- فاز ۷: بک‌اند گفتگوها، پیام‌رسانی و پیوست امن (PR زنجیره‌ای؛ ادغام‌نشده)
-- فاز ۸: پنل مدیریت و لایه ارائه/API
 - فاز ۹: تست جامع، سخت‌سازی و آماده‌سازی انتشار
 
 جزئیات و معیارهای خروج در [ROADMAP-BACKEND.md](ROADMAP-BACKEND.md) قرار دارد.
