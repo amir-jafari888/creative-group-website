@@ -24,6 +24,8 @@ require_once __DIR__ . '/Services/ContentManagementService.php';
 require_once __DIR__ . '/Services/PublicContentService.php';
 require_once __DIR__ . '/Repositories/ClientRequestRepository.php';
 require_once __DIR__ . '/Services/ClientRequestService.php';
+require_once __DIR__ . '/Repositories/ProjectTaskRepository.php';
+require_once __DIR__ . '/Services/ProjectTaskService.php';
 require_once __DIR__ . '/Controllers/ClientRequestController.php';
 require_once __DIR__ . '/Services/AuthService.php';
 require_once __DIR__ . '/Middleware/AuthenticationMiddleware.php';
