@@ -65,11 +65,19 @@ final class ProjectTaskService
         $this->assertActor($actorId);
         $this->validateProjectStatusFilter($status);
         $page=max(1,$page);$perPage=min(100,max(1,$perPage));
+        if($this->authorization->hasPermission($actorId,'projects.manage'))return $this->repository->listProjects($page,$perPage,$status);
         $clientId=$this->repository->clientIdForUser($actorId);
         if($clientId!==null)return $this->repository->listProjectsForClient($clientId,$page,$perPage,$status);
-        if($this->authorization->hasPermission($actorId,'projects.manage'))return $this->repository->listProjects($page,$perPage,$status);
         // projects.view is scoped to owned/assigned projects; only projects.manage grants global visibility.
         return $this->repository->listProjectsForMember($actorId,$page,$perPage,$status);
+    }
+
+    public function listPortalProjects(int $actorId,int $page=1,int $perPage=20): array
+    {
+        $this->assertActor($actorId);
+        $clientId=$this->repository->clientIdForUser($actorId);
+        if($clientId!==null)return $this->repository->listProjectsForClient($clientId,$page,$perPage);
+        return $this->repository->listProjectsForMember($actorId,$page,$perPage);
     }
 
     public function getProject(int $actorId,int $projectId): array
