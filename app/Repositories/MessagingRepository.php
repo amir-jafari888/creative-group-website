@@ -81,7 +81,7 @@ final class MessagingRepository
             $mine='mine.client_id=:participant_id';$unread="(m.sender_client_id IS NULL OR m.sender_client_id<>:sender_id) AND m.is_internal=0";
             $params['participant_id']=$clientId;$params['sender_id']=$clientId;
         }
-        $q=$this->pdo->prepare("SELECT c.*,(SELECT COUNT(*) FROM messages m WHERE m.conversation_id=c.id AND m.deleted_at IS NULL AND $unread AND (mine.last_read_at IS NULL OR m.sent_at>mine.last_read_at)) AS unread_count,
+        $q=$this->pdo->prepare("SELECT c.*,(SELECT COUNT(*) FROM messages m WHERE m.conversation_id=c.id AND m.deleted_at IS NULL AND mine.id IS NOT NULL AND $unread AND (mine.last_read_at IS NULL OR m.sent_at>mine.last_read_at)) AS unread_count,
             (SELECT COUNT(*) FROM messages m2 WHERE m2.conversation_id=c.id AND m2.deleted_at IS NULL AND (m2.is_internal=0 OR :client_mode=0)) AS message_count
             FROM conversations c LEFT JOIN conversation_participants mine ON mine.conversation_id=c.id AND $mine
             WHERE $where ORDER BY COALESCE(c.last_message_at,c.created_at) DESC,c.id DESC LIMIT :limit OFFSET :offset");
