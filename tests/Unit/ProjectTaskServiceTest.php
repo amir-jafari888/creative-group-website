@@ -22,7 +22,8 @@ final class ProjectTaskServiceTest extends TestCase
             (1,'projects.view','Projects view',NULL),(2,'projects.manage','Projects manage',NULL),
             (3,'tasks.view','Tasks view',NULL),(4,'tasks.manage','Tasks manage',NULL)");
         $this->pdo->exec('INSERT INTO role_permissions SELECT 1,id FROM permissions');
-        $this->pdo->exec('INSERT INTO user_roles VALUES(10,1)');
+        $this->pdo->exec('INSERT INTO role_permissions VALUES(2,1),(2,3)');
+        $this->pdo->exec('INSERT INTO user_roles VALUES(10,1),(20,2)');
         $this->pdo->exec('CREATE TABLE users(id INTEGER PRIMARY KEY,full_name TEXT,email TEXT,status TEXT,deleted_at TEXT)');
         $this->pdo->exec("INSERT INTO users VALUES(10,'Manager','manager@example.com','active',NULL),(20,'Staff','staff@example.com','active',NULL),(30,'Client A','a@example.com','active',NULL),(31,'Client B','b@example.com','active',NULL)");
         $this->pdo->exec('CREATE TABLE clients(id INTEGER PRIMARY KEY,user_id INTEGER UNIQUE,name TEXT,email TEXT,status TEXT,deleted_at TEXT)');
@@ -135,6 +136,18 @@ final class ProjectTaskServiceTest extends TestCase
         $this->service->addProjectMember(10,$project,5,'Developer');
         $this->expectException(AuthorizationException::class);
         $this->service->getProject(31,$project);
+    }
+
+    public function testProjectsViewPermissionDoesNotGrantGlobalProjectVisibility(): void
+    {
+        $own=$this->service->createProjectFromAcceptedRequest(10,1);
+        $other=$this->service->createProjectFromAcceptedRequest(10,3,['title'=>'Unassigned project']);
+        $this->service->addProjectMember(10,$own,5,'Developer');
+        $list=$this->service->listProjects(20);
+        self::assertSame(1,$list['pagination']['total']);
+        self::assertSame($own,$list['data'][0]['id']);
+        $this->expectException(AuthorizationException::class);
+        $this->service->getProject(20,$other);
     }
 
     public function testProjectMemberCanReadAssignedProjectButNotOtherProjects(): void
