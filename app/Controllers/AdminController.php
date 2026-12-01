@@ -49,6 +49,10 @@ final class AdminController
                     $projects->createTask($actor,(int)($_POST['project_id']??0),$payload);
                 }
                 elseif($action==='task-status')$projects->transitionTask($actor,(int)($_POST['id']??0),(string)($_POST['status']??''));
+                elseif($action==='client-update')$requests->updateClient($actor,(int)($_POST['id']??0),['name'=>$_POST['name']??'','email'=>$_POST['email']??'','phone'=>$_POST['phone']??'']);
+                elseif($action==='client-archive')$requests->archiveClient($actor,(int)($_POST['id']??0));
+                elseif($action==='project-member-add')$projects->addProjectMember($actor,(int)($_POST['project_id']??0),(int)($_POST['team_member_id']??0),is_string($_POST['project_role']??null)?$_POST['project_role']:null);
+                elseif($action==='role-revoke')(new RoleManagementService($pdo))->revokeRoleFromUser($actor,(int)($_POST['user_id']??0),(int)($_POST['role_id']??0));
                 elseif($action==='role-create')(new RoleManagementService($pdo))->createRole($actor,(string)($_POST['name']??''),(string)($_POST['display_name']??''),is_string($_POST['description']??null)?$_POST['description']:null);
                 elseif($action==='role-assign')(new RoleManagementService($pdo))->assignRoleToUser($actor,(int)($_POST['user_id']??0),(int)($_POST['role_id']??0));
                 elseif($action==='role-revoke')(new RoleManagementService($pdo))->revokeRoleFromUser($actor,(int)($_POST['user_id']??0),(int)($_POST['role_id']??0));
