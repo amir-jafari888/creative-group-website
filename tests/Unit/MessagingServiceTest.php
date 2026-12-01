@@ -33,8 +33,9 @@ final class MessagingServiceTest extends TestCase
         $this->pdo->exec("INSERT INTO roles VALUES(1,'manager','Manager',NULL),(2,'staff','Staff',NULL)");
         $this->pdo->exec("INSERT INTO permissions VALUES(1,'messages.view','Messages view',NULL),(2,'messages.manage','Messages manage',NULL),(3,'projects.view','Projects view',NULL),(4,'requests.view','Requests view',NULL),(5,'requests.manage','Requests manage',NULL)");
         $this->pdo->exec('INSERT INTO role_permissions SELECT 1,id FROM permissions');
-        $this->pdo->exec('INSERT INTO user_roles VALUES(1,1)');
-        $this->pdo->exec("INSERT INTO users VALUES(1,'Manager','manager@example.test','active',NULL),(2,'Team member','team@example.test','active',NULL),(3,'Client A','a@example.test','active',NULL),(4,'Client B','b@example.test','active',NULL),(5,'Team two','team2@example.test','active',NULL)");
+        $this->pdo->exec('INSERT INTO role_permissions VALUES(2,1)');
+        $this->pdo->exec('INSERT INTO user_roles VALUES(1,1),(6,2)');
+        $this->pdo->exec("INSERT INTO users VALUES(1,'Manager','manager@example.test','active',NULL),(2,'Team member','team@example.test','active',NULL),(3,'Client A','a@example.test','active',NULL),(4,'Client B','b@example.test','active',NULL),(5,'Team two','team2@example.test','active',NULL),(6,'Read-only viewer','viewer@example.test','active',NULL)");
         $this->pdo->exec("INSERT INTO clients VALUES(1,3,'Client A','a@example.test','active',NULL),(2,4,'Client B','b@example.test','active',NULL)");
         $this->pdo->exec("INSERT INTO projects VALUES(10,1,'Project A',NULL),(20,2,'Project B',NULL)");
         $this->pdo->exec("INSERT INTO team_members VALUES(1,2,'Team member','active'),(2,5,'Team two','active')");
@@ -76,13 +77,17 @@ final class MessagingServiceTest extends TestCase
         self::assertCount(1,$this->service->listMessages(3,$id)['data']);
     }
 
-    public function testGlobalMessageViewerMustJoinBeforeSendingOrMarkingRead(): void
+    public function testManagerJoinsOnFirstReplyButReadOnlyViewerCannotSend(): void
     {
         $id=$this->service->openConversation(1,10,null);
         $this->pdo->exec('DELETE FROM conversation_participants WHERE conversation_id='.$id.' AND user_id=1');
         self::assertSame($id,$this->service->getConversation(1,$id)['id']);
+        $messageId=$this->service->sendMessage(1,$id,'Manager reply');
+        self::assertGreaterThan(0,$messageId);
+        self::assertSame(1,(int)$this->pdo->query('SELECT COUNT(*) FROM conversation_participants WHERE conversation_id='.$id.' AND user_id=1')->fetchColumn());
+        self::assertSame($id,$this->service->getConversation(6,$id)['id']);
         $this->expectException(AuthorizationException::class);
-        $this->service->sendMessage(1,$id,'Not a participant');
+        $this->service->sendMessage(6,$id,'Read-only viewer reply');
     }
 
     public function testGlobalViewerHasNoUnreadCountUntilTheyJoin(): void
