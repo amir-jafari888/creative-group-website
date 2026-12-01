@@ -56,6 +56,8 @@ final class AdminPortalService
             'portfolio' => $content->list($actorId,'portfolio',$page,20),
             'testimonials' => $content->list($actorId,'testimonial',$page,20),
             'settings' => ['data'=>$content->listSettings($actorId),'pagination'=>['page'=>1,'per_page'=>100,'total'=>count($content->listSettings($actorId)),'total_pages'=>1]],
+            'roles' => ['roles'=>(new RoleManagementService($this->pdo))->listRoles($actorId),'permissions'=>(new RoleManagementService($this->pdo))->listPermissions($actorId)],
+            'tasks' => $projects->listTasks($actorId,(int)($_GET['project_id']??0),1,100,$filter!==''?$filter:null),
             default => throw new InvalidArgumentException('Unknown administration section.'),
         };
     }
