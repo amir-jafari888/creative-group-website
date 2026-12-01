@@ -174,11 +174,52 @@ function createHoverMotion() {
 function setupHeaderState() {
   const header = document.querySelector(".site-header");
   if (!header) return () => {};
+
+  let lastScroll = window.scrollY;
+  let lastDirection = 0;
+  let directionalDistance = 0;
+
+  const updateHeader = (self) => {
+    const currentScroll = self.scroll();
+    const delta = currentScroll - lastScroll;
+
+    if (Math.abs(delta) < 1) return;
+
+    const direction = Math.sign(delta);
+    if (direction !== lastDirection) {
+      lastDirection = direction;
+      directionalDistance = 0;
+    }
+    directionalDistance += Math.abs(delta);
+
+    if (currentScroll <= 24) {
+      header.classList.remove("is-hidden", "is-scrolled");
+      directionalDistance = 0;
+    } else {
+      header.classList.add("is-scrolled");
+
+      if (header.classList.contains("is-menu-open")) {
+        header.classList.remove("is-hidden");
+        directionalDistance = 0;
+      } else if (currentScroll > 100 && direction > 0 && directionalDistance >= 12) {
+        header.classList.add("is-hidden");
+      } else if (direction < 0 && directionalDistance >= 12) {
+        header.classList.remove("is-hidden");
+      }
+    }
+
+    lastScroll = currentScroll;
+  };
+
+  if (lastScroll > 32) header.classList.add("is-scrolled");
+
   const trigger = ScrollTrigger.create({
-    start: 48,
-    onEnter: () => header.classList.add("is-scrolled"),
-    onLeaveBack: () => header.classList.remove("is-scrolled")
+    start: 0,
+    end: "max",
+    onUpdate: updateHeader,
+    invalidateOnRefresh: true
   });
+
   return () => trigger.kill();
 }
 
