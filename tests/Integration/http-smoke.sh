@@ -93,7 +93,7 @@ INTERNAL_CODE="$(curl -sS -b "$TMP_DIR/admin.cookies" -H "X-CSRF-Token: $ADMIN_C
 assert_http 200 -b "$TMP_DIR/client-a.cookies" "$BASE_URL/?page=messaging-api&action=messages&conversation_id=$CONVERSATION_A_ID"
 cp "$TMP_DIR/response" "$TMP_DIR/messages.json"
 grep -q 'QA public team message' "$TMP_DIR/messages.json"
-if grep -q 'QA internal note must stay private' "$TMP_DIR/messages.json"; then
+if grep -q 'QA internal note must stay private' "$TMP_DIR/messages.json" || grep -q 'QA admin internal note' "$TMP_DIR/messages.json"; then
   echo "Internal message leaked to customer." >&2; exit 1
 fi
 assert_http 403 -b "$TMP_DIR/client-a.cookies" "$BASE_URL/?page=messaging-api&action=messages&conversation_id=$CONVERSATION_B_ID"
