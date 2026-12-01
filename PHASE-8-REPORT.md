@@ -22,8 +22,8 @@
 - MariaDB 10.4.32 schema import and Phase 2/5 migration smoke: passed.
 - HTTP/API integration against a disposable MariaDB database: passed (authentication, role-scoped access, two-client isolation, CSRF, internal-note privacy, attachments, contact/request persistence, task transition and idempotent request conversion).
 - Playwright/Chromium: admin/client portal render and horizontal-overflow checks at 390, 768 and 1440px: passed.
-- Run: https://github.com/amir-jafari888/creative-group-website/actions/runs/46693573711
-- Browser screenshots: https://github.com/amir-jafari888/creative-group-website/actions/runs/46693573711/artifacts/15512433437
+- Run: https://github.com/amir-jafari888/creative-group-website/actions/runs/46695171052
+- Browser screenshots: https://github.com/amir-jafari888/creative-group-website/actions/runs/46695171052/artifacts/15514290475
 
 ## Configuration / database
 - No new database tables or schema changes.
