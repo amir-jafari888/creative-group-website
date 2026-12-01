@@ -469,7 +469,7 @@ html[dir=rtl] .footer-column a:hover{transform:translateX(-3px)}
 @media(max-width:1009px){
   .menu-toggle{display:grid}
   .mobile-nav{
-    z-index:calc(var(--z-header) - 1);
+    z-index:calc(var(--z-header) + 1);
     padding-block-start:calc(var(--header-height) + 1.5rem + env(safe-area-inset-top));
   }
 }
@@ -477,6 +477,76 @@ html[dir=rtl] .footer-column a:hover{transform:translateX(-3px)}
   .site-header .header-inner{padding-inline:1.25rem}
   .menu-toggle{width:44px;height:44px}
   .mobile-nav{padding-block-start:calc(var(--header-height) + 1rem + env(safe-area-inset-top))}
+}
+@media(prefers-reduced-motion:reduce){
+  .menu-toggle span{transition:none}
+}
+
+
+/* Reliable mobile/tablet overlay and simplified header controls. */
+.language-switch{
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:2.75rem;
+  min-width:2.75rem;
+  height:2.75rem;
+  min-height:2.75rem;
+  padding:0;
+}
+.language-switch .language-icon{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  stroke-width:1.35;
+}
+.language-switch .language-code{
+  position:relative;
+  z-index:1;
+  display:grid;
+  place-items:center;
+  width:1.2rem;
+  height:1rem;
+  border-radius:2px;
+  background:var(--color-canvas);
+  color:var(--color-ink);
+  font:700 .52rem/1 Manrope,sans-serif;
+  letter-spacing:-.035em;
+}
+.menu-toggle{
+  display:none;
+  place-items:center;
+  align-content:center;
+  gap:4px;
+  width:44px;
+  height:44px;
+  padding:0;
+}
+.menu-toggle span,
+.menu-toggle span:nth-child(2){
+  display:block;
+  width:18px;
+  height:1.5px;
+  margin:0;
+  opacity:1;
+  transform:none;
+  background:currentColor;
+  transition:none;
+}
+.menu-toggle[aria-expanded=true] span,
+.menu-toggle[aria-expanded=true] span:nth-child(2){
+  width:18px;
+  opacity:1;
+  transform:none;
+}
+.mobile-nav{
+  z-index:calc(var(--z-header) + 1);
+}
+.mobile-nav[hidden]{display:none!important}
+@media(max-width:1009px){
+  .menu-toggle{display:grid}
+  .mobile-nav{display:flex}
 }
 @media(prefers-reduced-motion:reduce){
   .menu-toggle span{transition:none}
