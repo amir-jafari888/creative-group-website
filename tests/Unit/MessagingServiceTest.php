@@ -109,6 +109,39 @@ final class MessagingServiceTest extends TestCase
         $this->service->sendMessage(3,$id,'Cannot send');
     }
 
+    public function testUnreadCountsDropAfterParticipantMarksConversationRead(): void
+    {
+        $id=$this->service->openConversation(1,10,null);
+        $this->service->sendMessage(1,$id,'A message for the client');
+        $clientList=$this->service->listConversations(3);
+        self::assertSame(1,(int)$clientList['data'][0]['unread_count']);
+        $this->service->markRead(3,$id);
+        $clientList=$this->service->listConversations(3);
+        self::assertSame(0,(int)$clientList['data'][0]['unread_count']);
+    }
+
+    public function testMessageHistoryIncludesOnlySafeAttachmentMetadata(): void
+    {
+        $id=$this->service->openConversation(1,10,null);
+        $message=$this->service->sendMessage(3,$id,'A file is attached');
+        $q=$this->pdo->prepare("INSERT INTO message_attachments(message_id,uploaded_by,original_name,stored_name,file_path,mime_type,file_size) VALUES(?,NULL,?,?,?,'application/pdf',123)");
+        $q->execute([$message,'proposal.pdf','random.pdf','2026/12/'.str_repeat('a',40).'.pdf']);
+        $row=$this->service->listMessages(3,$id)['data'][0];
+        self::assertSame('proposal.pdf',$row['attachments'][0]['original_name']);
+        self::assertArrayNotHasKey('file_path',$row['attachments'][0]);
+    }
+
+    public function testClientCannotDownloadInternalMessageAttachment(): void
+    {
+        $id=$this->service->openConversation(1,10,null);
+        $message=$this->service->sendMessage(1,$id,'Private team note',true);
+        $q=$this->pdo->prepare("INSERT INTO message_attachments(message_id,uploaded_by,original_name,stored_name,file_path,mime_type,file_size) VALUES(?,1,'private.pdf','random.pdf',?,'application/pdf',123)");
+        $q->execute([$message,'2026/12/'.str_repeat('b',40).'.pdf']);
+        $attachment=(int)$this->pdo->lastInsertId();
+        $this->expectException(AuthorizationException::class);
+        $this->service->attachmentForDownload(3,$attachment);
+    }
+
     public function testClientCanMarkConversationAsRead(): void
     {
         $id=$this->service->openConversation(1,10,null);
