@@ -34,7 +34,7 @@
 
 تست‌های PHPUnit/SQLite برای تبدیل idempotent درخواست، جلوگیری از تبدیل وضعیت نامعتبر، مجوزها، تخصیص عضو، چرخه وظیفه، پیشرفت، جلوگیری از تکمیل پروژه با وظیفه باز، مالکیت مشتری، ویرایش پروژه و کنترل دسترسی/IDOR اضافه شده‌اند.
 
-آخرین اجرای CI روی commit `a0a299f95cef2fb467b36736d765c0436cf33bf0` موفق شد: PHP lint و PHPUnit؛ **43 tests, 80 assertions** روی PHP 8.2. [مشاهده اجرای CI](https://github.com/amir-jafari888/creative-group-website/actions/runs/46675605643).
+آخرین اجرای CI روی commit `8ae97d120a250b51f89ec4b051faff1e382ecc6f` موفق شد: PHP lint و PHPUnit؛ **44 tests, 85 assertions** روی PHP 8.2. [مشاهده اجرای CI](https://github.com/amir-jafari888/creative-group-website/actions/runs/46676012472).
 
 تست SQLite در CI جایگزین MariaDB 10.4 نیست. تست XAMPP/MariaDB، اجرای Migration فاز ۵، تست HTTP و بررسی دستی داده‌ها باید در محیط مالک پروژه انجام شوند.
 
