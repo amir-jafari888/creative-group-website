@@ -7,6 +7,13 @@ export default function navigation({ reducedMotion = false } = {}) {
 
   if (!header || !button || !menu) return () => {};
 
+  const menuPlaceholder = document.createComment("mobile-nav");
+  menu.before(menuPlaceholder);
+  document.body.append(menu);
+
+  const isRtl = getComputedStyle(document.documentElement).direction === "rtl";
+  const revealClip = isRtl ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)";
+  const revealOffset = isRtl ? 22 : -22;
   const animatedItems = menu.querySelectorAll(".mobile-nav-link, .mobile-nav-cta, .mobile-language");
   const openLabel = button.dataset.openLabel || button.getAttribute("aria-label") || "";
   const closeLabel = button.dataset.closeLabel || openLabel;
@@ -56,7 +63,7 @@ export default function navigation({ reducedMotion = false } = {}) {
 
     timeline.fromTo(
       menu,
-      { autoAlpha: 0, clipPath: "inset(0 0 100% 0)" },
+      { autoAlpha: 0, clipPath: revealClip },
       {
         autoAlpha: 1,
         clipPath: "inset(0 0 0% 0)",
@@ -67,11 +74,12 @@ export default function navigation({ reducedMotion = false } = {}) {
 
     timeline.fromTo(
       animatedItems,
-      { autoAlpha: 0, y: 18 },
+      { autoAlpha: 0, x: revealOffset, y: 12 },
       {
         autoAlpha: 1,
+        x: 0,
         y: 0,
-        duration: 0.32,
+        duration: 0.38,
         stagger: 0.055,
         ease: "power2.out"
       },
@@ -180,5 +188,6 @@ export default function navigation({ reducedMotion = false } = {}) {
     finishClose();
     header.classList.remove("is-menu-open");
     setExpanded(false);
+    menuPlaceholder.replaceWith(menu);
   };
 }
