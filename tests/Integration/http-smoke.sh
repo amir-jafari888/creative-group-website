@@ -75,6 +75,13 @@ if grep -q 'QA Client B Private Project' "$TMP_DIR/client-a.html"; then
   echo "Customer A can see customer B project." >&2; exit 1
 fi
 
+# Admin can send internal notes; customer A must still not receive them.
+ADMIN_CHAT_CSRF="$(data_csrf "$TMP_DIR/admin-chat.html")"
+INTERNAL_CODE="$(curl -sS -b "$TMP_DIR/admin.cookies" -H "X-CSRF-Token: $ADMIN_CHAT_CSRF" -H 'Content-Type: application/json' \
+  -d "{\"conversation_id\":$CONVERSATION_A_ID,\"body\":\"QA admin internal note\",\"is_internal\":true}" \
+  -o "$TMP_DIR/internal-send.json" -w '%{http_code}' "$BASE_URL/?page=messaging-api&action=send-message")"
+[[ "$INTERNAL_CODE" == "201" ]] || { echo "Admin internal note failed: $INTERNAL_CODE" >&2; cat "$TMP_DIR/internal-send.json" >&2; exit 1; }
+
 # Messaging API: participant can read public messages, never internal notes or other client conversations.
 assert_http 200 -b "$TMP_DIR/client-a.cookies" "$BASE_URL/?page=messaging-api&action=messages&conversation_id=$CONVERSATION_A_ID"
 cp "$TMP_DIR/response" "$TMP_DIR/messages.json"
@@ -86,7 +93,7 @@ assert_http 403 -b "$TMP_DIR/client-a.cookies" "$BASE_URL/?page=messaging-api&ac
 assert_http 403 -b "$TMP_DIR/client-a.cookies" "$BASE_URL/?page=messaging-api&action=download-attachment&attachment_id=$INTERNAL_ATTACHMENT_ID"
 
 # CSRF is enforced for write APIs.
-assert_http 419 -X POST -H 'Content-Type: application/json' -d '{"conversation_id":1,"body":"missing csrf"}' "$BASE_URL/?page=messaging-api&action=send-message"
+assert_http 419 -b "$TMP_DIR/client-a.cookies" -X POST -H 'Content-Type: application/json' -d '{"conversation_id":1,"body":"missing csrf"}' "$BASE_URL/?page=messaging-api&action=send-message"
 
 # Customer can open/reuse its own conversation and send a public message.
 CLIENT_CSRF="$(data_csrf "$TMP_DIR/client-a.html")"
@@ -146,6 +153,6 @@ curl -sS -L -c "$TMP_DIR/guest.cookies" -b "$TMP_DIR/guest.cookies" -o "$TMP_DIR
   --data-urlencode "name=QA Request" --data-urlencode "email=qa-request@example.test" \
   --data-urlencode "title=QA HTTP project request" --data-urlencode "description=Project request persistence smoke test" \
   --data-urlencode "currency=IRR" "$BASE_URL/?page=request-project"
-grep -q 'درخواست شما با موفقیت' "$TMP_DIR/request-result.html" || grep -q 'ثبت درخواست' "$TMP_DIR/request-result.html"
+grep -q 'درخواست شما ثبت شد. پس از بررسی با شما تماس می‌گیریم.' "$TMP_DIR/request-result.html"
 
 echo "HTTP smoke passed: auth, admin/client portal, scoped project access, messaging, internal-note privacy, CSRF, attachments, contact and project-request persistence."
