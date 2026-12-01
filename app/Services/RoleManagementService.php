@@ -97,8 +97,9 @@ final class RoleManagementService
         $role = $this->roles->findRoleById($roleId);
         $user = (new UserRepository($this->pdo))->findById($targetUserId);
         if ($user === null || $role === null) throw new InvalidArgumentException('User or role was not found.');
-        if ($role['name'] === 'super_admin' && !$this->isSuperAdmin($actorUserId)) {
-            throw new AuthorizationException('Only a super administrator can grant the super_admin role.');
+        $rolePermissions = $this->roles->permissionNamesForIds($this->roles->permissionIdsForRole($roleId));
+        if (($role['name'] === 'super_admin' || in_array('roles.manage', $rolePermissions, true)) && !$this->isSuperAdmin($actorUserId)) {
+            throw new AuthorizationException('Only a super administrator can grant a role with role-management privileges.');
         }
 
         $this->roles->assignRole($targetUserId, $roleId);
@@ -116,8 +117,9 @@ final class RoleManagementService
         if ((new UserRepository($this->pdo))->findById($targetUserId) === null) {
             throw new InvalidArgumentException('User or role was not found.');
         }
-        if ($role['name'] === 'super_admin' && !$this->isSuperAdmin($actorUserId)) {
-            throw new AuthorizationException('Only a super administrator can revoke the super_admin role.');
+        $rolePermissions = $this->roles->permissionNamesForIds($this->roles->permissionIdsForRole($roleId));
+        if (($role['name'] === 'super_admin' || in_array('roles.manage', $rolePermissions, true)) && !$this->isSuperAdmin($actorUserId)) {
+            throw new AuthorizationException('Only a super administrator can revoke a role with role-management privileges.');
         }
 
         DatabaseManager::transaction(function (PDO $pdo) use ($actorUserId, $targetUserId, $roleId, $role): void {
@@ -161,20 +163,24 @@ final class RoleManagementService
         }
 
         $role = $this->roles->findRoleById($roleId);
-        $currentNames = $this->roles->permissionNamesForIds($this->roles->permissionIdsForRole($roleId));
-        $touchesProtectedAccess = $role['name'] === 'super_admin'
-            || in_array('roles.manage', $currentNames, true)
-            || in_array('roles.manage', $names, true);
-        if ($touchesProtectedAccess && !$this->isSuperAdmin($actorUserId)) {
-            throw new AuthorizationException('Only a super administrator can change super-admin or role-management permissions.');
-        }
         if ($role['name'] === 'super_admin' && !in_array('roles.manage', $names, true)) {
             throw new InvalidArgumentException('The super administrator role must retain roles.manage.');
         }
 
         DatabaseManager::transaction(function (PDO $pdo) use ($actorUserId, $roleId, $ids): void {
             $repository = new RoleRepository($pdo);
-            if ($repository->lockRole($roleId) === null) throw new InvalidArgumentException('Role was not found.');
+            $lockedRole = $repository->lockRole($roleId);
+            if ($lockedRole === null) throw new InvalidArgumentException('Role was not found.');
+            $currentNames = $repository->permissionNamesForIds($repository->permissionIdsForRole($roleId));
+            $touchesProtectedAccess = $lockedRole['name'] === 'super_admin'
+                || in_array('roles.manage', $currentNames, true)
+                || in_array('roles.manage', $names, true);
+            if ($touchesProtectedAccess && !$this->isSuperAdmin($actorUserId)) {
+                throw new AuthorizationException('Only a super administrator can change super-admin or role-management permissions.');
+            }
+            if ($lockedRole['name'] === 'super_admin' && !in_array('roles.manage', $names, true)) {
+                throw new InvalidArgumentException('The super administrator role must retain roles.manage.');
+            }
             $repository->replaceRolePermissions($roleId, $ids);
             if (!$this->authorization->hasPermission($actorUserId, 'roles.manage')) {
                 throw new AuthorizationException('You cannot remove your own final role-management access.');
