@@ -13,8 +13,8 @@
 ## CI verification
 - GitHub Actions PHP quality checks: successful on PHP 8.2.
 - PHP lint: passed.
-- PHPUnit: 64 tests, 117 assertions, passed.
-- Run: https://github.com/amir-jafari888/creative-group-website/actions/runs/46683009958
+- PHPUnit: 64 tests, 120 assertions, passed.
+- Run: https://github.com/amir-jafari888/creative-group-website/actions/runs/46684033772
 - Tests use SQLite; MariaDB/XAMPP and real browser checks remain unverified.
 
 ## Configuration / database
