@@ -62,7 +62,7 @@ function animatePageIntro({ isMobile, isTablet }) {
   const actions = hero?.querySelector(".hero-actions, .text-link");
 
   const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
-  if (header) intro.fromTo(header, { y: -12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .58, clearProps: "transform,opacity,visibility" }, 0);
+  if (header) intro.fromTo(header, { yPercent: -100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: .76, ease: "power3.out", clearProps: "transform,opacity,visibility" }, 0);
   if (eyebrow) intro.fromTo(eyebrow, { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .5, clearProps: "transform,opacity,visibility" }, .08);
   if (title) intro.fromTo(title, { y: isMobile ? 22 : 34, autoAlpha: 0, clipPath: "inset(0 0 18% 0)" }, { y: 0, autoAlpha: 1, clipPath: "inset(0 0 0% 0)", duration: .9, ease: "power3.out", clearProps: "transform,opacity,visibility,clipPath" }, .14);
   if (description) intro.fromTo(description, { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .65, clearProps: "transform,opacity,visibility" }, .36);
@@ -179,9 +179,10 @@ function setupHeaderState() {
   let lastDirection = 0;
   let directionalDistance = 0;
 
-  const updateHeader = (self) => {
-    const currentScroll = self.scroll();
+  const updateHeader = () => {
+    const currentScroll = Math.max(0, window.scrollY);
     const delta = currentScroll - lastScroll;
+    lastScroll = currentScroll;
 
     if (Math.abs(delta) < 1) return;
 
@@ -195,32 +196,30 @@ function setupHeaderState() {
     if (currentScroll <= 24) {
       header.classList.remove("is-hidden", "is-scrolled");
       directionalDistance = 0;
-    } else {
-      header.classList.add("is-scrolled");
-
-      if (header.classList.contains("is-menu-open")) {
-        header.classList.remove("is-hidden");
-        directionalDistance = 0;
-      } else if (currentScroll > 100 && direction > 0 && directionalDistance >= 12) {
-        header.classList.add("is-hidden");
-      } else if (direction < 0 && directionalDistance >= 12) {
-        header.classList.remove("is-hidden");
-      }
+      return;
     }
 
-    lastScroll = currentScroll;
+    header.classList.add("is-scrolled");
+    if (header.classList.contains("is-menu-open")) {
+      header.classList.remove("is-hidden");
+      directionalDistance = 0;
+      return;
+    }
+
+    if (directionalDistance >= 10) {
+      if (direction > 0 && currentScroll > 100) {
+        header.classList.add("is-hidden");
+      } else if (direction < 0) {
+        header.classList.remove("is-hidden");
+      }
+      directionalDistance = 0;
+    }
   };
 
   if (lastScroll > 32) header.classList.add("is-scrolled");
+  window.addEventListener("scroll", updateHeader, { passive: true });
 
-  const trigger = ScrollTrigger.create({
-    start: 0,
-    end: "max",
-    onUpdate: updateHeader,
-    invalidateOnRefresh: true
-  });
-
-  return () => trigger.kill();
+  return () => window.removeEventListener("scroll", updateHeader);
 }
 
 media.add(
