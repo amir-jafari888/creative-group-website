@@ -122,6 +122,19 @@ final class ProjectTaskServiceTest extends TestCase
         $this->service->getProject(31,$project);
     }
 
+    public function testClientAndTeamProjectListsRespectOwnershipAndStatusFilter(): void
+    {
+        $project=$this->service->createProjectFromAcceptedRequest(10,1);
+        $this->service->addProjectMember(10,$project,5,'Developer');
+        $clientList=$this->service->listProjects(30,1,20,'planning');
+        self::assertSame(1,$clientList['pagination']['total']);
+        self::assertSame($project,$clientList['data'][0]['id']);
+        $memberList=$this->service->listProjects(20,1,20,'planning');
+        self::assertSame(1,$memberList['pagination']['total']);
+        self::assertSame($project,$memberList['data'][0]['id']);
+        self::assertSame(0,$this->service->listProjects(20,1,20,'completed')['pagination']['total']);
+    }
+
     public function testProjectDetailsCanBeUpdatedWithValidDateAndCurrency(): void
     {
         $project=$this->service->createProjectFromAcceptedRequest(10,1);
