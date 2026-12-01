@@ -49,7 +49,7 @@ final class ProjectTaskRepository
 
     public function listProjectsForClient(int $clientId,int $page,int $perPage,?string $status=null): array
     {
-        $where='client_id=:client_id AND deleted_at IS NULL';$params=['client_id'=>$clientId];if($status!==null){$where.=' AND status=:status';$params['status']=$status;}
+        $where='client_id=:client_id AND deleted_at IS NULL';$params=['client_id'=>$clientId];if($status!==null){$where.=' AND p.status=:status';$params['status']=$status;}
         $count=$this->pdo->prepare("SELECT COUNT(*) FROM projects WHERE $where");$count->execute($params);
         $q=$this->pdo->prepare("SELECT p.*,c.name AS client_name FROM projects p INNER JOIN clients c ON c.id=p.client_id WHERE p.$where ORDER BY p.updated_at DESC,p.id DESC LIMIT :limit OFFSET :offset");
         foreach($params as $k=>$v)$q->bindValue(':'.$k,$v);$q->bindValue(':limit',$perPage,PDO::PARAM_INT);$q->bindValue(':offset',($page-1)*$perPage,PDO::PARAM_INT);$q->execute();
