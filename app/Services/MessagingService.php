@@ -178,7 +178,7 @@ final class MessagingService
         $mime=(new finfo(FILEINFO_MIME_TYPE))->file($tmp);
         if(!is_string($mime)||!isset(self::MIME_EXTENSIONS[$mime]))throw new InvalidArgumentException('This file type is not allowed.');
         $original=$this->safeFilename((string)$upload['name']);$stored=bin2hex(random_bytes(20)).'.'.self::MIME_EXTENSIONS[$mime];
-        $root=$this->storageRoot();$relative=gmdate('Y/m').'/'.$stored;$directory=$root.DIRECTORY_SEPARATOR.gmdate('Y/m');
+        $root=$this->storageRoot();$month=gmdate('Y/m');$relative=$month.'/'.$stored;$directory=$root.DIRECTORY_SEPARATOR.str_replace('/',DIRECTORY_SEPARATOR,$month);
         if(!is_dir($directory)&&!mkdir($directory,0700,true)&&!is_dir($directory))throw new RuntimeException('Private attachment storage is unavailable.');
         $target=$directory.DIRECTORY_SEPARATOR.$stored;
         if(!move_uploaded_file($tmp,$target))throw new RuntimeException('Unable to store uploaded attachment.');
@@ -244,7 +244,7 @@ final class MessagingService
         if(!is_dir($root)&&!mkdir($root,0700,true)&&!is_dir($root))throw new RuntimeException('Private attachment storage is unavailable.');
         $real=realpath($root);if($real===false)throw new RuntimeException('Private attachment storage is unavailable.');
         $doc=isset($_SERVER['DOCUMENT_ROOT'])?realpath((string)$_SERVER['DOCUMENT_ROOT']):false;
-        if($doc!==false&&($real===$doc||str_starts_with($real,$doc.DIRECTORY_SEPARATOR)))throw new RuntimeException('Attachment storage must be outside the public document root.');
+        if($doc!==false){$publicPrefix=rtrim($doc,DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR;if($real===$doc||str_starts_with($real,$publicPrefix))throw new RuntimeException('Attachment storage must be outside the public document root.');}
         return $real;
     }
 
