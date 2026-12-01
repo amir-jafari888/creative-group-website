@@ -55,6 +55,10 @@ final class ContentManagementServiceTest extends TestCase
             $manager->create(7, 'service', ['title_fa'=>'X','slug'=>'x','image'=>'../../config.php']);
             self::fail('Unsafe media path must be rejected.');
         } catch (InvalidArgumentException) {}
+        try {
+            $manager->create(7, 'service', ['title_fa'=>'X','slug'=>'x','image'=>'assets/uploads/shell.php']);
+            self::fail('Executable files must not be accepted as media.');
+        } catch (InvalidArgumentException) {}
         $this->expectException(InvalidArgumentException::class);
         $manager->create(7, 'portfolio', ['title_fa'=>'X','slug'=>'x','project_url'=>'javascript:alert(1)']);
     }
