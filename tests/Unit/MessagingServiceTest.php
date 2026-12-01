@@ -76,6 +76,25 @@ final class MessagingServiceTest extends TestCase
         self::assertCount(1,$this->service->listMessages(3,$id)['data']);
     }
 
+    public function testGlobalMessageViewerMustJoinBeforeSendingOrMarkingRead(): void
+    {
+        $id=$this->service->openConversation(1,10,null);
+        $this->pdo->exec('DELETE FROM conversation_participants WHERE conversation_id='.$id.' AND user_id=1');
+        self::assertSame($id,$this->service->getConversation(1,$id)['id']);
+        $this->expectException(AuthorizationException::class);
+        $this->service->sendMessage(1,$id,'Not a participant');
+    }
+
+    public function testGlobalViewerHasNoUnreadCountUntilTheyJoin(): void
+    {
+        $id=$this->service->openConversation(1,10,null);
+        $this->pdo->exec('DELETE FROM conversation_participants WHERE conversation_id='.$id.' AND user_id=1');
+        $this->service->sendMessage(3,$id,'Client message');
+        $list=$this->service->listConversations(1);
+        $row=array_values(array_filter($list['data'],static fn(array $item):bool=>(int)$item['id']===$id))[0];
+        self::assertSame(0,(int)$row['unread_count']);
+    }
+
     public function testClientCannotSendInternalMessage(): void
     {
         $id=$this->service->openConversation(1,10,null);
