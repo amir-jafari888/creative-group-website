@@ -80,7 +80,8 @@ Latest verified code revision at the time of this report:
 - **MariaDB migrations:** Phase 2 authentication migration and Phase 5 client-user-link migration — passed.
 - **MariaDB schema smoke:** required tables/columns, InnoDB engines, and client-user foreign key — passed.
 
-CI run: [GitHub Actions](https://github.com/amir-jafari888/creative-group-website/actions/runs/46693258827) — HTTP integration passed; latest run with Playwright is being verified.
+CI run: [GitHub Actions](https://github.com/amir-jafari888/creative-group-website/actions/runs/46693573711) — PHP, frontend, MariaDB, HTTP integration and Playwright all passed.
+- [Playwright screenshot artifact](https://github.com/amir-jafari888/creative-group-website/actions/runs/46693573711/artifacts/15512433437)
 
 ## Not verified by this audit
 
