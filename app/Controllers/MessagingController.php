@@ -14,8 +14,8 @@ final class MessagingController
         $actorId=(int)$user['id'];
         $ip=filter_var($_SERVER['REMOTE_ADDR']??null,FILTER_VALIDATE_IP)?:'unknown';
         if($method==='POST'){
-            $limit=isset($_FILES['file'])?10:60;$window=isset($_FILES['file'])?3600:60;
-            if(!RateLimiter::allow('messaging:'.$actorId.':'.$ip,$limit,$window)){self::respond(429,['error'=>'Too many messaging requests.']);return;}
+            $isUpload=isset($_FILES['file']);$limit=$isUpload?10:60;$window=$isUpload?3600:60;$bucket=$isUpload?'upload':'write';
+            if(!RateLimiter::allow('messaging:'.$bucket.':'.$actorId.':'.$ip,$limit,$window)){self::respond(429,['error'=>'Too many messaging requests.']);return;}
             $csrf=$_SERVER['HTTP_X_CSRF_TOKEN']??($_POST['_csrf']??null);
             if(!Csrf::verify($csrf)){self::respond(419,['error'=>'CSRF validation failed.']);return;}
         }
