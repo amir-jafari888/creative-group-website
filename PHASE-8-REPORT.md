@@ -9,6 +9,13 @@
 - Customer portal lists projects through ProjectTaskService ownership/member checks and opens project conversations through the authenticated messaging API.
 - Customer messaging UI sends and reads text messages through same-origin requests and CSRF header.
 
+## CI verification
+- GitHub Actions PHP quality checks: successful on PHP 8.2.
+- PHP lint: passed.
+- PHPUnit: 64 tests, 117 assertions, passed.
+- Run: https://github.com/amir-jafari888/creative-group-website/actions/runs/46683009958
+- Tests use SQLite; MariaDB/XAMPP and real browser checks remain unverified.
+
 ## Configuration / database
 - No new database tables or schema changes.
 - Customer-owned project visibility requires Phase 5 clients.user_id migration. Accounts are never linked by email alone.
