@@ -30,7 +30,7 @@ $mobileNavHref=static fn(string $target,string $anchor):string=>$navHref($target
     </nav>
 
     <div class="header-actions">
-      <a class="language-switch" href="<?= htmlspecialchars($languageUrl($isEn?'fa':'en'),ENT_QUOTES,'UTF-8') ?>" lang="<?= $isEn?'fa':'en' ?>" aria-label="<?= $t('تغییر زبان','Switch language') ?>"><svg class="language-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg><span><?= $isEn?'FA':'EN' ?></span></a>
+      <a class="language-switch" href="<?= htmlspecialchars($languageUrl($isEn?'fa':'en'),ENT_QUOTES,'UTF-8') ?>" lang="<?= $isEn?'fa':'en' ?>" aria-label="<?= $t('تغییر زبان','Switch language') ?>"><svg class="language-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg><span class="language-code"><?= $isEn?'FA':'EN' ?></span></a>
       <a class="header-cta" href="<?= $pageUrl('contact') ?>"><?= $t('شروع گفتگو','Start a project') ?> <span class="icon-arrow" aria-hidden="true">↗</span></a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="<?= $t('باز کردن منو','Open menu') ?>" data-open-label="<?= $t('باز کردن منو','Open menu') ?>" data-close-label="<?= $t('بستن منو','Close menu') ?>">
         <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
