@@ -11,6 +11,14 @@ final class MessagingRepository
         $q->execute(['id'=>$id]);$r=$q->fetch(PDO::FETCH_ASSOC);return $r===false?null:$r;
     }
 
+    public function findConversationForUpdate(int $id): ?array
+    {
+        $sql='SELECT * FROM conversations WHERE id=:id LIMIT 1';
+        if($this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='mysql')$sql.=' FOR UPDATE';
+        $q=$this->pdo->prepare($sql);$q->execute(['id'=>$id]);$row=$q->fetch(PDO::FETCH_ASSOC);
+        return $row===false?null:$row;
+    }
+
     public function createConversation(array $data): int
     {
         $q=$this->pdo->prepare('INSERT INTO conversations (client_id,project_id,request_id,title,status,created_by) VALUES (:client_id,:project_id,:request_id,:title,\'open\',:created_by)');
