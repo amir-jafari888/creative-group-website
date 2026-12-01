@@ -17,7 +17,9 @@
   - تغییر وضعیت وظیفه و تبدیل idempotent درخواست پذیرفته‌شده به پروژه.
 - Playwright/Chromium: بررسی رندر پنل مدیریت و فضای مشتری، قرارداد progress و overflow در عرض‌های 390، 768 و 1440 پیکسل؛ screenshotها به‌صورت Artifact در CI نگهداری می‌شوند.
 
-آخرین اجرای کامل HTTP integration: [GitHub Actions](https://github.com/amir-jafari888/creative-group-website/actions/runs/46693258827). اجرای جدید شامل Playwright در حال بررسی است.
+آخرین اجرای کامل: [GitHub Actions](https://github.com/amir-jafari888/creative-group-website/actions/runs/46693573711) — 77 تست PHPUnit و 141 assertion، HTTP integration و Playwright همگی موفق.
+
+[مشاهده screenshotهای مرورگر](https://github.com/amir-jafari888/creative-group-website/actions/runs/46693573711/artifacts/15512433437)
 
 ## مواردی که هنوز باید در فاز ۹ خودکار شوند
 این موارد را انجام‌شده فرض نکن:
