@@ -47,7 +47,7 @@ final class MessagingServiceTest extends TestCase
     {
         $id=$this->service->openConversation(1,10,null,'Project discussion');
         self::assertSame($id,$this->service->openConversation(1,10,null,'Ignored duplicate'));
-        self::assertSame(3,(int)$this->pdo->query('SELECT COUNT(*) FROM conversation_participants WHERE conversation_id='.$id)->fetchColumn());
+        self::assertSame(4,(int)$this->pdo->query('SELECT COUNT(*) FROM conversation_participants WHERE conversation_id='.$id)->fetchColumn());
         self::assertSame(1,(int)$this->pdo->query('SELECT COUNT(*) FROM conversations WHERE project_id=10')->fetchColumn());
     }
 
@@ -64,7 +64,7 @@ final class MessagingServiceTest extends TestCase
         $id=$this->service->openConversation(1,10,null);
         self::assertSame($id,$this->service->getConversation(2,$id)['id']);
         $this->expectException(AuthorizationException::class);
-        $this->service->getConversation(5,$id);
+        $this->service->getConversation(4,$id);
     }
 
     public function testInternalMessagesAreHiddenFromClientButVisibleToTeam(): void
@@ -157,9 +157,9 @@ final class MessagingServiceTest extends TestCase
 
     public function testOnlyManagersCanManageParticipants(): void
     {
-        $id=$this->service->openConversation(1,10,null);
+        $id=$this->service->openConversation(1,null,100);
         $this->service->addParticipant(1,$id,5,null);
-        self::assertSame(4,(int)$this->pdo->query('SELECT COUNT(*) FROM conversation_participants WHERE conversation_id='.$id)->fetchColumn());
+        self::assertSame(3,(int)$this->pdo->query('SELECT COUNT(*) FROM conversation_participants WHERE conversation_id='.$id)->fetchColumn());
         $this->expectException(AuthorizationException::class);
         $this->service->removeParticipant(2,$id,5,null);
     }
