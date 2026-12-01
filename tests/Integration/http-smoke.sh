@@ -44,6 +44,7 @@ CLIENT_A_ID="$(value_from_json client_a_user_id)"
 CLIENT_B_ID="$(value_from_json client_b_user_id)"
 PROJECT_A_ID="$(value_from_json project_a_id)"
 PROJECT_B_ID="$(value_from_json project_b_id)"
+TASK_ID="$(value_from_json task_id)"
 CONVERSATION_A_ID="$(value_from_json conversation_a_id)"
 CONVERSATION_B_ID="$(value_from_json conversation_b_id)"
 INTERNAL_ATTACHMENT_ID="$(value_from_json internal_attachment_id)"
@@ -64,6 +65,12 @@ grep -q 'QA Client A Project' "$TMP_DIR/staff-projects.html"
 if grep -q 'QA Client B Private Project' "$TMP_DIR/staff-projects.html"; then
   echo "Staff can see an unassigned project." >&2; exit 1
 fi
+curl -sS -b "$TMP_DIR/staff.cookies" "$BASE_URL/?page=admin&section=tasks&project_id=$PROJECT_A_ID" -o "$TMP_DIR/staff-tasks.html"
+STAFF_CSRF="$(hidden_value _csrf "$TMP_DIR/staff-tasks.html")"
+curl -sS -b "$TMP_DIR/staff.cookies" -c "$TMP_DIR/staff.cookies" -D "$TMP_DIR/task-status.headers" -o "$TMP_DIR/task-status.body" \
+  --data-urlencode "_csrf=$STAFF_CSRF" --data-urlencode "section=tasks" --data-urlencode "action=task-status" \
+  --data-urlencode "id=$TASK_ID" --data-urlencode "status=in_progress" "$BASE_URL/?page=admin"
+grep -q '303' "$TMP_DIR/task-status.headers" || { echo "Staff task transition failed" >&2; cat "$TMP_DIR/task-status.body" >&2; exit 1; }
 
 # Customer A sees only its own project, correct progress, and a single messaging root.
 login qa-client-a@example.test "$TMP_DIR/client-a.cookies"
@@ -154,5 +161,22 @@ curl -sS -L -c "$TMP_DIR/guest.cookies" -b "$TMP_DIR/guest.cookies" -o "$TMP_DIR
   --data-urlencode "title=QA HTTP project request" --data-urlencode "description=Project request persistence smoke test" \
   --data-urlencode "currency=IRR" "$BASE_URL/?page=request-project"
 grep -q 'درخواست شما ثبت شد. پس از بررسی با شما تماس می‌گیریم.' "$TMP_DIR/request-result.html"
+
+REQUEST_ID="$(php -r '$pdo=new PDO(getenv("CTG_MARIADB_DSN"),getenv("CTG_MARIADB_USER"),getenv("CTG_MARIADB_PASSWORD"));$q=$pdo->prepare("SELECT id FROM project_requests WHERE title=?");$q->execute(["QA HTTP project request"]);echo (int)$q->fetchColumn();')"
+[[ "$REQUEST_ID" -gt 0 ]] || { echo "Project request was not persisted" >&2; exit 1; }
+for STATUS in reviewing accepted; do
+  curl -sS -b "$TMP_DIR/admin.cookies" -c "$TMP_DIR/admin.cookies" -D "$TMP_DIR/request-status.headers" -o "$TMP_DIR/request-status.body" \
+    --data-urlencode "_csrf=$ADMIN_CHAT_CSRF" --data-urlencode "section=requests" --data-urlencode "action=request-status" \
+    --data-urlencode "id=$REQUEST_ID" --data-urlencode "status=$STATUS" "$BASE_URL/?page=admin"
+  grep -q '303' "$TMP_DIR/request-status.headers" || { echo "Request transition to $STATUS failed" >&2; cat "$TMP_DIR/request-status.body" >&2; exit 1; }
+done
+for attempt in 1 2; do
+  curl -sS -b "$TMP_DIR/admin.cookies" -c "$TMP_DIR/admin.cookies" -D "$TMP_DIR/request-convert.headers" -o "$TMP_DIR/request-convert.body" \
+    --data-urlencode "_csrf=$ADMIN_CHAT_CSRF" --data-urlencode "section=requests" --data-urlencode "action=request-convert" \
+    --data-urlencode "id=$REQUEST_ID" "$BASE_URL/?page=admin"
+  grep -q '303' "$TMP_DIR/request-convert.headers" || { echo "Accepted request conversion failed" >&2; cat "$TMP_DIR/request-convert.body" >&2; exit 1; }
+done
+PROJECT_COUNT="$(php -r '$pdo=new PDO(getenv("CTG_MARIADB_DSN"),getenv("CTG_MARIADB_USER"),getenv("CTG_MARIADB_PASSWORD"));$q=$pdo->prepare("SELECT COUNT(*) FROM projects WHERE request_id=?");$q->execute([(int)$argv[1]]);echo (int)$q->fetchColumn();' "$REQUEST_ID")"
+[[ "$PROJECT_COUNT" == "1" ]] || { echo "Request conversion was not idempotent: $PROJECT_COUNT projects" >&2; exit 1; }
 
 echo "HTTP smoke passed: auth, admin/client portal, scoped project access, messaging, internal-note privacy, CSRF, attachments, contact and project-request persistence."
