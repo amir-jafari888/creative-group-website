@@ -22,7 +22,7 @@
 در Environment سرور مقدار `MESSAGE_STORAGE_PATH` را به مسیر مطلق خارج از public web root تنظیم کن. مثال ویندوز:
 
 ```dotenv
-MESSAGE_STORAGE_PATH=C:\\ctg-private\\message-attachments
+MESSAGE_STORAGE_PATH=C:\ctg-private\message-attachments
 ```
 
 در صورت خالی بودن متغیر، برنامه از مسیر موقت سیستم استفاده می‌کند؛ برای Production این fallback مناسب نگهداری بلندمدت نیست. پوشه با مجوز محدود ساخته می‌شود و فایل‌ها با نام تصادفی ذخیره می‌شوند. مسیر ذخیره‌سازی نباید داخل `htdocs` یا هر document root دیگری باشد؛ سرویس در صورت تشخیص مسیر عمومی عملیات را رد می‌کند.
