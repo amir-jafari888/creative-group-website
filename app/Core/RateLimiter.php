@@ -12,9 +12,12 @@ final class RateLimiter
         if (is_link($directory)) return false;
         $directory = realpath($directory);
         if ($directory === false || !is_dir($directory)) return false;
-        @chmod($directory, 0700);
-        $directoryMode = @fileperms($directory);
-        if ($directoryMode === false || (($directoryMode & 0077) !== 0)) return false;
+        // Unix permission bits are enforceable on POSIX; Windows uses inherited ACLs.
+        if (DIRECTORY_SEPARATOR !== '\\\\') {
+            @chmod($directory, 0700);
+            $directoryMode = @fileperms($directory);
+            if ($directoryMode === false || (($directoryMode & 0077) !== 0)) return false;
+        }
 
         $file = $directory . DIRECTORY_SEPARATOR . 'ctg-rate-' . hash('sha256', $key) . '.json';
         if (is_link($file)) return false;
