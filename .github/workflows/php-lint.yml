@@ -20,3 +20,44 @@ jobs:
         run: composer lint
       - name: Run unit tests
         run: composer test
+
+  mariadb-integration:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.4.32
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: creative_technology_group
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up PHP with MySQL driver
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: pdo_mysql
+          coverage: none
+      - name: Install MariaDB client
+        run: sudo apt-get update && sudo apt-get install -y mariadb-client
+      - name: Import project schema
+        run: mariadb --host=127.0.0.1 --user=root --password=root creative_technology_group < "creative_technology_group (3).sql"
+      - name: Apply authentication and client-link migrations
+        run: |
+          mariadb --host=127.0.0.1 --user=root --password=root creative_technology_group < PHASE-2-AUTH-MIGRATION.sql
+          mariadb --host=127.0.0.1 --user=root --password=root creative_technology_group < PHASE-5-MIGRATION.sql
+      - name: Verify migrated MariaDB schema
+        env:
+          CTG_MARIADB_DSN: mysql:host=127.0.0.1;port=3306;dbname=creative_technology_group;charset=utf8mb4
+          CTG_MARIADB_USER: root
+          CTG_MARIADB_PASSWORD: root
+        run: |
+          php -r '$pdo=new PDO(getenv("CTG_MARIADB_DSN"),getenv("CTG_MARIADB_USER"),getenv("CTG_MARIADB_PASSWORD"),[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]); foreach(["session_version","user_id"] as $column){$table=$column==="user_id"?"clients":"users";$q=$pdo->prepare("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND COLUMN_NAME=?");$q->execute([$table,$column]);if((int)$q->fetchColumn()!==1){fwrite(STDERR,"Missing migration column: $table.$column
+");exit(1);}} echo "MariaDB schema and migrations verified.
+";'
