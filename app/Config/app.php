@@ -16,4 +16,5 @@ return [
     ],
     'contact' => ['recipient' => $env('CONTACT_TO_EMAIL'), 'sender' => $env('CONTACT_FROM_EMAIL')],
     'auth' => ['public_url' => $env('APP_PUBLIC_URL')],
+    'messaging' => ['storage_path' => $env('MESSAGE_STORAGE_PATH')],
 ];
