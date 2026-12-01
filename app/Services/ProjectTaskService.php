@@ -66,8 +66,8 @@ final class ProjectTaskService
         $page=max(1,$page);$perPage=min(100,max(1,$perPage));
         if($this->authorization->hasPermission($actorId,'projects.view'))return $this->repository->listProjects($page,$perPage,$status);
         $clientId=$this->repository->clientIdForUser($actorId);
-        if($clientId!==null)return $this->repository->listProjectsForClient($clientId,$page,$perPage);
-        return $this->repository->listProjectsForMember($actorId,$page,$perPage);
+        if($clientId!==null)return $this->repository->listProjectsForClient($clientId,$page,$perPage,$status);
+        return $this->repository->listProjectsForMember($actorId,$page,$perPage,$status);
     }
 
     public function getProject(int $actorId,int $projectId): array
@@ -84,6 +84,7 @@ final class ProjectTaskService
         $this->authorization->assertPermission($actorId,'projects.manage');
         $this->requireProject($projectId);
         $data=$this->validateProjectOverrides($payload);
+        if($data===[])throw new InvalidArgumentException('At least one project field must be supplied.');
         $current=$this->repository->findProject($projectId);
         $merged=[
             'title'=>$data['title']??(string)$current['title'],
