@@ -771,3 +771,52 @@ html[dir=rtl] .footer-column a:hover{transform:translateX(-3px)}
 @media(prefers-reduced-motion:reduce){
   .hero-scroll-cue span{animation:none}
 }
+
+
+/* Final scale and transparent-at-top header refinement. */
+.site-header{
+  background:transparent;
+  border-bottom-color:transparent;
+  box-shadow:none;
+}
+.site-header.is-scrolled{
+  background:rgba(255,255,255,.96);
+  border-bottom-color:var(--color-border);
+  box-shadow:0 5px 22px rgba(18,60,61,.045);
+}
+.hero-section{
+  padding-block:clamp(2.5rem,4.2vw,3.8rem) clamp(2rem,3.5vw,3rem);
+}
+.hero-copy h1{
+  font-size:clamp(2.8rem,5.1vw,5.1rem);
+}
+.hero-visual{
+  width:min(100%,27rem);
+  aspect-ratio:1.08;
+}
+.hero-caption{margin-top:0}
+.hero-scroll-cue{display:none}
+
+@media(min-width:761px) and (max-width:1009px){
+  .hero-section{padding-block:2.5rem 2rem}
+  .hero-copy h1{font-size:clamp(2.5rem,4.7vw,3.6rem)}
+  .hero-visual{width:min(100%,21rem)}
+}
+@media(max-width:760px){
+  .hero-section{padding-block:2.5rem 2rem}
+  .hero-copy h1{font-size:clamp(2.45rem,7.5vw,3.6rem)}
+  .hero-visual{width:min(100%,18rem);aspect-ratio:1.12}
+}
+@media(max-width:600px){
+  .hero-section{padding-block:2rem 1.5rem}
+  .hero-copy .eyebrow{margin-bottom:.9rem}
+  .hero-copy h1{font-size:clamp(2.2rem,9vw,3rem);line-height:1.2}
+  .hero-description{margin-block:.8rem 1rem;line-height:1.9}
+  .hero-proofline{margin-top:1.1rem;padding-top:.7rem}
+  .hero-visual{width:min(100%,15.5rem);margin-block:0}
+  .hero-caption{padding-top:.7rem}
+}
+@media(max-width:360px){
+  .hero-copy h1{font-size:2.1rem}
+  .hero-visual{width:min(100%,14.5rem)}
+}
