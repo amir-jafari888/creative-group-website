@@ -62,6 +62,7 @@ final class AdminPortalService
             'settings' => ['data'=>$content->listSettings($actorId),'pagination'=>['page'=>1,'per_page'=>100,'total'=>count($content->listSettings($actorId)),'total_pages'=>1]],
             'roles' => ['roles'=>(new RoleManagementService($this->pdo))->listRoles($actorId),'permissions'=>(new RoleManagementService($this->pdo))->listPermissions($actorId)],
             'tasks' => $projects->listTasks($actorId,$projectId,1,100,$filter!==''?$filter:null),
+            'conversations' => (new MessagingService($this->pdo))->listConversations($actorId,$page,20),
             default => throw new InvalidArgumentException('Unknown administration section.'),
         };
     }
