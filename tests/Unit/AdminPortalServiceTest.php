@@ -53,7 +53,7 @@ final class AdminPortalServiceTest extends TestCase
             'CREATE TABLE user_roles(user_id INTEGER,role_id INTEGER)',
             'CREATE TABLE role_permissions(role_id INTEGER,permission_id INTEGER)',
             'CREATE TABLE users(id INTEGER PRIMARY KEY,deleted_at TEXT)',
-            'CREATE TABLE clients(id INTEGER PRIMARY KEY,user_id INTEGER,deleted_at TEXT)',
+            'CREATE TABLE clients(id INTEGER PRIMARY KEY,user_id INTEGER,status TEXT,deleted_at TEXT)',
             'CREATE TABLE project_requests(id INTEGER PRIMARY KEY,status TEXT)',
             'CREATE TABLE projects(id INTEGER PRIMARY KEY,client_id INTEGER,status TEXT,deleted_at TEXT)',
             'CREATE TABLE tasks(id INTEGER PRIMARY KEY,project_id INTEGER,status TEXT)',
