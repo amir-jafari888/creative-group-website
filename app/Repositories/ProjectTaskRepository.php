@@ -49,21 +49,25 @@ final class ProjectTaskRepository
 
     public function listProjectsForClient(int $clientId,int $page,int $perPage,?string $status=null): array
     {
-        $where='p.client_id=:client_id AND p.deleted_at IS NULL';$params=['client_id'=>$clientId];if($status!==null){$where.=' AND p.status=:status';$params['status']=$status;}
+        $where='p.client_id=:client_id AND p.deleted_at IS NULL';$params=['client_id'=>$clientId];
+        if($status!==null){$where.=' AND p.status=:status';$params['status']=$status;}
         $count=$this->pdo->prepare("SELECT COUNT(*) FROM projects p WHERE $where");$count->execute($params);
-        $q=$this->pdo->prepare("SELECT p.*,c.name AS client_name FROM projects p INNER JOIN clients c ON c.id=p.client_id WHERE p.$where ORDER BY p.updated_at DESC,p.id DESC LIMIT :limit OFFSET :offset");
-        foreach($params as $k=>$v)$q->bindValue(':'.$k,$v);$q->bindValue(':limit',$perPage,PDO::PARAM_INT);$q->bindValue(':offset',($page-1)*$perPage,PDO::PARAM_INT);$q->execute();
+        $q=$this->pdo->prepare("SELECT p.*,c.name AS client_name FROM projects p INNER JOIN clients c ON c.id=p.client_id WHERE $where ORDER BY p.updated_at DESC,p.id DESC LIMIT :limit OFFSET :offset");
+        foreach($params as $k=>$v)$q->bindValue(':'.$k,$v);
+        $q->bindValue(':limit',$perPage,PDO::PARAM_INT);$q->bindValue(':offset',($page-1)*$perPage,PDO::PARAM_INT);$q->execute();
         $rows=$q->fetchAll(PDO::FETCH_ASSOC);foreach($rows as &$row)$row=$this->withProgress($row);unset($row);
         return ['data'=>$rows,'pagination'=>$this->pagination($page,$perPage,(int)$count->fetchColumn())];
     }
 
-    public function listProjectsForMember(int $userId,int $page,int $perPage): array
+    public function listProjectsForMember(int $userId,int $page,int $perPage,?string $status=null): array
     {
-        $where='p.deleted_at IS NULL AND tm.user_id=:user_id AND tm.status=\'active\'';
+        $where="p.deleted_at IS NULL AND tm.user_id=:user_id AND tm.status='active'";$params=['user_id'=>$userId];
+        if($status!==null){$where.=' AND p.status=:status';$params['status']=$status;}
         $count=$this->pdo->prepare("SELECT COUNT(DISTINCT p.id) FROM projects p INNER JOIN project_members pm ON pm.project_id=p.id INNER JOIN team_members tm ON tm.id=pm.team_member_id WHERE $where");
-        $count->execute(['user_id'=>$userId]);
+        $count->execute($params);
         $q=$this->pdo->prepare("SELECT DISTINCT p.*,c.name AS client_name FROM projects p INNER JOIN clients c ON c.id=p.client_id INNER JOIN project_members pm ON pm.project_id=p.id INNER JOIN team_members tm ON tm.id=pm.team_member_id WHERE $where ORDER BY p.updated_at DESC,p.id DESC LIMIT :limit OFFSET :offset");
-        $q->bindValue(':user_id',$userId,PDO::PARAM_INT);$q->bindValue(':limit',$perPage,PDO::PARAM_INT);$q->bindValue(':offset',($page-1)*$perPage,PDO::PARAM_INT);$q->execute();
+        foreach($params as $k=>$v)$q->bindValue(':'.$k,$v);
+        $q->bindValue(':limit',$perPage,PDO::PARAM_INT);$q->bindValue(':offset',($page-1)*$perPage,PDO::PARAM_INT);$q->execute();
         $rows=$q->fetchAll(PDO::FETCH_ASSOC);foreach($rows as &$row)$row=$this->withProgress($row);unset($row);
         return ['data'=>$rows,'pagination'=>$this->pagination($page,$perPage,(int)$count->fetchColumn())];
     }
