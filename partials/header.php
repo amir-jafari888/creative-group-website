@@ -61,8 +61,11 @@ $mobileNavHref=static fn(string $target,string $anchor):string=>$navHref($target
           <span class="icon-arrow" aria-hidden="true">↗</span>
         </a>
         <a class="mobile-language" href="<?= htmlspecialchars($languageUrl($isEn?'fa':'en'),ENT_QUOTES,'UTF-8') ?>" lang="<?= $isEn?'fa':'en' ?>">
-          <svg class="language-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>
-          <?= $isEn?'مشاهده فارسی':'View in English' ?>
+          <span class="language-symbol">
+            <svg class="language-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>
+            <span class="language-code"><?= $isEn?'FA':'EN' ?></span>
+          </span>
+          <span><?= $isEn?'مشاهده فارسی':'View in English' ?></span>
         </a>
       </div>
     </div>
