@@ -2,7 +2,8 @@
 
 **Branch:** `feature/phase-7-messaging`  
 **Base:** `feature/phase-6-projects-tasks`  
-**PR:** پس از تکمیل پیاده‌سازی و اجرای CI ثبت می‌شود.  
+**PR:** [#19](https://github.com/amir-jafari888/creative-group-website/pull/19)  
+**وضعیت:** پیاده‌سازی و CI موفق؛ PR باز و ادغام‌نشده است.  
 **وضعیت:** پیاده‌سازی در شاخه feature؛ هنوز ادغام نشده است.
 
 ## دامنه پیاده‌سازی
@@ -45,4 +46,6 @@
 
 ## تست‌ها
 
-تست‌های PHPUnit/SQLite اضافه شده‌اند؛ نتیجه نهایی CI و تعداد تست‌ها پس از اجرای workflow در همین گزارش ثبت می‌شود. تست SQLite اثبات‌کننده سازگاری کامل با MariaDB 10.4 نیست.
+آخرین CI روی commit `554851dfa4a07ececffff33692fff8ee5f4062a4` موفق شد: PHP Lint و PHPUnit؛ **60 tests, 110 assertions** روی PHP 8.2. [مشاهده اجرای CI](https://github.com/amir-jafari888/creative-group-website/actions/runs/46679248298).
+
+تست SQLite اثبات‌کننده سازگاری کامل با MariaDB 10.4 نیست. تست XAMPP/MariaDB، upload/download واقعی HTTP و permissionهای فایل سیستم باید در محیط مقصد انجام شوند.
