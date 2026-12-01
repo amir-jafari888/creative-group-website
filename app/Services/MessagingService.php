@@ -83,6 +83,7 @@ final class MessagingService
     {
         $this->assertActor($actorId);$identity=$this->identity($actorId);
         $conversation=$this->assertConversationAccess($actorId,$conversationId,$identity);
+        if(!$this->repository->participantExists($conversationId,$identity['user_id'],$identity['client_id']))throw new AuthorizationException('Join the conversation before sending a message.');
         if($conversation['status']!=='open')throw new DomainException('This conversation is closed.');
         $body=$this->requiredString($body,self::MAX_BODY);
         if($internal&&($identity['client_id']!==null||!$this->authorization->hasPermission($actorId,'messages.manage')))throw new AuthorizationException('Only authorized team managers can send internal notes.');
@@ -114,7 +115,8 @@ final class MessagingService
 
     public function markRead(int $actorId,int $conversationId): void
     {
-        $identity=$this->identity($actorId);$this->assertConversationAccess($actorId,$conversationId,$identity);
+        $this->assertActor($actorId);$identity=$this->identity($actorId);$this->assertConversationAccess($actorId,$conversationId,$identity);
+        if(!$this->repository->participantExists($conversationId,$identity['user_id'],$identity['client_id']))throw new AuthorizationException('Only conversation participants can mark messages as read.');
         $this->repository->markRead($conversationId,$identity['user_id'],$identity['client_id']);
     }
 
