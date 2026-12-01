@@ -141,7 +141,7 @@ final class MessagingRepository
 
     public function findAttachment(int $id): ?array
     {
-        $q=$this->pdo->prepare('SELECT a.*,m.conversation_id,m.sender_user_id,m.sender_client_id,m.deleted_at AS message_deleted_at FROM message_attachments a INNER JOIN messages m ON m.id=a.message_id WHERE a.id=:id LIMIT 1');
+        $q=$this->pdo->prepare('SELECT a.*,m.conversation_id,m.sender_user_id,m.sender_client_id,m.deleted_at AS message_deleted_at,m.is_internal FROM message_attachments a INNER JOIN messages m ON m.id=a.message_id WHERE a.id=:id LIMIT 1');
         $q->execute(['id'=>$id]);$r=$q->fetch(PDO::FETCH_ASSOC);return $r===false?null:$r;
     }
 
@@ -164,6 +164,12 @@ final class MessagingRepository
     {
         if(!$this->columnExists('clients','user_id'))return null;
         $q=$this->pdo->prepare("SELECT id FROM clients WHERE user_id=:id AND status='active' AND deleted_at IS NULL LIMIT 1");$q->execute(['id'=>$userId]);$v=$q->fetchColumn();return $v===false?null:(int)$v;
+    }
+
+    public function projectMemberUserIds(int $projectId): array
+    {
+        $q=$this->pdo->prepare("SELECT tm.user_id FROM project_members pm INNER JOIN team_members tm ON tm.id=pm.team_member_id INNER JOIN users u ON u.id=tm.user_id AND u.status='active' AND u.deleted_at IS NULL WHERE pm.project_id=:id AND tm.status='active'");
+        $q->execute(['id'=>$projectId]);return array_map('intval',$q->fetchAll(PDO::FETCH_COLUMN));
     }
 
     public function userIsProjectMember(int $projectId,int $userId): bool
