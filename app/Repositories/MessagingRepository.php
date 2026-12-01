@@ -70,13 +70,24 @@ final class MessagingRepository
     {
         $where='1=1';$params=[];
         if(!$all){
-            if($userId!==null){$where='EXISTS(SELECT 1 FROM conversation_participants cp WHERE cp.conversation_id=c.id AND cp.user_id=:user_id)';$params['user_id']=$userId;}
-            else{$where='EXISTS(SELECT 1 FROM conversation_participants cp WHERE cp.conversation_id=c.id AND cp.client_id=:client_id)';$params['client_id']=$clientId;}
+            if($userId!==null){$where='EXISTS(SELECT 1 FROM conversation_participants cp WHERE cp.conversation_id=c.id AND cp.user_id=:filter_user)';$params['filter_user']=$userId;}
+            else{$where='EXISTS(SELECT 1 FROM conversation_participants cp WHERE cp.conversation_id=c.id AND cp.client_id=:filter_client)';$params['filter_client']=$clientId;}
         }
         $count=$this->pdo->prepare("SELECT COUNT(*) FROM conversations c WHERE $where");$count->execute($params);
-        $q=$this->pdo->prepare("SELECT c.*,(SELECT COUNT(*) FROM messages m WHERE m.conversation_id=c.id AND m.deleted_at IS NULL) AS message_count
-            FROM conversations c WHERE $where ORDER BY COALESCE(c.last_message_at,c.created_at) DESC,c.id DESC LIMIT :limit OFFSET :offset");
-        foreach($params as $k=>$v)$q->bindValue(':'.$k,$v);$q->bindValue(':limit',$perPage,PDO::PARAM_INT);$q->bindValue(':offset',($page-1)*$perPage,PDO::PARAM_INT);$q->execute();
+        if($userId!==null){
+            $mine='mine.user_id=:participant_id';$unread="(m.sender_user_id IS NULL OR m.sender_user_id<>:sender_id)";
+            $params['participant_id']=$userId;$params['sender_id']=$userId;
+        }else{
+            $mine='mine.client_id=:participant_id';$unread="(m.sender_client_id IS NULL OR m.sender_client_id<>:sender_id) AND m.is_internal=0";
+            $params['participant_id']=$clientId;$params['sender_id']=$clientId;
+        }
+        $q=$this->pdo->prepare("SELECT c.*,(SELECT COUNT(*) FROM messages m WHERE m.conversation_id=c.id AND m.deleted_at IS NULL AND $unread AND (mine.last_read_at IS NULL OR m.sent_at>mine.last_read_at)) AS unread_count,
+            (SELECT COUNT(*) FROM messages m2 WHERE m2.conversation_id=c.id AND m2.deleted_at IS NULL AND (m2.is_internal=0 OR :client_mode=0)) AS message_count
+            FROM conversations c LEFT JOIN conversation_participants mine ON mine.conversation_id=c.id AND $mine
+            WHERE $where ORDER BY COALESCE(c.last_message_at,c.created_at) DESC,c.id DESC LIMIT :limit OFFSET :offset");
+        foreach($params as $k=>$v)$q->bindValue(':'.$k,$v);
+        $q->bindValue(':client_mode',$clientId===null?0:1,PDO::PARAM_INT);
+        $q->bindValue(':limit',$perPage,PDO::PARAM_INT);$q->bindValue(':offset',($page-1)*$perPage,PDO::PARAM_INT);$q->execute();
         return ['data'=>$q->fetchAll(PDO::FETCH_ASSOC),'pagination'=>['page'=>$page,'per_page'=>$perPage,'total'=>(int)$count->fetchColumn(),'total_pages'=>0]];
     }
 
@@ -92,6 +103,17 @@ final class MessagingRepository
         foreach($params as $k=>$v)$q->bindValue(':'.$k,$v);$q->bindValue(':limit',$perPage,PDO::PARAM_INT);$q->bindValue(':offset',($page-1)*$perPage,PDO::PARAM_INT);$q->execute();
         $rows=array_reverse($q->fetchAll(PDO::FETCH_ASSOC));
         return ['data'=>$rows,'pagination'=>['page'=>$page,'per_page'=>$perPage,'total'=>(int)$count->fetchColumn(),'total_pages'=>0]];
+    }
+
+    public function attachmentsForMessages(array $messageIds): array
+    {
+        if($messageIds===[])return [];
+        $placeholders=[];$params=[];
+        foreach(array_values($messageIds) as $i=>$id){$key='message_'.$i;$placeholders[]=':'.$key;$params[$key]=(int)$id;}
+        $q=$this->pdo->prepare('SELECT id,message_id,original_name,mime_type,file_size,created_at FROM message_attachments WHERE message_id IN ('.implode(',',$placeholders).') ORDER BY id');
+        $q->execute($params);$rows=$q->fetchAll(PDO::FETCH_ASSOC);$grouped=[];
+        foreach($rows as $row)$grouped[(int)$row['message_id']][]=$row;
+        return $grouped;
     }
 
     public function createMessage(array $data): int
