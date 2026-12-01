@@ -54,26 +54,40 @@ The audit found and fixed several issues, including a privilege-escalation path 
 9. **Admin dispatch cleanup**
    - Removed a duplicate role-revoke action branch.
 
+## Additional access-control finding fixed
+
+10. **Staff project visibility and dashboard metrics**
+    - The seeded `staff` role has `projects.view`, which previously granted global visibility to every project.
+    - Global project visibility now requires `projects.manage`; otherwise projects are restricted to the linked client or assigned team membership.
+    - Dashboard project/task counts use the same access scope to avoid leaking global totals.
+    - Added unit and HTTP regression checks with two separate customers and an unassigned project.
+
+11. **Client portal rendering**
+    - Fixed the progress field binding and removed a duplicate messaging root; added template regression coverage.
+
 ## Automated verification
 
 Latest verified code revision at the time of this report:
 
-- **PHPUnit:** 74 tests, 132 assertions — passed.
+- **PHPUnit:** 77 tests, 141 assertions — passed.
 - **PHP lint:** passed.
 - **Frontend dependency audit:** `npm audit --audit-level=high` — passed.
 - **Frontend build:** `npm run build` — passed.
 - **PHP dependency audit:** `composer audit` — passed.
 - **MariaDB 10.4.32:** schema import — passed.
+- **HTTP integration:** real PHP built-in server + MariaDB fixtures; admin/staff/customer login, role-scoped project access, client data isolation, internal-note privacy, CSRF rejection, attachment upload/download, contact/request persistence, task transition, and idempotent request conversion — passed.
+- **Playwright:** browser rendering and responsive overflow checks at 390/768/1440px are now part of CI; final run status is tracked in the latest workflow.
 - **MariaDB migrations:** Phase 2 authentication migration and Phase 5 client-user-link migration — passed.
 - **MariaDB schema smoke:** required tables/columns, InnoDB engines, and client-user foreign key — passed.
 
-CI run: [GitHub Actions](https://github.com/amir-jafari888/creative-group-website/actions/runs/46690555507)
+CI run: [GitHub Actions](https://github.com/amir-jafari888/creative-group-website/actions/runs/46693258827) — HTTP integration passed; latest run with Playwright is being verified.
 
 ## Not verified by this audit
 
 These checks require the actual owner-controlled local or deployed environment and must not be inferred from CI:
 
-- Real Apache/XAMPP HTTP request flows and browser rendering.
+- Real Apache/XAMPP on the owner's Windows host (CI uses PHP's built-in server).
+- Cross-browser Firefox/WebKit rendering; current Playwright smoke uses Chromium.
 - Actual login, registration, password-reset email delivery, and SMTP/mail configuration.
 - Real upload/download behavior on the Windows host and its NTFS ACLs.
 - Correct absolute production `MESSAGE_STORAGE_PATH`, directory permissions, backup, and restore.
