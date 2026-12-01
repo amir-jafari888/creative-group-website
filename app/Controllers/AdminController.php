@@ -79,7 +79,7 @@ final class AdminController
             http_response_code(403);return ['forbidden'=>true];
         }
         $section=is_string($_GET['section']??null)?$_GET['section']:'dashboard';
-        $allowed=['dashboard','clients','requests','contacts','projects','services','packages','portfolio','testimonials','settings','roles','tasks'];
+        $allowed=['dashboard','clients','requests','contacts','projects','services','packages','portfolio','testimonials','settings','roles','tasks','conversations'];
         if(!in_array($section,$allowed,true)){$section='dashboard';http_response_code(404);}
         $data=$section==='dashboard'?$service->dashboard($actor):$service->section($actor,$section,max(1,(int)($_GET['p']??1)),is_string($_GET['status']??null)?$_GET['status']:'',(int)($_GET['project_id']??0));
         $flash=$_SESSION['admin_flash']??null;unset($_SESSION['admin_flash']);
