@@ -41,7 +41,7 @@ final class MessagingController
                     $id=$service->openConversation($actorId,self::nullableInt($input['project_id']??null),self::nullableInt($input['request_id']??null),$input['title']??null);
                     self::respond(201,['conversation_id'=>$id]);return;
                 case 'send-message':
-                    $id=$service->sendMessage($actorId,self::int($input['conversation_id']??0),$input['body']??null,($input['is_internal']??false)===true||($input['is_internal']??null)==='1');
+                    $id=$service->sendMessage($actorId,self::int($input['conversation_id']??0),$input['body']??null,($input['is_internal']??false)===true||($input['is_internal']??null)===1||($input['is_internal']??null)==='1');
                     self::respond(201,['message_id'=>$id]);return;
                 case 'edit-message':$service->editMessage($actorId,self::int($input['message_id']??0),$input['body']??null);self::respond(200,['updated'=>true]);return;
                 case 'delete-message':$service->deleteMessage($actorId,self::int($input['message_id']??0));self::respond(200,['deleted'=>true]);return;
@@ -86,7 +86,8 @@ final class MessagingController
     private static function nullableInt(mixed $value): ?int
     {
         if($value===null||$value==='')return null;$number=self::int($value);
-        return $number>0?$number:null;
+        if($number<1)throw new InvalidArgumentException('Identifier is invalid.');
+        return $number;
     }
 
     private static function respond(int $status,array $payload): void
