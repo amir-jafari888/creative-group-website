@@ -13,6 +13,7 @@ final class AdminPortalService
             throw new AuthorizationException('Administration access is required.');
         }
         $counts = [];
+        $metricPermissions = ['users'=>'roles.manage','clients'=>'clients.view','new_requests'=>'requests.view','active_projects'=>'projects.view','open_tasks'=>'tasks.view','unread_contacts'=>'messages.view','open_conversations'=>'messages.view'];
         foreach ([
             'users' => "SELECT COUNT(*) FROM users WHERE deleted_at IS NULL",
             'clients' => "SELECT COUNT(*) FROM clients WHERE deleted_at IS NULL",
@@ -22,14 +23,15 @@ final class AdminPortalService
             'unread_contacts' => "SELECT COUNT(*) FROM contact_messages WHERE status='unread'",
             'open_conversations' => "SELECT COUNT(*) FROM conversations WHERE status='open'",
         ] as $key => $sql) {
+            if (!$auth->hasPermission($actorId, $metricPermissions[$key])) continue;
             try { $counts[$key] = (int)$this->pdo->query($sql)->fetchColumn(); }
             catch (Throwable $e) { $counts[$key] = null; }
         }
         $recent = [];
-        try {
-            $q = $this->pdo->query('SELECT id,user_id,action,description,entity_type,entity_id,created_at FROM activity_logs ORDER BY id DESC LIMIT 12');
-            $recent = $q->fetchAll(PDO::FETCH_ASSOC);
-        } catch (Throwable $e) {}
+        if ($auth->hasPermission($actorId,'roles.manage')) {
+            try { $q = $this->pdo->query('SELECT id,user_id,action,description,entity_type,entity_id,created_at FROM activity_logs ORDER BY id DESC LIMIT 12'); $recent = $q->fetchAll(PDO::FETCH_ASSOC); }
+            catch (Throwable $e) {}
+        }
         return ['counts'=>$counts,'recent_activity'=>$recent,'permissions'=>$auth->permissionsForUser($actorId)];
     }
 
@@ -41,7 +43,7 @@ final class AdminPortalService
         return ['projects'=>$rows,'conversations'=>$messaging->listConversations($actorId,1,50)];
     }
 
-    public function section(int $actorId, string $section, int $page=1, string $filter=''): array
+    public function section(int $actorId, string $section, int $page=1, string $filter='', int $projectId=0): array
     {
         $requests = new ClientRequestService($this->pdo);
         $projects = new ProjectTaskService($this->pdo);
@@ -57,7 +59,7 @@ final class AdminPortalService
             'testimonials' => $content->list($actorId,'testimonial',$page,20),
             'settings' => ['data'=>$content->listSettings($actorId),'pagination'=>['page'=>1,'per_page'=>100,'total'=>count($content->listSettings($actorId)),'total_pages'=>1]],
             'roles' => ['roles'=>(new RoleManagementService($this->pdo))->listRoles($actorId),'permissions'=>(new RoleManagementService($this->pdo))->listPermissions($actorId)],
-            'tasks' => $projects->listTasks($actorId,(int)($_GET['project_id']??0),1,100,$filter!==''?$filter:null),
+            'tasks' => $projects->listTasks($actorId,$projectId,1,100,$filter!==''?$filter:null),
             default => throw new InvalidArgumentException('Unknown administration section.'),
         };
     }
