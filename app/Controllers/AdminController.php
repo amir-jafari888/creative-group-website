@@ -50,7 +50,8 @@ final class AdminController
                 elseif($action==='client-link')$requests->linkClientToUser($actor,(int)($_POST['client_id']??0),(int)($_POST['user_id']??0));
                 elseif($action==='feedback-moderate')$requests->moderateFeedback($actor,(int)($_POST['id']??0),(string)($_POST['status']??''));
                 elseif($action==='content-save'){
-                    $entity=(string)($_POST['entity']??'');$id=(int)($_POST['id']??0);$fields=is_array($_POST['fields']??null)?$_POST['fields']:[];
+                    $entity=(string)($_POST['entity']??'');$id=(int)($_POST['id']??0);$fields=self::normalizeContentFields(self::fields(['title_fa','title_en','slug','description_fa','description_en','content_fa','content_en','icon','image','status','display_order','service_id','name_fa','name_en','estimated_days','revision_count','is_custom','is_featured','is_active','package_id','is_included','currency_code','price','client_id','cover_image','project_url','project_date','person_name','company_name','job_title','avatar']));
+                    $fields=self::storeContentImages($fields);
                     if($id>0)$cms->update($actor,$entity,$id,$fields);else $cms->create($actor,$entity,$fields);
                 }
                 elseif($action==='content-archive')$cms->archive($actor,(string)($_POST['entity']??''),(int)($_POST['id']??0));
@@ -99,6 +100,33 @@ final class AdminController
     {
         $source=is_array($_POST['fields']??null)?$_POST['fields']:$_POST;
         return array_intersect_key($source,array_flip($allowed));
+    }
+
+    private static function normalizeContentFields(array $fields): array
+    {
+        foreach(['client_id','image','cover_image','avatar','project_url','project_date'] as $nullable) if(array_key_exists($nullable,$fields)&&$fields[$nullable]==='') $fields[$nullable]=null;
+        foreach(['estimated_days','revision_count','display_order','service_id','package_id'] as $numeric) if(array_key_exists($numeric,$fields)&&$fields[$numeric]!=='') $fields[$numeric]=(int)$fields[$numeric];
+        foreach(['is_custom','is_featured','is_active','is_included'] as $boolean) if(array_key_exists($boolean,$fields)) $fields[$boolean]=(int)$fields[$boolean];
+        if(isset($fields['price'])&&$fields['price']!=='') $fields['price']=(string)$fields['price'];
+        return $fields;
+    }
+
+    private static function storeContentImages(array $fields): array
+    {
+        $uploads=is_array($_FILES['media']??null)?$_FILES['media']:[];
+        $map=['image'=>['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp','image/avif'=>'avif','image/gif'=>'gif'],'cover_image'=>['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp','image/avif'=>'avif','image/gif'=>'gif'],'avatar'=>['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp','image/avif'=>'avif','image/gif'=>'gif']];
+        foreach($map as $field=>$types){
+            if(!isset($uploads['error'][$field])||$uploads['error'][$field]===UPLOAD_ERR_NO_FILE) continue;
+            if($uploads['error'][$field]!==UPLOAD_ERR_OK||!isset($uploads['tmp_name'][$field],$uploads['size'][$field])||(int)$uploads['size'][$field]<1||(int)$uploads['size'][$field]>5*1024*1024) throw new InvalidArgumentException('تصویر باید معتبر و حداکثر ۵ مگابایت باشد.');
+            $tmp=(string)$uploads['tmp_name'][$field];if(!is_uploaded_file($tmp))throw new InvalidArgumentException('فایل تصویر معتبر نیست.');
+            $mime=(new finfo(FILEINFO_MIME_TYPE))->file($tmp);if(!is_string($mime)||!isset($types[$mime]))throw new InvalidArgumentException('فرمت تصویر پشتیبانی نمی‌شود.');
+            $relative='assets/uploads/cms';$directory=dirname(__DIR__,2).DIRECTORY_SEPARATOR.str_replace('/',DIRECTORY_SEPARATOR,$relative);
+            if(!is_dir($directory)&&!mkdir($directory,0750,true)&&!is_dir($directory))throw new RuntimeException('فضای ذخیره تصویر در دسترس نیست.');
+            $filename=bin2hex(random_bytes(16)).'.'.$types[$mime];$target=$directory.DIRECTORY_SEPARATOR.$filename;
+            if(!move_uploaded_file($tmp,$target))throw new RuntimeException('ذخیره تصویر انجام نشد.');
+            @chmod($target,0640);$fields[$field]=$relative.'/'.$filename;
+        }
+        return $fields;
     }
 
     private static function taskFields(): array
