@@ -97,6 +97,7 @@ final class AdminPortalService
             'conversations'=>(new MessagingService($this->pdo))->listConversations($actorId,$page,20),
             default=>throw new InvalidArgumentException('Unknown administration section.'),
         };
+        if($section==='users') $result['roles']=(new RoleManagementService($this->pdo))->listRoles($actorId);
         if($section==='clients') {
             $result['available_users']=$this->activeUsers();
             $result['has_client_user_link']=$this->columnExists('clients','user_id');
@@ -151,11 +152,19 @@ final class AdminPortalService
         return $this->pdo->query("SELECT tm.id,tm.full_name,tm.job_title,u.email FROM team_members tm INNER JOIN users u ON u.id=tm.user_id AND u.status='active' AND u.deleted_at IS NULL WHERE tm.status='active' ORDER BY tm.full_name LIMIT 500")->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    private function relationMap(string $table,string $ownerColumn): array
+    {
+        $allowed=['category_services'=>'category_id','portfolio_services'=>'portfolio_id'];
+        if(($allowed[$table]??null)!==$ownerColumn) throw new InvalidArgumentException('Unsupported content relation.');
+        $rows=$this->pdo->query('SELECT '.$ownerColumn.',service_id FROM '.$table)->fetchAll(PDO::FETCH_ASSOC);
+        $map=[];foreach($rows as $row)$map[(int)$row[$ownerColumn]][]=(int)$row['service_id'];return $map;
+    }
+
     private function optionRows(string $table): array
     {
-        $columns=['services'=>'id,title_fa','service_packages'=>'id,name_fa','currencies'=>'code,code','clients'=>'id,name'];
+        $columns=['services'=>'id,title_fa','service_categories'=>'id,title_fa','service_packages'=>'id,name_fa','currencies'=>'code,code','clients'=>'id,name'];
         if(!isset($columns[$table])) throw new InvalidArgumentException('Unsupported option source.');
-        $where=match($table){'services'=>" WHERE status='published' AND deleted_at IS NULL",'service_packages'=>" WHERE is_active=1",'currencies'=>" WHERE is_active=1",'clients'=>" WHERE deleted_at IS NULL"};
+        $where=match($table){'services'=>" WHERE status='published' AND deleted_at IS NULL",'service_categories'=>" WHERE status='active'",'service_packages'=>" WHERE is_active=1",'currencies'=>" WHERE is_active=1",'clients'=>" WHERE deleted_at IS NULL"};
         return $this->pdo->query('SELECT '.$columns[$table].' FROM '.$table.$where.' ORDER BY 1 LIMIT 500')->fetchAll(PDO::FETCH_ASSOC);
     }
     private function columnExists(string $table,string $column): bool
