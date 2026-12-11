@@ -118,8 +118,9 @@ const renderConversationWorkspace = (root, isStaff) => {
         nodes.forEach((node) => thread.append(node));
       }
       await api("mark-read", "POST", { action: "mark-read", conversation_id: id });
+      const conversation = await api("conversation", "GET", null, { conversation_id: id });
+      form.hidden = conversation.status !== 'open';
       if (isStaff && participantsRoot) {
-        const conversation = await api("conversation", "GET", null, { conversation_id: id });
         participantsRoot.replaceChildren();
         for (const participant of conversation.participants || []) {
           const row = document.createElement('div'); row.className = 'admin-participant-row';
