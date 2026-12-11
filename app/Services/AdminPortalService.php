@@ -68,7 +68,7 @@ final class AdminPortalService
             $q->execute(['client_id'=>$clientId]);$feedbackProjects=$q->fetchAll(PDO::FETCH_ASSOC);
         }
         $messaging=new MessagingService($this->pdo,[]);
-        return ['projects'=>$rows,'requests'=>$requests,'feedback_projects'=>$feedbackProjects,'conversations'=>$messaging->listConversations($actorId,1,50)];
+        return ['client_id'=>$clientId,'projects'=>$rows,'requests'=>$requests,'feedback_projects'=>$feedbackProjects,'conversations'=>$messaging->listConversations($actorId,1,50)];
     }
 
     public function section(int $actorId,string $section,int $page=1,string $filter='',int $projectId=0): array
