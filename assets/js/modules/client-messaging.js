@@ -46,6 +46,24 @@ const renderConversationWorkspace = (root, isStaff) => {
     const content = document.createElement("p");
     content.textContent = message.body || "پیوست";
     article.append(meta, content);
+    const ownUser = Number(message.sender_user_id || 0) > 0 && Number(message.sender_user_id) === Number(root.dataset.userId || 0);
+    const ownClient = Number(message.sender_client_id || 0) > 0 && Number(message.sender_client_id) === Number(root.dataset.clientId || 0);
+    const mayManage = root.dataset.canManageMessages === '1';
+    if (ownUser || ownClient || mayManage) {
+      const actions = document.createElement('div'); actions.className = 'chat-message-actions';
+      const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'admin-button is-quiet'; edit.textContent = 'ویرایش';
+      edit.addEventListener('click', async () => {
+        const editor = document.createElement('textarea'); editor.value = message.body || ''; editor.maxLength = 5000; editor.setAttribute('aria-label', 'ویرایش متن پیام');
+        const save = document.createElement('button'); save.type = 'button'; save.className = 'admin-button'; save.textContent = 'ذخیره';
+        const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'admin-button is-quiet'; cancel.textContent = 'انصراف';
+        actions.replaceChildren(editor, save, cancel);
+        cancel.addEventListener('click', () => actions.replaceChildren(edit, remove));
+        save.addEventListener('click', async () => { if (!editor.value.trim()) return; save.disabled = true; try { await api('edit-message', 'POST', { action: 'edit-message', message_id: message.id, body: editor.value.trim() }); await loadMessages(activeId); } catch (error) { showError(error); save.disabled = false; } });
+      });
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'admin-button is-danger'; remove.textContent = 'حذف';
+      remove.addEventListener('click', async () => { if (!window.confirm('این پیام حذف شود؟')) return; remove.disabled = true; try { await api('delete-message', 'POST', { action: 'delete-message', message_id: message.id }); await loadMessages(activeId); } catch (error) { showError(error); remove.disabled = false; } });
+      actions.append(edit, remove); article.append(actions);
+    }
     if (Number(message.is_internal) === 1) {
       const flag = document.createElement("small");
       flag.className = "chat-internal-flag";
