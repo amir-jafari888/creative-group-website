@@ -85,7 +85,7 @@ final class AdminController
             http_response_code(403);return ['forbidden'=>true];
         }
         $section=is_string($_GET['section']??null)?$_GET['section']:'dashboard';
-        $allowed=['dashboard','users','clients','requests','contacts','projects','services','categories','packages','package-features','package-prices','portfolio','testimonials','settings','roles','tasks','conversations'];
+        $allowed=['dashboard','users','clients','requests','contacts','projects','services','categories','feedback','packages','package-features','package-prices','portfolio','testimonials','settings','roles','tasks','conversations'];
         if(!in_array($section,$allowed,true)){$section='dashboard';http_response_code(404);}
         $data=$section==='dashboard'?$service->dashboard($actor):$service->section($actor,$section,max(1,(int)($_GET['p']??1)),is_string($_GET['status']??null)?$_GET['status']:'',(int)($_GET['project_id']??0));
         if($section==='requests'&&isset($_GET['request_id'])&&ctype_digit((string)$_GET['request_id']))$data['selected_request']=(new ClientRequestService($pdo))->getRequest($actor,(int)$_GET['request_id']);
