@@ -93,7 +93,7 @@ final class AdminPortalService
             'feedback'=>['data'=>[],'pagination'=>$this->pagination(1,20,0)],
             'settings'=>$this->settings($actorId,$content),
             'roles'=>$this->roles($actorId),
-            'tasks'=>$projects->listTasks($actorId,$projectId,1,100,$filter!==''?$filter:null),
+            'tasks'=>$projectId>0?$projects->listTasks($actorId,$projectId,1,100,$filter!==''?$filter:null):['data'=>[],'pagination'=>$this->pagination(1,100,0)],
             'conversations'=>(new MessagingService($this->pdo))->listConversations($actorId,$page,20),
             default=>throw new InvalidArgumentException('Unknown administration section.'),
         };
@@ -113,6 +113,7 @@ final class AdminPortalService
             if($projectId>0) $result['selected_project']=$projects->getProject($actorId,$projectId);
         }
         if($section==='tasks'&&$projectId>0) $result['selected_project']=$projects->getProject($actorId,$projectId);
+        elseif($section==='tasks') $result['available_projects']=$projects->listProjects($actorId,1,100)['data'];
         if($section==='contacts') $result['assignees']=$this->activeUsers();
         if($section==='conversations'&&$auth->hasPermission($actorId,'messages.manage')) $result['available_users']=$this->activeUsers();
         return $result;
