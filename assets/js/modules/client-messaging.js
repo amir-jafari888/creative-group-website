@@ -80,7 +80,7 @@ const renderConversationWorkspace = (root, isStaff) => {
       const nodes = (data.data || []).map(messageNode);
       if (appendOlder) {
         const anchor = thread.querySelector("[data-load-older]");
-        nodes.reverse().forEach((node) => thread.insertBefore(node, anchor || thread.firstChild));
+        nodes.forEach((node) => thread.insertBefore(node, anchor || thread.firstChild));
         olderPage = nextPage;
         if (nodes.length < 30 && anchor) anchor.remove();
       } else {
