@@ -19,7 +19,7 @@ $projectTransitions=['planning'=>['in_progress'=>'شروع پروژه','on_hold'
 $select=static function(string $name,array $options,mixed $selected=null)use($e):void{echo '<select name="'.$e($name).'">';foreach($options as $value=>$label)echo '<option value="'.$e($value).'"'.((string)$selected===(string)$value?' selected':'').'>'.$e($label).'</option>';echo '</select>';};
 $hidden=static function(string $name,mixed $value)use($e,$lang):void{if($name!=='lang')echo '<input type="hidden" name="lang" value="'.$e($lang??'fa').'">';echo '<input type="hidden" name="'.$e($name).'" value="'.$e($value).'">';};
 ?>
-<section class="admin-workspace" data-ui="admin">
+<section class="admin-workspace admin-page" data-ui="admin">
 <div class="admin-shell">
 <aside class="admin-sidebar">
 <a class="admin-brand" href="?page=admin&amp;lang=<?=$e($lang??"fa")?>"><span class="admin-brand-mark">CT</span><span><strong>CREATIVE TECHNOLOGY</strong><small>OPERATIONS</small></span></a>
