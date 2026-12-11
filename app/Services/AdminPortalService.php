@@ -156,7 +156,7 @@ final class AdminPortalService
 
     private function relationMap(string $table,string $ownerColumn): array
     {
-        $allowed=['category_services'=>'category_id','portfolio_services'=>'portfolio_id'];
+        $allowed=['service_category_services'=>'category_id','portfolio_item_services'=>'portfolio_item_id'];
         if(($allowed[$table]??null)!==$ownerColumn) throw new InvalidArgumentException('Unsupported content relation.');
         $rows=$this->pdo->query('SELECT '.$ownerColumn.',service_id FROM '.$table)->fetchAll(PDO::FETCH_ASSOC);
         $map=[];foreach($rows as $row)$map[(int)$row[$ownerColumn]][]=(int)$row['service_id'];return $map;
