@@ -27,6 +27,8 @@ const renderConversationWorkspace = (root, isStaff) => {
   const file = form.querySelector('[name="file"]');
   const internal = form.querySelector('[name="is_internal"]');
   const conversationInput = form.querySelector('[name="conversation_id"]');
+  const participantsRoot = root.querySelector('[data-conversation-participants]');
+  const participantForm = root.querySelector('[data-add-participant]');
   let activeId = null;
   let olderPage = 1;
   let loading = false;
@@ -98,6 +100,25 @@ const renderConversationWorkspace = (root, isStaff) => {
         nodes.forEach((node) => thread.append(node));
       }
       await api("mark-read", "POST", { action: "mark-read", conversation_id: id });
+      if (isStaff && participantsRoot) {
+        const conversation = await api("conversation", "GET", null, { conversation_id: id });
+        participantsRoot.replaceChildren();
+        for (const participant of conversation.participants || []) {
+          const row = document.createElement('div'); row.className = 'admin-participant-row';
+          const name = document.createElement('span'); name.textContent = `${participant.display_name || 'عضو'} · ${participant.participant_role || 'عضو'}`;
+          row.append(name);
+          if (participant.user_id || participant.client_id) {
+            const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'admin-button is-danger'; remove.textContent = 'حذف';
+            remove.addEventListener('click', async () => {
+              remove.disabled = true;
+              try { await api('remove-participant', 'POST', { action: 'remove-participant', conversation_id: id, user_id: participant.user_id || null, client_id: participant.client_id || null }); await loadMessages(id); }
+              catch (error) { showError(error); remove.disabled = false; }
+            });
+            row.append(remove);
+          }
+          participantsRoot.append(row);
+        }
+      }
       root.querySelectorAll("[data-open-conversation]").forEach((button) => {
         button.setAttribute("aria-pressed", String(Number(button.dataset.openConversation) === id));
       });
@@ -127,6 +148,15 @@ const renderConversationWorkspace = (root, isStaff) => {
         button.disabled = false;
       }
     });
+  });
+
+  participantForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!activeId) return;
+    const userId = Number(participantForm.querySelector('[name="user_id"]')?.value || 0);
+    if (!userId) return;
+    try { await api('add-participant', 'POST', { action: 'add-participant', conversation_id: activeId, user_id: userId }); participantForm.reset(); await loadMessages(activeId); }
+    catch (error) { showError(error); }
   });
 
   root.querySelectorAll("[data-conversation-action]").forEach((button) => {
