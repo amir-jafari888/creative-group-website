@@ -17,22 +17,22 @@ $transitions=[
 $taskTransitions=['todo'=>['in_progress'=>'شروع','cancelled'=>'لغو'],'in_progress'=>['review'=>'ارسال برای بازبینی','completed'=>'تکمیل','todo'=>'بازگشت به صف','cancelled'=>'لغو'],'review'=>['in_progress'=>'نیازمند اصلاح','completed'=>'تأیید و تکمیل','cancelled'=>'لغو'],'completed'=>['in_progress'=>'بازگشایی'],'cancelled'=>['todo'=>'فعال‌سازی مجدد']];
 $projectTransitions=['planning'=>['in_progress'=>'شروع پروژه','on_hold'=>'توقف','cancelled'=>'لغو'],'in_progress'=>['on_hold'=>'توقف','completed'=>'تکمیل','cancelled'=>'لغو'],'on_hold'=>['planning'=>'بازگشت به برنامه‌ریزی','in_progress'=>'ادامه پروژه','cancelled'=>'لغو'],'completed'=>[],'cancelled'=>[]];
 $select=static function(string $name,array $options,mixed $selected=null)use($e):void{echo '<select name="'.$e($name).'">';foreach($options as $value=>$label)echo '<option value="'.$e($value).'"'.((string)$selected===(string)$value?' selected':'').'>'.$e($label).'</option>';echo '</select>';};
-$hidden=static function(string $name,mixed $value)use($e):void{echo '<input type="hidden" name="'.$e($name).'" value="'.$e($value).'">';};
+$hidden=static function(string $name,mixed $value)use($e,$lang):void{if($name!=='lang')echo '<input type="hidden" name="lang" value="'.$e($lang??'fa').'">';echo '<input type="hidden" name="'.$e($name).'" value="'.$e($value).'">';};
 ?>
 <section class="admin-workspace" data-ui="admin">
 <div class="admin-shell">
 <aside class="admin-sidebar">
-<a class="admin-brand" href="?page=admin"><span class="admin-brand-mark">CT</span><span><strong>CREATIVE TECHNOLOGY</strong><small>OPERATIONS</small></span></a>
+<a class="admin-brand" href="?page=admin&amp;lang=<?=$e($lang??"fa")?>"><span class="admin-brand-mark">CT</span><span><strong>CREATIVE TECHNOLOGY</strong><small>OPERATIONS</small></span></a>
 <p class="admin-sidebar-label">WORKSPACE</p>
 <nav aria-label="بخش‌های مدیریت" class="admin-nav">
 <?php foreach($links as $key=>$permission):if($permission!==null&&!$can($permission))continue;?>
-<a href="?page=admin&amp;section=<?=$e($key)?>" <?=$section===$key?'aria-current="page"':''?>><span><?=$e($labels[$key])?></span></a>
+<a href="?page=admin&amp;section=<?=$e($key)?>&amp;lang=<?=$e($lang??"fa")?>" <?=$section===$key?'aria-current="page"':''?>><span><?=$e($labels[$key])?></span></a>
 <?php endforeach;?>
 </nav>
 <div class="admin-sidebar-foot"><span class="admin-online-dot"></span> پنل عملیاتی مجموعه</div>
 </aside>
 <main class="admin-main">
-<header class="admin-topbar"><div><p class="admin-breadcrumb">Creative Technology / Workspace</p><h1><?=$e($labels[$section]??'پنل مدیریت')?></h1></div><div class="admin-top-actions"><a class="admin-quiet-link" href="?page=home">مشاهده سایت</a><a class="admin-user-chip" href="?page=account">حساب کاربری</a></div></header>
+<header class="admin-topbar"><div><p class="admin-breadcrumb">Creative Technology / Workspace</p><h1><?=$e($labels[$section]??'پنل مدیریت')?></h1></div><div class="admin-top-actions"><a class="admin-quiet-link" href="?page=home&amp;lang=<?=$e($lang??"fa")?>">مشاهده سایت</a><a class="admin-user-chip" href="?page=account&amp;lang=<?=$e($lang??"fa")?>">حساب کاربری</a></div></header>
 <?php if(!empty($view['forbidden'])): ?><div class="admin-notice is-error" role="alert">حساب شما مجوز ورود به پنل مدیریت را ندارد.</div>
 <?php else:?>
 <?php if(!empty($view['flash']['message'])):?><div class="admin-notice <?=($view['flash']['type']??'')==='success'?'is-success':'is-error'?>" role="status"><?=$e($view['flash']['message'])?></div><?php endif;?>
@@ -81,7 +81,7 @@ $fields=match($entity){
  default=>['client_id'=>'مشتری','person_name'=>'نام شخص','company_name'=>'شرکت','job_title'=>'سمت','content_fa'=>'نظر فارسی','content_en'=>'نظر انگلیسی','avatar'=>'مسیر تصویر','status'=>'وضعیت','display_order'=>'ترتیب']
 };
 $inputField=static function(string $name,string $label,string $entity,array $options=[])use($e,$select):void{
- $value=$options['value']??'';$kind=match($name){'description_fa','description_en','content_fa','content_en'=>'textarea','service_id','package_id','client_id','currency_code','status','is_custom','is_featured','is_active','is_included'=>'select','price','estimated_days','revision_count','display_order'=>'number','project_date'=>'date',default=>'text'};
+ $value=$options['value']??'';$kind=match($name){'description_fa','description_en','content_fa','content_en'=>'textarea','service_id','package_id','client_id','currency_code','status','is_custom','is_featured','is_active','is_included'=>'select','price','estimated_days','revision_count','display_order'=>'number','project_date'=>'date','image'=>'upload','cover_image'=>'upload','avatar'=>'upload',default=>'text'};
  echo '<label>'.$e($label);
  if($kind==='textarea')echo '<textarea name="fields['.$e($name).']" rows="3">'.$e($value).'</textarea>';
  elseif($kind==='select'){
@@ -94,7 +94,7 @@ $inputField=static function(string $name,string $label,string $entity,array $opt
    default=>['1'=>'بله','0'=>'خیر']
   };
   echo '<select name="fields['.$e($name).']">';foreach($opts as $v=>$caption)echo '<option value="'.$e($v).'"'.((string)$value===(string)$v?' selected':'').'>'.$e($caption).'</option>';echo '</select>';
- }else echo '<input type="'.$kind.'" name="fields['.$e($name).']" value="'.$e($value).'"'.($kind==='number'?' step="any"':'').'>';
+ }elseif($kind==='upload'){echo '<input type="hidden" name="fields['.$e($name).']" value="'.$e($value).'">';if($value!=='')echo '<small>تصویر فعلی: <a href="'.$e($value).'" target="_blank" rel="noopener">مشاهده فایل</a></small>';echo '<input type="file" name="media['.$e($name).']" accept="image/jpeg,image/png,image/webp,image/avif,image/gif">';}else echo '<input type="'.$kind.'" name="fields['.$e($name).']" value="'.$e($value).'"'.($kind==='number'?' step="any"':'').'>';
  echo '</label>';
 };
 ?>
