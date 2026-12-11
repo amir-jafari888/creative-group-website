@@ -90,6 +90,7 @@ final class AdminPortalService
             'package-prices'=>$content->list($actorId,'package_price',$page,20),
             'portfolio'=>$content->list($actorId,'portfolio',$page,20),
             'testimonials'=>$content->list($actorId,'testimonial',$page,20),
+            'feedback'=>['data'=>[],'pagination'=>$this->pagination(1,20,0)],
             'settings'=>$this->settings($actorId,$content),
             'roles'=>$this->roles($actorId),
             'tasks'=>$projects->listTasks($actorId,$projectId,1,100,$filter!==''?$filter:null),
@@ -114,7 +115,7 @@ final class AdminPortalService
     {
         (new AuthorizationService($this->pdo))->assertPermission($actorId,'roles.manage');
         $where="u.deleted_at IS NULL";$params=[];
-        if(trim($search)!=='') {$where.=" AND (u.full_name LIKE :search OR u.email LIKE :search OR CAST(u.id AS CHAR)=:exact)";$params=['search'=>'%'.trim($search).'%','exact'=>trim($search)];}
+        if(trim($search)!=='') {$where.=" AND (u.full_name LIKE :search_name OR u.email LIKE :search_email OR CAST(u.id AS CHAR)=:exact)";$term='%'.trim($search).'%';$params=['search_name'=>$term,'search_email'=>$term,'exact'=>trim($search)];}
         $count=$this->pdo->prepare("SELECT COUNT(*) FROM users u WHERE $where");$count->execute($params);$total=(int)$count->fetchColumn();
         $q=$this->pdo->prepare("SELECT u.id,u.full_name,u.email,u.status,u.last_login_at,u.created_at,GROUP_CONCAT(DISTINCT r.display_name ORDER BY r.display_name SEPARATOR '، ') AS roles FROM users u LEFT JOIN user_roles ur ON ur.user_id=u.id LEFT JOIN roles r ON r.id=ur.role_id WHERE $where GROUP BY u.id ORDER BY u.created_at DESC,u.id DESC LIMIT :limit OFFSET :offset");
         foreach($params as $key=>$value)$q->bindValue(':'.$key,$value);
@@ -145,6 +146,13 @@ final class AdminPortalService
         return $this->pdo->query("SELECT tm.id,tm.full_name,tm.job_title,u.email FROM team_members tm INNER JOIN users u ON u.id=tm.user_id AND u.status='active' AND u.deleted_at IS NULL WHERE tm.status='active' ORDER BY tm.full_name LIMIT 500")->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    private function optionRows(string $table): array
+    {
+        $columns=['services'=>'id,title_fa','service_packages'=>'id,name_fa','currencies'=>'code,code','clients'=>'id,name'];
+        if(!isset($columns[$table])) throw new InvalidArgumentException('Unsupported option source.');
+        $where=match($table){'services'=>" WHERE status='published' AND deleted_at IS NULL",'service_packages'=>" WHERE is_active=1",'currencies'=>" WHERE is_active=1",'clients'=>" WHERE deleted_at IS NULL"};
+        return $this->pdo->query('SELECT '.$columns[$table].' FROM '.$table.$where.' ORDER BY 1 LIMIT 500')->fetchAll(PDO::FETCH_ASSOC);
+    }
     private function columnExists(string $table,string $column): bool
     {
         if($this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='mysql') {
