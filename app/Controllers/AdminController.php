@@ -11,7 +11,7 @@ final class AdminController
 
         if($page==='client-portal'){
             if($method==='POST'){
-                if(!Csrf::verify($_POST['_csrf']??null)){$_SESSION['auth_flash']=['type'=>'error','message'=>'درخواست معتبر نیست. صفحه را تازه‌سازی کنید.'];header('Location: ?page=client-portal',true,303);exit;}
+                if(!Csrf::verify($_POST['_csrf']??null)){$_SESSION['auth_flash']=['type'=>'error','message'=>'درخواست معتبر نیست. صفحه را تازه‌سازی کنید.'];header('Location: ?page=client-portal&lang='.rawurlencode(is_string($_POST['lang']??null)?$_POST['lang']:'fa'),true,303);exit;}
                 try{
                     $action=(string)($_POST['action']??'');
                     if($action==='feedback-submit'){
@@ -76,7 +76,7 @@ final class AdminController
                 $_SESSION['admin_flash']=['type'=>'error','message'=>$e instanceof InvalidArgumentException||$e instanceof DomainException?$e->getMessage():'عملیات انجام نشد؛ مجوز، وضعیت رکورد و تنظیمات دیتابیس را بررسی کنید.'];
             }
             $target=is_string($_POST['section']??null)?$_POST['section']:'dashboard';
-            $query=['page'=>'admin','section'=>$target];
+            $query=['page'=>'admin','section'=>$target,'lang'=>is_string($_POST['lang']??null)?$_POST['lang']:'fa'];
             if(isset($_POST['project_id'])&&ctype_digit((string)$_POST['project_id']))$query['project_id']=(int)$_POST['project_id'];
             header('Location: ?'.http_build_query($query),true,303);exit;
         }
