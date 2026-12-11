@@ -1,6 +1,6 @@
 <?php
 $flashMessages = [
-    'sent' => $t('پیام شما ثبت و برای ما ارسال شد. از ارتباط شما سپاسگزاریم.', 'Your message has been submitted. Thank you for reaching out.'),
+    'sent' => $t('فرم شما پردازش شد. اگر پاسخی دریافت نکردید، لطفاً از ایمیل مستقیم استفاده کنید.', 'Your form was processed. If you do not receive a reply, please use the direct email link.'),
     'invalid' => $t('اطلاعات واردشده معتبر نیست. لطفاً فیلدها را بررسی کنید.', 'Some details are invalid. Please review the form and try again.'),
     'csrf' => $t('درخواست منقضی یا نامعتبر است. صفحه را تازه‌سازی و دوباره ارسال کنید.', 'Your request expired or is invalid. Refresh the page and try again.'),
     'rate' => $t('تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کنید.', 'Too many submissions. Please try again later.'),
