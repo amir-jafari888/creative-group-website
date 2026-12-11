@@ -173,12 +173,14 @@ html[dir=rtl] .hero-proof{
   html[dir=rtl] .hero-proof{font-size:.68rem}
 }
 @media(max-height:720px) and (min-width:601px){
-  .hero-section{min-height:100svh;padding-top:6.5rem;padding-bottom:1.25rem}
-  .hero-copy{padding-block:.25rem}
-  .hero-copy .eyebrow{margin-bottom:.8rem}
-  .hero-copy h1{font-size:clamp(2.8rem,5.2vw,4.8rem)}
-  .hero-description{margin:.9rem auto 1.1rem}
-  .hero-proof{margin-top:1.2rem}
+  .hero-section{min-height:100svh;padding-top:4.75rem;padding-bottom:.5rem}
+  .hero-copy{padding-block:0}
+  .hero-copy .eyebrow{margin-bottom:.5rem}
+  .hero-copy h1{font-size:clamp(2.35rem,4.6vw,4rem)}
+  html[dir=rtl] .hero-copy h1{line-height:1.2}
+  .hero-description{margin:.55rem auto .7rem;line-height:1.6}
+  .hero-actions .button{min-height:40px}
+  .hero-proof{margin-top:.65rem}
 }
 @media(prefers-reduced-motion:reduce){
   .hero-section *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
