@@ -100,6 +100,11 @@ final class AdminPortalService
         if($section==='clients') {
             $result['available_users']=$this->activeUsers();
             $result['has_client_user_link']=$this->columnExists('clients','user_id');
+            if($result['has_client_user_link']) {
+                $links=$this->pdo->query('SELECT id,user_id FROM clients WHERE deleted_at IS NULL')->fetchAll(PDO::FETCH_KEY_PAIR);
+                foreach($result['data'] as &$client) $client['user_id']=$links[(int)$client['id']]??null;
+                unset($client);
+            }
         }
         if($section==='requests') $result['assignees']=$this->activeUsers();
         if($section==='projects') {
