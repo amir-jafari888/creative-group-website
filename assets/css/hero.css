@@ -5,8 +5,8 @@
   display:grid;
   align-items:center;
   overflow:hidden;
-  min-height:min(760px,100svh);
-  padding:clamp(7rem,11vh,8.25rem) 0 2rem;
+  min-height:min(680px,92svh);
+  padding:clamp(6.25rem,9vh,7rem) 0 1.5rem;
   background:var(--bg-primary);
 }
 .hero-atmosphere{
@@ -119,13 +119,13 @@ html[dir=rtl] .hero-proof{
   box-shadow:0 0 12px rgb(99 151 255 / 55%);
 }
 @media(min-width:1600px){
-  .hero-section{min-height:min(800px,100svh)}
+  .hero-section{min-height:min(720px,92svh)}
   .hero-copy{width:min(100%,1080px)}
 }
 @media(min-width:601px) and (max-width:1009px){
   .hero-section{
-    min-height:min(700px,100svh);
-    padding:7.5rem 1.5rem 2rem;
+    min-height:min(640px,92svh);
+    padding:6.75rem 1.5rem 1.5rem;
   }
   .hero-copy{width:min(100%,850px);padding-block:.75rem 1rem}
   .hero-copy .eyebrow{margin-bottom:1.1rem}
@@ -136,8 +136,8 @@ html[dir=rtl] .hero-proof{
 }
 @media(max-width:600px){
   .hero-section{
-    min-height:min(690px,100svh);
-    padding:6.75rem 1.1rem 1.5rem;
+    min-height:min(620px,92svh);
+    padding:6rem 1.1rem 1.25rem;
   }
   .hero-copy{padding-block:.35rem .75rem}
   .hero-copy .eyebrow{gap:.45rem;margin-bottom:.9rem;font-size:.58rem}
