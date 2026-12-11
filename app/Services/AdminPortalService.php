@@ -133,7 +133,7 @@ final class AdminPortalService
     {
         $service=new RoleManagementService($this->pdo);
         $roleId=isset($_GET['role_id'])&&ctype_digit((string)$_GET['role_id'])?(int)$_GET['role_id']:0;
-        return ['roles'=>$service->listRoles($actorId),'permissions'=>$service->listPermissions($actorId),'selected_role_id'=>$roleId,'selected_permission_ids'=>$roleId>0?$service->permissionsForRole($actorId,$roleId):[]];
+        return ['roles'=>$service->listRoles($actorId),'permissions'=>$service->listPermissions($actorId),'users'=>$this->activeUsers(),'selected_role_id'=>$roleId,'selected_permission_ids'=>$roleId>0?$service->permissionsForRole($actorId,$roleId):[]];
     }
 
     private function settings(int $actorId,ContentManagementService $content): array
