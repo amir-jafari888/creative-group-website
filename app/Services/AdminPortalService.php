@@ -114,6 +114,7 @@ final class AdminPortalService
         }
         if($section==='tasks'&&$projectId>0) $result['selected_project']=$projects->getProject($actorId,$projectId);
         if($section==='contacts') $result['assignees']=$this->activeUsers();
+        if($section==='conversations'&&$auth->hasPermission($actorId,'messages.manage')) $result['available_users']=$this->activeUsers();
         return $result;
     }
 
