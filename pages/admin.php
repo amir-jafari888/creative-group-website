@@ -2,7 +2,7 @@
 $view=$adminView??[];$section=(string)($view['section']??'dashboard');$data=$view['data']??[];$permissions=$view['permissions']??[];
 $can=static fn(string $permission):bool=>in_array($permission,$permissions,true);
 $e=static fn(mixed $value):string=>htmlspecialchars((string)($value??''),ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
-$labels=['dashboard'=>'نمای کلی','users'=>'کاربران','clients'=>'مشتریان','requests'=>'درخواست‌های پروژه','contacts'=>'پیام‌های تماس','projects'=>'پروژه‌ها','tasks'=>'وظایف','conversations'=>'گفتگوها','services'=>'خدمات','categories'=>'دسته‌بندی‌ها','packages'=>'پکیج‌ها','package-features'=>'ویژگی پکیج‌ها','package-prices'=>'قیمت پکیج‌ها','portfolio'=>'نمونه‌کارها','testimonials'=>'نظرات سایت','feedback'=>'بازخورد مشتریان','settings'=>'تنظیمات','roles'=>'نقش‌ها و مجوزها'];
+$labels=['dashboard'=>$t('نمای کلی','Overview'),'users'=>$t('کاربران','Users'),'clients'=>$t('مشتریان','Clients'),'requests'=>$t('درخواست‌های پروژه','Project requests'),'contacts'=>$t('پیام‌های تماس','Contact messages'),'projects'=>$t('پروژه‌ها','Projects'),'tasks'=>$t('وظایف','Tasks'),'conversations'=>$t('گفتگوها','Conversations'),'services'=>$t('خدمات','Services'),'categories'=>$t('دسته‌بندی‌ها','Categories'),'packages'=>$t('پکیج‌ها','Packages'),'package-features'=>$t('ویژگی پکیج‌ها','Package features'),'package-prices'=>$t('قیمت پکیج‌ها','Package pricing'),'portfolio'=>$t('نمونه‌کارها','Portfolio'),'testimonials'=>$t('نظرات سایت','Published testimonials'),'feedback'=>$t('بازخورد مشتریان','Client feedback'),'settings'=>$t('تنظیمات','Settings'),'roles'=>$t('نقش‌ها و مجوزها','Roles & permissions')];
 $links=['dashboard'=>null,'users'=>'roles.manage','clients'=>'clients.view','requests'=>'requests.view','contacts'=>'messages.view','projects'=>'projects.view','tasks'=>'tasks.view','conversations'=>'messages.view','services'=>'services.manage','categories'=>'services.manage','packages'=>'services.manage','package-features'=>'services.manage','package-prices'=>'services.manage','portfolio'=>'portfolio.manage','testimonials'=>'testimonials.manage','feedback'=>'testimonials.manage','settings'=>'settings.manage','roles'=>'roles.manage'];
 $rows=$data['data']??[];$rows=is_array($rows)?$rows:[];
 $csrf=htmlspecialchars((string)($csrfToken??''),ENT_QUOTES,'UTF-8');
@@ -23,7 +23,7 @@ $hidden=static function(string $name,mixed $value)use($e,$lang):void{if($name!==
 <div class="admin-shell">
 <aside class="admin-sidebar">
 <a class="admin-brand" href="?page=admin&amp;lang=<?=$e($lang??"fa")?>"><span class="admin-brand-mark">CT</span><span><strong>CREATIVE TECHNOLOGY</strong><small>OPERATIONS</small></span></a>
-<p class="admin-sidebar-label">WORKSPACE</p>
+<p class="admin-sidebar-label"><?=$t("فضای کاری","WORKSPACE")?></p>
 <nav aria-label="بخش‌های مدیریت" class="admin-nav">
 <?php foreach($links as $key=>$permission):if($permission!==null&&!$can($permission))continue;?>
 <a href="?page=admin&amp;section=<?=$e($key)?>&amp;lang=<?=$e($lang??"fa")?>" <?=$section===$key?'aria-current="page"':''?>><span><?=$e($labels[$key])?></span></a>
@@ -32,12 +32,12 @@ $hidden=static function(string $name,mixed $value)use($e,$lang):void{if($name!==
 <div class="admin-sidebar-foot"><span class="admin-online-dot"></span> پنل عملیاتی مجموعه</div>
 </aside>
 <main class="admin-main">
-<header class="admin-topbar"><div><p class="admin-breadcrumb">Creative Technology / Workspace</p><h1><?=$e($labels[$section]??'پنل مدیریت')?></h1></div><div class="admin-top-actions"><a class="admin-quiet-link" href="?page=home&amp;lang=<?=$e($lang??"fa")?>">مشاهده سایت</a><a class="admin-user-chip" href="?page=account&amp;lang=<?=$e($lang??"fa")?>">حساب کاربری</a></div></header>
+<header class="admin-topbar"><div><p class="admin-breadcrumb">Creative Technology / Workspace</p><h1><?=$e($labels[$section]??'پنل مدیریت')?></h1></div><div class="admin-top-actions"><a class="admin-quiet-link" href="?page=home&amp;lang=<?=$e($lang??"fa")?>"><?=$t("مشاهده سایت","View website")?></a><a class="admin-user-chip" href="?page=account&amp;lang=<?=$e($lang??"fa")?>"><?=$t("حساب کاربری","Account")?></a></div></header>
 <?php if(!empty($view['forbidden'])): ?><div class="admin-notice is-error" role="alert">حساب شما مجوز ورود به پنل مدیریت را ندارد.</div>
 <?php else:?>
 <?php if(!empty($view['flash']['message'])):?><div class="admin-notice <?=($view['flash']['type']??'')==='success'?'is-success':'is-error'?>" role="status"><?=$e($view['flash']['message'])?></div><?php endif;?>
 <?php if($section==='dashboard'):?>
-<section class="admin-intro"><div><span class="admin-kicker">OVERVIEW</span><h2>وضعیت عملیات مجموعه</h2><p>شاخص‌ها فقط برای بخش‌هایی نمایش داده می‌شوند که حساب شما به آن‌ها دسترسی دارد.</p></div><a class="admin-button is-primary" href="?page=admin&amp;section=requests">بررسی درخواست‌ها</a></section>
+<section class="admin-intro"><div><span class="admin-kicker">OVERVIEW</span><h2><?=$t("وضعیت عملیات مجموعه","Operations overview")?></h2><p><?=$t("شاخص‌ها فقط برای بخش‌هایی نمایش داده می‌شوند که حساب شما به آن‌ها دسترسی دارد.","Metrics are limited to the sections your account can access.")?></p></div><a class="admin-button is-primary" href="?page=admin&amp;section=requests">بررسی درخواست‌ها</a></section>
 <div class="admin-metrics">
 <?php foreach(['new_requests'=>'درخواست‌های باز','active_projects'=>'پروژه‌های فعال','open_tasks'=>'وظایف باز','clients'=>'مشتریان','users'=>'کاربران','unread_contacts'=>'پیام‌های خوانده‌نشده','open_conversations'=>'گفتگوهای باز'] as $key=>$label):if(!array_key_exists($key,$data['counts']??[]))continue;?>
 <article class="admin-metric"><span><?=$e($label)?></span><strong><?=($data['counts'][$key]??null)===null?'—':(int)$data['counts'][$key]?></strong><small>مقدار فعلی</small></article>
